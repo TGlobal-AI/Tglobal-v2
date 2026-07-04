@@ -117,7 +117,7 @@ export default function NumberTicker({
     return () => controls.stop();
   }, [inView, motionValue, value, duration]);
 
-  /* Static "final value" string for the aria-label. We compute this
+  /* Static "final value" string for assistive tech. We compute this
      once here (not from the motion value) so it doesn't change as
      the tween runs — SR users hear the final answer, not midpoints. */
   const finalLabel = `${prefix}${value.toLocaleString(locale, {
@@ -126,12 +126,16 @@ export default function NumberTicker({
   })}${suffix}`;
 
   return (
-    <span ref={ref} aria-label={finalLabel} className={cn(className)}>
+    <span ref={ref} className={cn(className)}>
       {/* `aria-hidden` so AT skips the live-updating number; the
-          aria-label on the parent provides the announce text. The
+          sr-only sibling provides the announce text instead of an
+          aria-label — ARIA prohibits aria-label on a generic <span>
+          (axe: aria-prohibited-attr), while visually-hidden text is
+          valid everywhere and also reaches translators. The
           motion.span renders its child as text, which framer-motion
           updates imperatively. `tabular-nums` keeps each digit at the
           same width so the number doesn't visibly jitter as it ticks. */}
+      <span className="sr-only">{finalLabel}</span>
       <motion.span aria-hidden style={{ fontVariantNumeric: "tabular-nums" }}>
         {formatted}
       </motion.span>

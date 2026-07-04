@@ -1391,3 +1391,21 @@ body {
   }
 }
 
+
+/* ── Capabilities: hub idle breathing ─────────────────────────────
+   Applied to the Living System's spine rect when scroll goes quiet
+   (≥1.2s). Pure opacity pulse — no transform, no filter — so it is
+   Firefox-safe and dies cleanly under prefers-reduced-motion via the
+   motion-reduce:[animation:none] utility at the call site. */
+@keyframes hub-breathe-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+.hub-breathe {
+  animation: hub-breathe-pulse 2.4s ease-in-out infinite;
+}
