@@ -1,11 +1,11 @@
-/* Single source of truth for FAQ content.
+/* Single source of truth for FAQ content, rendered by Faq.tsx.
  *
- * Why split from Faq.tsx: Faq.tsx is a client component (uses framer-motion
- * + useState). The homepage needs the same items rendered as JSON-LD inside
- * a server <script type="application/ld+json"> tag so Google can parse the
- * structured data without executing JS. Sharing this typed array keeps the
- * rendered UI and the structured data in lock-step — if someone updates a
- * question here, the SEO schema updates with it automatically. */
+ * History: this file used to also export buildFaqJsonLd() for a
+ * FAQPage JSON-LD <script> on the homepage. That was removed —
+ * Google dropped FAQ rich results entirely (gone for all sites as of
+ * 2026), so the schema was dead markup. The answers still reach
+ * crawlers and AI answer engines through the SSR'd accordion HTML in
+ * Faq.tsx, which keeps every panel in the DOM at load. */
 
 export interface FaqItem {
   readonly question: string;
@@ -45,26 +45,3 @@ export const FAQ_ITEMS: ReadonlyArray<FaqItem> = [
   },
 ] as const;
 
-/**
- * Build the FAQPage JSON-LD schema from the FAQ items. Per schema.org spec:
- * https://schema.org/FAQPage — Google uses this to surface FAQ rich results
- * in search, where individual Q&As appear as expandable rows under the link.
- *
- * Important: only emit this schema on pages where the FAQ is actually
- * visible. Emitting FAQPage on a page that doesn't render the questions is
- * a structured-data violation that can demote the page in search.
- */
-export function buildFaqJsonLd(items: ReadonlyArray<FaqItem> = FAQ_ITEMS) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: items.map((item) => ({
-      "@type": "Question",
-      name: item.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: item.answer,
-      },
-    })),
-  } as const;
-}

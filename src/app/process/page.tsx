@@ -15,7 +15,9 @@ import ProcessTriptych from "@/components/process/ProcessTriptych";
 import { ScrollProgress } from "@/components/primitives";
 
 export const metadata: Metadata = {
-  title: "How we work",
+  /* Keyword-bearing title — layout template appends " · TGlobal".
+     Rendered: "How we work: AI-native sprints to production · TGlobal" */
+  title: "How we work: AI-native sprints to production",
   description:
     "Sprints, not quarters. A week to scope, two weeks to ship. Here's exactly how a TGlobal engagement runs from first call to live system.",
   alternates: { canonical: "https://tglobal.in/process" },

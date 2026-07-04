@@ -258,11 +258,13 @@ function StepCard({ step }: { readonly step: Step }) {
         }}
       >
         {/* Decorative static SVG: next/image adds no value here and would
-            require dangerouslyAllowSvg in next.config. */}
+            require dangerouslyAllowSvg in next.config. aria-hidden pairs
+            with alt="" to fully drop it from the accessibility tree. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={step.illust}
           alt=""
+          aria-hidden="true"
           width={380}
           height={376}
           loading="lazy"

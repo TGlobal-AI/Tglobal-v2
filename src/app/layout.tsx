@@ -120,14 +120,21 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     /* Image: same auto-resolution rule as openGraph. */
   },
-  /* Search engine verification tokens — paste real ones once we add
-     Google Search Console + Bing Webmaster Tools in Saturday's QA pass.
-     Empty strings are no-ops. */
+  /* Search engine verification tokens — supplied via env vars set in
+     the Cloudflare Pages dashboard (NOT .env.local, which deploys
+     never read), so claiming Search Console / Bing needs no code
+     change: add the var, redeploy. When a var is unset the tag is
+     omitted entirely — the previous empty strings shipped empty
+     <meta> tags. */
   verification: {
-    google: "",
-    other: {
-      "msvalidate.01": "",
-    },
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+    ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+      ? {
+          other: {
+            "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION,
+          },
+        }
+      : {}),
   },
 };
 

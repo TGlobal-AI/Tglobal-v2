@@ -55,7 +55,9 @@ const MARQUEE_TOKENS = [
  */
 
 export const metadata: Metadata = {
-  title: "Work",
+  /* Keyword-bearing title — layout template appends " · TGlobal".
+     Rendered: "Work: AI-native software case studies · TGlobal" */
+  title: "Work: AI-native software case studies",
   description:
     "Selected case studies from real TGlobal client engagements. Ten clients, nine industries, three continents — every one shipped to production.",
   alternates: { canonical: "https://tglobal.in/work" },

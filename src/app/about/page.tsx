@@ -12,15 +12,20 @@ import Navbar from "@/components/Navbar";
 import { ScrollProgress } from "@/components/primitives";
 
 export const metadata: Metadata = {
-  title: "About",
+  /* Keyword-bearing title — the root layout template appends
+     " · TGlobal", so the string here must NOT repeat the brand.
+     Rendered: "About: AI-native engineering & fixed-cost sprints · TGlobal" */
+  title: "About: AI-native engineering & fixed-cost sprints",
   description:
     "The operating model behind TGlobal: fixed-cost sprints, AI-native engineering, human judgment, and production ownership.",
   alternates: { canonical: "https://tglobal.in/about" },
   openGraph: {
     type: "website",
     title: "About · TGlobal",
+    /* Mirrors the meta description in full — social cards were
+       previously truncated relative to the SERP snippet. */
     description:
-      "Fixed-cost sprints, AI-native engineering, human judgment, and production ownership.",
+      "The operating model behind TGlobal: fixed-cost sprints, AI-native engineering, human judgment, and production ownership.",
     url: "https://tglobal.in/about",
     siteName: "TGlobal",
     /* OG image is auto-injected by Next from
@@ -32,7 +37,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "About · TGlobal",
     description:
-      "Fixed-cost sprints, AI-native engineering, human judgment, and production ownership.",
+      "The operating model behind TGlobal: fixed-cost sprints, AI-native engineering, human judgment, and production ownership.",
   },
 };
 
@@ -72,7 +77,9 @@ const FOUNDERS_SCHEMA = [
     "@type": "Person",
     name: "Chandan Gupta",
     jobTitle: "Co-founder · Forward Deployed Engineer",
-    email: "mailto:chandan@tglobal.in",
+    /* Plain address — schema.org Person.email expects Text, not a
+       mailto: URI; the prefix trips schema validators. */
+    email: "chandan@tglobal.in",
     worksFor: { "@type": "Organization", name: "TGlobal", url: "https://tglobal.in" },
     url: "https://tglobal.in/about",
   },
@@ -81,7 +88,7 @@ const FOUNDERS_SCHEMA = [
     "@type": "Person",
     name: "Dhruv Gupta",
     jobTitle: "Co-founder · Technical Project Manager",
-    email: "mailto:dhruv@tglobal.in",
+    email: "dhruv@tglobal.in",
     worksFor: { "@type": "Organization", name: "TGlobal", url: "https://tglobal.in" },
     url: "https://tglobal.in/about",
   },
@@ -90,7 +97,7 @@ const FOUNDERS_SCHEMA = [
     "@type": "Person",
     name: "Rhythm Mittal",
     jobTitle: "Co-founder · Engineer",
-    email: "mailto:rhythm@tglobal.in",
+    email: "rhythm@tglobal.in",
     worksFor: { "@type": "Organization", name: "TGlobal", url: "https://tglobal.in" },
     url: "https://tglobal.in/about",
   },

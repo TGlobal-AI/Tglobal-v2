@@ -7,20 +7,35 @@ import type { Metadata } from "next";
  * children straight through; no extra DOM. */
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — TGlobal",
+  /* Plain page name — the root layout template appends " · TGlobal".
+     (Hardcoding the brand here produced the doubled live title
+     "Privacy Policy — TGlobal · TGlobal".) */
+  title: "Privacy Policy",
   description:
     "What we collect, and why. How TGlobal handles personal data submitted through our contact forms, who we share it with, and the rights you have over it.",
-  /* Privacy pages should be indexable for transparency, but they
-   * shouldn't carry rich Open Graph imagery — they're not what we
-   * want surfacing in social shares. Plain title + description is
-   * enough; the root layout already supplies a sensible fallback OG
-   * image if a crawler insists on one. */
+  /* The share card stays deliberately restrained (see
+     opengraph-image.tsx alongside this file), but the tags must be
+     complete: og:type/og:url/siteName were missing entirely, and the
+     root layout's OG image does NOT cascade here once this route
+     defines its own openGraph object — verified on the live site. */
   openGraph: {
+    type: "website",
+    url: "https://tglobal.in/privacy",
+    siteName: "TGlobal",
     title: "Privacy Policy — TGlobal",
     description:
-      "What we collect, and why. How TGlobal handles personal data.",
+      "What we collect, and why. How TGlobal handles personal data submitted through our contact forms, who we share it with, and the rights you have over it.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Privacy Policy — TGlobal",
+    description:
+      "What we collect, why, who we share it with, and the rights you have over your data.",
   },
   alternates: {
+    /* Relative is intentional — metadataBase in the root layout
+       resolves it to https://tglobal.in/privacy in the rendered HTML
+       (verified live). */
     canonical: "/privacy",
   },
 };
