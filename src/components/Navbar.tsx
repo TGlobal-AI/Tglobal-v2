@@ -105,16 +105,17 @@ interface NavLink {
    route (e.g. clicking "Problem" while on /about routes the user
    to / then scrolls to #problem).
 
-   Order = the homepage's own scroll order (Problem → Capabilities)
-   first, so clicking those in sequence walks the landing page top
-   to bottom, then the three standalone routes as a trailing group
-   in buyer-journey order: Work (proof) → Process (method) →
-   About Us (who). /work is now a shipped, polished route, so it
-   belongs in the chrome. */
+   2026-07-04 (Dhruv): "How It Works" and "Services" dropped from
+   the chrome — the /process and /work PAGES own those stories now,
+   and seven links crowded the bar. The homepage sections still
+   exist and stay reachable by scrolling, via Footer quick-links,
+   or by deep link (/#how-it-works, /#services).
+
+   Order: homepage scroll order first (Problem → Capabilities),
+   then the standalone routes in buyer-journey order: Work (proof)
+   → Process (method) → About Us (who). */
 const NAV_LINKS: readonly NavLink[] = [
   { label: "Problem", href: "/#problem" },
-  { label: "How It Works", href: "/#how-it-works" },
-  { label: "Services", href: "/#services" },
   { label: "Capabilities", href: "/#capabilities" },
   { label: "Work", href: "/work" },
   { label: "Process", href: "/process" },
