@@ -9,8 +9,21 @@ import {
   digitsOnly,
   findCountry,
   formatPhone,
-  isValidPhoneForCountry,
 } from "@/lib/countries";
+/* Field schema, validation and the submit path live in src/lib/contact
+   so this form and /contact-us stay literally the same form. Changing a
+   field there changes both surfaces and the inbox payload. */
+import {
+  emptyForm,
+  NOTES_MAX,
+  REVENUE_OPTIONS,
+  STAGE_OPTIONS,
+  type FieldKey,
+  type FormMode,
+  type FormState,
+} from "@/lib/contact/schema";
+import { submitEnquiry, SUBMIT_FALLBACK_MESSAGE } from "@/lib/contact/submit";
+import { validateForm } from "@/lib/contact/validate";
 
 /* ─── Web3Forms backend ──────────────────────────────────────────
  * Both modes (Project / Startup) POST to the same access key. The
@@ -25,14 +38,8 @@ import {
  * source edit + rebuild. The ?? fallback is the original key so the
  * form keeps working if the env var is missing during a misconfigured
  * deploy — preferable to a silent submit failure for end users. */
-const ACCESS_KEY =
-  process.env.NEXT_PUBLIC_WEB3FORMS_KEY ?? "8ca5ba96-be53-4698-bbc8-89b92c007835";
-const ENDPOINT = "https://api.web3forms.com/submit";
-
-const NOTES_MAX = 200;
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-type FormMode = "project" | "startup";
 
 /* ─── Selects ──────────────────────────────────────────────────
  * Field schemas match the Heizen reference forms verbatim — labels,
@@ -48,60 +55,13 @@ type FormMode = "project" | "startup";
  *   Five canonical stages from "Just an idea" → "Scaling". Wording
  *   is verbatim from the design — preserve the em dash and the
  *   short clarifier after it ("Just an idea, no code yet" etc.). */
-const REVENUE_OPTIONS = [
-  { value: "", label: "Select" },
-  { value: "<100", label: "< 100 Cr" },
-  { value: "100-1000", label: "100–1,000 Cr" },
-  { value: "1000-10000", label: "1,000–10,000 Cr" },
-  { value: "10000+", label: "10,000+ Cr" },
-] as const;
-
-const STAGE_OPTIONS = [
-  { value: "", label: "Select Stage" },
-  { value: "idea", label: "Just an idea, no code yet" },
-  { value: "mvp", label: "Building MVP, currently in development" },
-  { value: "pilot", label: "In pilot or beta, testing with real users" },
-  { value: "live", label: "Product live, in production" },
-  { value: "scaling", label: "Scaling, post product-market fit" },
-] as const;
-
 /* Single state shape covers both modes. Common fields (name, email,
  * company, role, linkedin) carry over when the user toggles between
  * modes so they don't retype if they change their mind mid-fill.
  * Mode-specific fields stay separate and are simply not validated /
  * not sent in payloads when the other mode is active. */
-interface FormState {
-  // Shared
-  name: string;
-  email: string;
-  company: string;
-  role: string;
-  linkedin: string;
-  // Project-only
-  revenue: string;
-  notes: string;
-  // Startup-only — phone stored as bare digits + ISO so we can
-  // re-format on country switch and validate length per-country
-  // without parsing back out of a display string.
-  countryIso: string;
-  phone: string;
-  stage: string;
-}
+const INITIAL_FORM: FormState = emptyForm(DEFAULT_COUNTRY_ISO2);
 
-const INITIAL_FORM: FormState = {
-  name: "",
-  email: "",
-  company: "",
-  role: "",
-  linkedin: "",
-  revenue: "",
-  notes: "",
-  countryIso: DEFAULT_COUNTRY_ISO2,
-  phone: "",
-  stage: "",
-};
-
-type FieldKey = keyof FormState;
 type SubmitStatus = "idle" | "submitting" | "success";
 
 const SUBTITLE = "This helps us prepare for a focused strategy call.";
@@ -123,19 +83,6 @@ const TOGGLE_PROMPT: Record<FormMode, { lead: string; cta: string }> = {
 };
 
 /* ─── Validators ─────────────────────────────────────────────── */
-function isValidEmail(value: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
-}
-
-function isValidLinkedIn(value: string): boolean {
-  /* Lenient — accept any URL-ish string that mentions linkedin.com,
-   * with or without a protocol or `www.` prefix. We don't try to
-   * validate the slug shape itself; the value goes to a human in
-   * the inbox who can sanity-check on their end. */
-  const v = value.trim().toLowerCase();
-  if (!v) return true;
-  return /(^|\/\/|www\.)linkedin\.com\//.test(v);
-}
 
 /* ─── Icons ──────────────────────────────────────────────────── */
 function ArrowRight({ size = 16 }: { size?: number }) {
@@ -336,31 +283,7 @@ export default function CTA() {
    * caller can decide what to do (focus first invalid, abort submit,
    * etc.) without waiting for setState to flush. */
   const validate = (): Partial<Record<FieldKey, string>> => {
-    const next: Partial<Record<FieldKey, string>> = {};
-    if (!form.name.trim()) next.name = "Your name is required";
-    if (!form.email.trim()) next.email = "Email is required";
-    else if (!isValidEmail(form.email)) next.email = "Please enter a valid email";
-    if (!form.company.trim()) next.company = "Company name is required";
-    if (!form.role.trim()) next.role = "Role / Title is required";
-
-    if (mode === "project") {
-      if (!form.revenue) next.revenue = "Please select a revenue range";
-    } else {
-      if (!form.phone) {
-        next.phone = "Phone number is required";
-      } else if (!isValidPhoneForCountry(country, form.phone)) {
-        next.phone =
-          country.minDigits === country.maxDigits
-            ? `Please enter a ${country.maxDigits}-digit ${country.name} number`
-            : `Please enter a valid ${country.name} number (${country.minDigits}–${country.maxDigits} digits)`;
-      }
-      if (!form.stage) next.stage = "Please select your stage";
-    }
-
-    if (form.linkedin.trim() && !isValidLinkedIn(form.linkedin)) {
-      next.linkedin = "Please enter a valid LinkedIn URL";
-    }
-
+    const next = validateForm(form, mode);
     setErrors(next);
     return next;
   };
@@ -404,86 +327,13 @@ export default function CTA() {
     setStatus("submitting");
     setSubmitError("");
 
-    const subjectPrefix = mode === "startup" ? "Startup" : "Project";
-    const fullPhone =
-      mode === "startup"
-        ? `${country.dial} ${formatPhone(country, form.phone)}`.trim()
-        : "Not provided";
-    const stageLabel =
-      STAGE_OPTIONS.find((o) => o.value === form.stage)?.label ?? form.stage;
-    const revenueLabel =
-      REVENUE_OPTIONS.find((o) => o.value === form.revenue)?.label ??
-      form.revenue;
-
-    const payload =
-      mode === "project"
-        ? {
-            access_key: ACCESS_KEY,
-            from_name: "TGlobal Website",
-            subject: `[${subjectPrefix}] inquiry — ${form.name} (${form.company})`,
-            mode,
-            name: form.name,
-            email: form.email,
-            company: form.company,
-            revenue: revenueLabel,
-            role: form.role,
-            linkedin: form.linkedin || "Not provided",
-            notes: form.notes || "Not provided",
-            botcheck: "",
-          }
-        : {
-            access_key: ACCESS_KEY,
-            from_name: "TGlobal Website",
-            subject: `[${subjectPrefix}] inquiry — ${form.name} (${form.company})`,
-            mode,
-            name: form.name,
-            email: form.email,
-            phone: fullPhone,
-            country: country.name,
-            company: form.company,
-            stage: stageLabel,
-            role: form.role,
-            linkedin: form.linkedin || "Not provided",
-            botcheck: "",
-          };
-
-    /* Web3Forms accepts JSON and FormData. We use FormData here because
-       FormData is a CORS "simple request" — no preflight, no
-       `Content-Type: application/json` header that would force one. The
-       JSON endpoint's preflight response from `api.web3forms.com` is
-       missing `Access-Control-Allow-Origin` for some origins (verified
-       from localhost), which causes the browser to block the actual POST.
-       FormData sidesteps that entirely and matches how the previous
-       tglobal.in site posted to the same endpoint. */
-    const fd = new FormData();
-    for (const [k, v] of Object.entries(payload)) {
-      fd.append(k, String(v));
+    const result = await submitEnquiry(form, mode);
+    if (result.ok) {
+      setStatus("success");
+      return;
     }
-
-    try {
-      const res = await fetch(ENDPOINT, { method: "POST", body: fd });
-      const data = (await res.json()) as { success?: boolean; message?: string };
-      if (data.success) {
-        const gtag = Reflect.get(window, "gtag") as
-          | ((
-              command: "event",
-              eventName: "generate_lead",
-              parameters: { form_type: FormMode },
-            ) => void)
-          | undefined;
-        gtag?.("event", "generate_lead", { form_type: mode });
-        setStatus("success");
-        return;
-      }
-      throw new Error(data.message || "Submission failed");
-    } catch (err) {
-      setStatus("idle");
-      setSubmitError(
-        err instanceof Error
-          ? err.message
-          : "We couldn't send your message. Please try again or email growth@tglobal.in.",
-      );
-    }
+    setStatus("idle");
+    setSubmitError(result.message || SUBMIT_FALLBACK_MESSAGE);
   };
 
   const otherMode: FormMode = mode === "project" ? "startup" : "project";
@@ -741,7 +591,7 @@ export default function CTA() {
                         )}
                       </button>
                       <p className="text-center text-[12px] text-tertiary">
-                        No spam — just a focused reply from a real human.
+                        No spam, just a focused reply from a real human.
                       </p>
                     </motion.div>
                   </motion.form>
