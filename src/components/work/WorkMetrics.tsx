@@ -14,7 +14,7 @@ import { AnimateIn } from "@/components/primitives";
 import { PAGE_METRICS } from "@/app/work/data";
 
 /**
- * WorkMetrics — "N° 06 — Numbers that moved", as HOLLOW → LIGHT.
+ * WorkMetrics — "N° 06 · Numbers that moved", as HOLLOW → LIGHT.
  *
  * Every numeral starts as a hollow outline — where the number started —
  * and as the row crosses the reader's eyeline, living aurora light
@@ -97,7 +97,7 @@ export default function WorkMetrics() {
             className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted sm:text-xs"
             style={{ fontFamily: "var(--font-mono), 'JetBrains Mono', monospace" }}
           >
-            N° 06 — Numbers that moved
+            N° 06 · Numbers that moved
           </p>
           <p
             className="rounded-full border border-foreground/25 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/70 tabular-nums sm:text-[11px]"
@@ -121,7 +121,7 @@ export default function WorkMetrics() {
             </span>
           </p>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-foreground/75 sm:text-lg">
-            No round-number brags — each one starts hollow and fills with
+            No round-number brags. Each one starts hollow and fills with
             light, from where it began to where we left it. Every stat
             traces to a production system in the case studies above.
           </p>

@@ -15,14 +15,12 @@ interface SectionDef {
 }
 
 const SECTIONS: readonly SectionDef[] = [
-  { id: "process-hero", label: "Opening" },
-  { id: "process-contrast", label: "Contrast" },
-  { id: "process-steps", label: "Five steps" },
-  { id: "process-anatomy", label: "Anatomy" },
-  { id: "process-triptych", label: "Stack" },
-  { id: "process-artifacts", label: "Artifacts" },
-  { id: "process-qa", label: "Q&A" },
-  { id: "process-cta", label: "CTA" },
+  { id: "process-hero", label: "The collapse" },
+  { id: "process-fork", label: "The fork" },
+  { id: "process-days", label: "Ten days" },
+  { id: "process-ownership", label: "What you'll own" },
+  { id: "process-terms", label: "The terms" },
+  { id: "process-billboard", label: "Your move" },
 ];
 
 export default function ProcessSectionNav() {

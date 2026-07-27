@@ -3,19 +3,21 @@ import type { Metadata } from "next";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import FilmGrain from "@/components/about/FilmGrain";
-import ProcessAnatomy from "@/components/process/ProcessAnatomy";
-import ProcessArtifacts from "@/components/process/ProcessArtifacts";
-import ProcessContrast from "@/components/process/ProcessContrast";
-import ProcessCTA from "@/components/process/ProcessCTA";
+import ProcessBillboard from "@/components/process/ProcessBillboard";
+import ProcessFork from "@/components/process/ProcessFork";
 import ProcessHero from "@/components/process/ProcessHero";
-import ProcessQA from "@/components/process/ProcessQA";
+import ProcessHUD from "@/components/process/ProcessHUD";
+import ProcessOwnership from "@/components/process/ProcessOwnership";
 import ProcessSectionNav from "@/components/process/ProcessSectionNav";
-import ProcessSteps from "@/components/process/ProcessSteps";
-import ProcessTriptych from "@/components/process/ProcessTriptych";
+import ProcessTenDays from "@/components/process/ProcessTenDays";
+import ProcessTerms from "@/components/process/ProcessTerms";
 import { ScrollProgress } from "@/components/primitives";
+import ScrollGovernor from "@/components/primitives/ScrollGovernor";
 
 export const metadata: Metadata = {
-  title: "How we work",
+  /* Keyword-bearing title — layout template appends " · TGlobal".
+     Rendered: "How we work: AI-native sprints to production · TGlobal" */
+  title: "How we work: AI-native sprints to production",
   description:
     "Sprints, not quarters. A week to scope, two weeks to ship. Here's exactly how a TGlobal engagement runs from first call to live system.",
   alternates: { canonical: "https://tglobal.in/process" },
@@ -84,7 +86,7 @@ const SERVICE_SCHEMA = {
   name: "Two-Week Fixed-Cost Product Development",
   serviceType: "Software development",
   description:
-    "Full-stack product delivery in fixed-cost two-week sprints — one-page SOW, Friday demos, production code by week three, full code ownership transfer from day one.",
+    "Full-stack product delivery in fixed-cost two-week sprints. One-page SOW, Friday demos, production code by week three, full code ownership transfer from day one.",
   provider: {
     "@type": "Organization",
     name: "TGlobal",
@@ -94,46 +96,44 @@ const SERVICE_SCHEMA = {
   url: "https://tglobal.in/process",
 } as const;
 
-/* /process — eight-beat editorial.
+/* /process — TIME MADE PHYSICAL (six beats + furniture).
    ─────────────────────────────────────────────────────────────
-   Sister page to /about. Same scaffolding (ScrollProgress, dot
-   rail, FilmGrain) and same aesthetic vocabulary (lavender wash,
-   italic-serif accent words, dark CTA block) so the two pages
-   read as chapters of one book.
+   Full redesign per docs/process-redesign-plan.md. The page's
+   content IS time — two weeks, Fridays, day-by-day cadence — so
+   the whole page is one engagement you live through by scrolling:
+   scroll = calendar time. Light shader bookends; dark only inside
+   surfaces. Copy bank: src/components/process/processContent.ts.
 
-     01 Hero        — "The Quarter Collapse": a wall of 91 ghost
-                      day-cells (one agency quarter) is crushed by
-                      scroll into ten commit nodes on a git branch;
-                      the headline builds in behind a cursor and a
-                      LIVE pill stamps on FRI W2.
-     02 Contrast    — six-row table contrasting typical agency vs
-                      TGlobal across discovery, cadence, artifact,
-                      pricing, ownership, on-call.
-     03 Five Steps  — Scope It / Wire It Up / Ship in Cycles / Go
-                      Live / Own It. Each step is a MagicCard on a
-                      vertical purple timeline.
-     04 Anatomy     — 10-day grid showing one full sprint with a
-                      "Five days in." halfway badge and "Ship"
-                      badge on Fri W2.
-     05 Triptych    — Foundation / Build / Ship — three frames
-                      naming actual tooling (Postgres, Next.js,
-                      Datadog, etc) with one-liner captions per
-                      tool.
-     06 Artifacts   — marquee strip of stylised-realistic
-                      artifacts (PRs, runbook entries, Friday
-                      demos, ADRs, deploys, postmortems, feature
-                      flags) so the reader sees the actual output
-                      shape, not stock images.
-     07 Q&A         — three editorial Q&A pairs (timeline, hidden
-                      fees, code ownership) — every answer ends on
-                      a concrete commitment.
-     08 CTA         — dark rounded block with purple blur glow,
-                      "We don't talk about it. We ship it." +
-                      dual pill buttons.
+     № 01 The Quarter Collapse— the spectacle hero: a wall of 91
+                               ghost day-cells (one agency quarter)
+                               detonates on scroll; in the cleared
+                               air the headline ships through
+                               SPEC → BUILD → SHIP and stamps LIVE.
+     № 02 The Fork           — contrast made kinetic: two lanes
+                               scroll at different speeds; agency
+                               moments get struck through and fog
+                               out, ours set in ink and hit LIVE.
+     № 03 Ten Days One Scroll— the centerpiece: each beat is one
+                               sprint day; a huge day numeral
+                               ticks 01→10 while a structure
+                               assembles layer by layer. The five
+                               steps ride along as chapter chips.
+     № 04 What You'll Own    — SOW, repo, demo, ADRs, dashboard,
+                               runbook dealt across the table to
+                               the reader's side; tools appear as
+                               one quiet line inside artifacts.
+     № 05 The Terms          — five objections answered in two
+                               sentences, each ending in a
+                               commitment that stamps in as a seal.
+     № 06 Your Monday Is Open— billboard close on the hero's
+                               shader (bookend); HUD lands on
+                               "MON — yours".
 
    Site furniture:
      • ScrollProgress  — 3px brand-purple bar at viewport top
      • ProcessSectionNav — sticky vertical dot rail (desktop only)
+     • ProcessHUD      — sprint-day slate, bottom-left (desktop):
+                         page progress rendered as MON W1 → FRI W2
      • FilmGrain       — global SVG feTurbulence texture overlay */
 
 export default function ProcessPage() {
@@ -153,7 +153,9 @@ export default function ProcessPage() {
       />
 
       <ScrollProgress />
+      <ScrollGovernor />
       <ProcessSectionNav />
+      <ProcessHUD />
       <FilmGrain />
 
       <Navbar theme="light" />
@@ -163,13 +165,11 @@ export default function ProcessPage() {
         className="flex-1 bg-background text-foreground"
       >
         <ProcessHero />
-        <ProcessContrast />
-        <ProcessSteps />
-        <ProcessAnatomy />
-        <ProcessTriptych />
-        <ProcessArtifacts />
-        <ProcessQA />
-        <ProcessCTA />
+        <ProcessFork />
+        <ProcessTenDays />
+        <ProcessOwnership />
+        <ProcessTerms />
+        <ProcessBillboard />
       </main>
       <Footer />
     </>

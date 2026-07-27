@@ -97,11 +97,13 @@ export default function ScalingCard() {
           card. Hidden below sm where the narrow stacked layout leaves no room
           for it to sit next to the text. */}
       {/* Decorative static SVG: next/image adds no value here and would
-          require dangerouslyAllowSvg in next.config. */}
+          require dangerouslyAllowSvg in next.config. aria-hidden pairs
+          with alt="" to fully drop it from the accessibility tree. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={TUNING.illustration.src}
         alt=""
+        aria-hidden="true"
         width={TUNING.illustration.width}
         height={TUNING.illustration.height}
         loading="lazy"

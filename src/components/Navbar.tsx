@@ -99,26 +99,27 @@ interface NavLink {
    (e.g. /#problem from any page).
 
    Add a route here ONLY after its page.tsx exists, otherwise
-   visitors hit a 404. /services and /contact are pending and
-   will be added with the Friday commit. */
+   visitors hit a 404. */
 /* Cross-page anchors use "/#..." so the link resolves from any
    route (e.g. clicking "Problem" while on /about routes the user
    to / then scrolls to #problem).
 
-   Order = the homepage's own scroll order (Problem → Capabilities)
-   first, so clicking those in sequence walks the landing page top
-   to bottom, then the three standalone routes as a trailing group
-   in buyer-journey order: Work (proof) → Process (method) →
-   About Us (who). /work is now a shipped, polished route, so it
-   belongs in the chrome. */
+   2026-07-04 (Dhruv): "How It Works" and "Services" dropped from
+   the chrome — the /process and /work PAGES own those stories now,
+   and seven links crowded the bar. The homepage sections still
+   exist and stay reachable by scrolling, via Footer quick-links,
+   or by deep link (/#how-it-works, /#services).
+
+   Order: homepage scroll order first (Problem → Capabilities),
+   then the standalone routes in buyer-journey order: Work (proof)
+   → Process (method) → About Us (who). */
 const NAV_LINKS: readonly NavLink[] = [
   { label: "Problem", href: "/#problem" },
-  { label: "How It Works", href: "/#how-it-works" },
-  { label: "Services", href: "/#services" },
   { label: "Capabilities", href: "/#capabilities" },
   { label: "Work", href: "/work" },
   { label: "Process", href: "/process" },
   { label: "About Us", href: "/about" },
+  { label: "Contact", href: "/contact-us" },
 ] as const;
 
 /* Theme — light vs dark hero.
@@ -272,13 +273,11 @@ export default function Navbar({ theme = "light" }: NavbarProps = {}) {
           ))}
         </nav>
 
-        {/* Desktop CTA — uses /#talk-to-us so it works from any route.
-            On home (/) the hash scrolls to the section; from /work or
-            /about it routes home and the browser restores the hash.
-            The brand-purple pill reads on every theme so it doesn't
-            need a dark-mode variant. */}
+        {/* Desktop CTA — routes to the contact form. The brand-purple
+            pill reads on every theme so it doesn't need a dark-mode
+            variant. */}
         <NavLink
-          href="/#talk-to-us"
+          href="/contact-us"
           className="pill pill-primary focus-ring hidden md:inline-flex"
         >
           Start Building
@@ -349,7 +348,7 @@ export default function Navbar({ theme = "light" }: NavbarProps = {}) {
               </NavLink>
             ))}
             <NavLink
-              href="/#talk-to-us"
+              href="/contact-us"
               onClick={closeMobile}
               className="pill pill-primary focus-ring mt-4 self-start"
             >

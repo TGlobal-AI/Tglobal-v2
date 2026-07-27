@@ -38,8 +38,9 @@
  *   the words themselves are the content.
  *
  * Accessibility:
- *   The mid-scramble string would announce as garbage. The wrapper
- *   span carries the canonical `text` as `aria-label`; the visible
+ *   The mid-scramble string would announce as garbage. An sr-only
+ *   sibling carries the canonical `text` (aria-label is prohibited on
+ *   a generic <span> — axe: aria-prohibited-attr); the visible
  *   characters are `aria-hidden`.
  *
  * Usage:
@@ -149,13 +150,16 @@ export default function ScrambleSwap({
 
   return (
     <span
-      aria-label={text}
       className={cn(className)}
       /* `tabular-nums` so each numeral/letter holds the same advance
          width while random characters cycle through — keeps the line
          from visibly "wiggling" during the scramble. */
       style={{ fontVariantNumeric: "tabular-nums" }}
     >
+      {/* sr-only carries the canonical text — ARIA prohibits aria-label
+          on a generic <span> (axe: aria-prohibited-attr), so AT reads
+          this hidden copy while the scrambling characters stay hidden. */}
+      <span className="sr-only">{text}</span>
       <span aria-hidden>{display}</span>
     </span>
   );

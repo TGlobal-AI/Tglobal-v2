@@ -41,7 +41,7 @@ import { ImageResponse } from "next/og";
 
 export const runtime = "nodejs";
 
-export const alt = "TGlobal — Software, without the friction";
+export const alt = "TGlobal: Software, without the friction";
 export const size = { width: 1200, height: 630 } as const;
 export const contentType = "image/png";
 

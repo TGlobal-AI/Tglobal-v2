@@ -51,10 +51,10 @@ import { FAQ_ITEMS } from "./faq-data";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-/* Content lives in ./faq-data.ts so the homepage can read the same
- * source-of-truth array and emit a server-rendered FAQPage JSON-LD
- * <script>. Editing a question or answer here means editing one file,
- * and both the visible UI and the structured data stay in sync. */
+/* Content lives in ./faq-data.ts as the single source of truth.
+ * (It previously also fed a FAQPage JSON-LD <script> on the homepage;
+ * that was removed once Google dropped FAQ rich results — the SSR'd
+ * accordion HTML below is now the only consumer.) */
 
 /* ─── Section ────────────────────────────────────────────────── */
 export default function Faq() {
@@ -188,10 +188,9 @@ function FaqRow({ index, question, answer, isOpen, onToggle }: FaqRowProps) {
       {/* All panels are present in the SSR DOM at all times.
           Visibility is controlled via the `hidden` attribute +
           a height animation, NOT conditional mounting. Reasons:
-            • SEO: FAQPage rich-result eligibility requires answers
-              to be present at page load. Previously, only the
-              first panel was in SSR HTML — 5 of 6 answers were
-              missed by crawlers + AnswerEngines.
+            • SEO/AI: crawlers and AI answer engines only read the
+              page-load HTML. Previously, only the first panel was
+              in SSR HTML — 5 of 6 answers were missed.
             • A11y: dangling `aria-controls` references (pointing
               at panel IDs that don't exist until expansion) become
               valid as soon as the page loads.
@@ -205,7 +204,7 @@ function FaqRow({ index, question, answer, isOpen, onToggle }: FaqRowProps) {
           animation; semantic collapse is via aria-hidden + inert when
           closed (so keyboard tab + screen reader skip the contents
           while they're visually gone). This keeps every answer in the
-          SSR HTML for FAQPage rich-result eligibility and in-page
+          SSR HTML for crawlers, AI answer engines, and in-page
           Cmd-F search. */}
       <motion.div
         id={panelId}

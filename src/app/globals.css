@@ -37,6 +37,11 @@
   --color-accent-violet: #bd70f6;
   --color-accent-warm: #fc5038;
   --color-accent-green: #00a656;
+  /* AA-safe deep green — white text on it passes 4.5:1 (the base
+     accent-green only manages 3.18:1), and it passes as TEXT on the
+     green/15 tint. For the /process LIVE pill + YOURS chips; use it
+     anywhere small text meets the green family. */
+  --color-accent-green-deep: #007a3f;
 
   /* Soft palette — used on /about for the light editorial reset.
      Keep saturated brand colors above intact (marketing surfaces still
@@ -172,6 +177,27 @@ body {
 
 .section-pad {
   padding-block: clamp(4rem, 9vw, 9rem);
+}
+
+/* Edge-nav arrow pulse (contact record): a breathing affordance cue
+   on the forward arrow. Static at full opacity under reduced motion
+   so both states settle identically. */
+@keyframes edge-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.edge-pulse {
+  animation: edge-pulse 2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .edge-pulse {
+    animation: none;
+  }
 }
 
 /* ─── Typography utilities ─── */
@@ -960,6 +986,14 @@ body {
   transform-origin: left center;
 }
 
+/* The current-page link is already violet with a drawn underline, so the
+   generic :hover rule resolved to no visible change — a dead hover on a
+   live control. Thicken the rule instead: still transform-only. */
+.nav-link[aria-current="page"]:hover::after,
+.nav-link[aria-current="page"]:focus-visible::after {
+  transform: scaleX(1) scaleY(2);
+}
+
 /* Mobile burger hover — themed via --nav-burger-hover so the same
    button works on light hero (subtle dark wash) and dark hero
    (subtle white wash). Variable comes from the <header> element. */
@@ -1098,7 +1132,8 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  /* Gap lives inside each dot's hit area now (see .section-nav-dot). */
+  gap: 0;
   opacity: 0;
   transition: opacity 0.5s ease;
 }
@@ -1107,8 +1142,27 @@ body {
   opacity: 1;
 }
 
+/* The BUTTON is the hit area, the ::before is the dot.
+   A bare 8px control failed WCAG 2.5.8 (24×24 minimum) both on its
+   own size and on the spacing exception — 20px between centres is
+   under the 24px circle test. The target is now 28×28 with the
+   visual dot unchanged at 8px; rail spacing goes 20px → 28px. */
 .section-nav-dot {
   position: relative;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  padding: 0;
+  opacity: 0.7;
+  cursor: pointer;
+  transition: opacity 0.35s ease;
+}
+
+.section-nav-dot::before {
+  content: "";
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -1126,20 +1180,24 @@ body {
   background: rgba(255, 255, 255, 0.7);
   border: 1px solid rgba(15, 10, 30, 0.5);
   box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.35);
-  mix-blend-mode: normal;
-  opacity: 0.7;
-  cursor: pointer;
-  padding: 0;
-  transition: opacity 0.35s ease, background 0.35s ease, border-color 0.35s ease, transform 0.25s ease, box-shadow 0.35s ease;
+  transition: background 0.35s ease, border-color 0.35s ease, transform 0.25s ease, box-shadow 0.35s ease;
 }
 
+/* Hover answers on BOTH channels (the old rule set opacity 0.7 → 0.7,
+   so a hovered dot was visually identical to an idle one). */
 .section-nav-dot:hover {
-  opacity: 0.7;
-  transform: scale(1.3);
+  opacity: 1;
+}
+
+.section-nav-dot:hover::before {
+  transform: scale(1.4);
 }
 
 .section-nav-dot.active {
   opacity: 1;
+}
+
+.section-nav-dot.active::before {
   background: var(--color-primary);
   border-color: rgba(255, 255, 255, 0.7);
   /* Bigger primary halo on the active dot — gives it
@@ -1152,7 +1210,9 @@ body {
 .section-nav-dot::after {
   content: attr(data-label);
   position: absolute;
-  right: calc(100% + 12px);
+  /* Measured off the 28px hit area, so +2px keeps the label the same
+     12px from the visible dot as it was at the old 8px size. */
+  right: calc(100% + 2px);
   top: 50%;
   transform: translateY(-50%);
   font-family: var(--font-mono), ui-monospace, monospace;
@@ -1391,3 +1451,72 @@ body {
   }
 }
 
+
+/* ── Capabilities: hub idle breathing ─────────────────────────────
+   Applied to the Living System's spine rect when scroll goes quiet
+   (≥1.2s). Pure opacity pulse — no transform, no filter — so it is
+   Firefox-safe and dies cleanly under prefers-reduced-motion via the
+   motion-reduce:[animation:none] utility at the call site. */
+@keyframes hub-breathe-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+.hub-breathe {
+  animation: hub-breathe-pulse 2.4s ease-in-out infinite;
+}
+
+/* ── /process redesign helpers ────────────────────────────────────
+   Two pieces of chrome for the Time-Made-Physical page. Both are
+   pure CSS: no JS, no hydration surface, Firefox-safe fallbacks. */
+
+/* Scroll cue — a thin rule under the hero that breathes downward.
+   Opacity-only (no transform) so it composites cheaply; dies under
+   reduced motion. */
+@keyframes process-cue-breathe {
+  0%,
+  100% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+.process-scroll-cue {
+  animation: process-cue-breathe 2.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .process-scroll-cue {
+    animation: none;
+  }
+}
+
+/* Commitment seal — stamps itself onto the page as its clause
+   scrolls into view (№ 05 The Terms). Scroll-driven via
+   animation-timeline: view() so the stamp is deterministic —
+   same scroll offset, same frame. Browsers without scroll-timeline
+   (real Firefox) and reduced-motion users get the seal fully set:
+   the keyframe only ever runs inside the double guard below. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .process-seal {
+      animation: process-seal-stamp linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 60%;
+    }
+  }
+}
+@keyframes process-seal-stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-2.5deg) scale(1.6);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-2.5deg) scale(1);
+  }
+}

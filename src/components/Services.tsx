@@ -622,7 +622,7 @@ export default function Services() {
           ))}
         </div>
 
-        <nav aria-label="Carousel progress" className="flex justify-center">
+        <nav aria-label="Services progress" className="flex justify-center">
           <ScrollPills active={active} onSelect={onPillSelect} />
         </nav>
       </div>
@@ -714,7 +714,7 @@ export default function Services() {
                 inner frame, not the viewport, so the pills row stays
                 aligned with the cards band at any viewport size. */}
             <nav
-              aria-label="Carousel progress"
+              aria-label="Services progress"
               className="absolute"
               style={{
                 left: "50%",

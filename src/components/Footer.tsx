@@ -127,31 +127,37 @@ const FOOTER_CONTENT = {
      routes (Work / Process / About Us). "Contact Us" is NOT repeated
      here — it lives in the Support column below (with FAQ + Privacy)
      so the same destination isn't listed twice in one footer. */
+  /* Homepage sections are addressed as `/#id`, never bare `#id`. The
+     footer renders on /process, /contact-us, /work, /about and /privacy
+     too — a bare hash resolves against the CURRENT page there, finds
+     nothing, and the link silently does nothing. The `/#id` form still
+     gets the pin-aware smooth scroll on the homepage itself, because
+     PinAwareAnchorScroll intercepts any href whose pathname matches the
+     current one (see SmoothScrollProvider). */
   quickLinkColumns: [
     [
-      { label: "Home", href: "#top" },
-      { label: "Problem", href: "#problem" },
-      { label: "How it Works", href: "#how-it-works" },
-      { label: "Services", href: "#services" },
+      { label: "Home", href: "/" },
+      { label: "Problem", href: "/#problem" },
+      { label: "How it Works", href: "/#how-it-works" },
+      { label: "Services", href: "/#services" },
     ],
     [
-      { label: "Capabilities", href: "#capabilities" },
+      { label: "Capabilities", href: "/#capabilities" },
       { label: "Work", href: "/work" },
       { label: "Process", href: "/process" },
       { label: "About Us", href: "/about" },
     ],
   ],
   supportLinks: [
-    { label: "FAQ'S", href: "#faq" },
+    { label: "FAQ'S", href: "/#faq" },
     /* Privacy is a real route (src/app/privacy/page.tsx), not an
        in-page anchor — distinct from FAQ which lives in the page
        body. The link helper below detects "/" prefixes and renders
        a Next.js <Link> so navigation is client-side / SPA-fast. */
     { label: "Privacy Policy", href: "/privacy" },
-    /* Contact Us routes to the CTA section so the user is taken straight
-       to the "talk to us" form. Same anchor as Quick Link → Contact Us
-       and Navbar's trailing pill. */
-    { label: "Contact Us", href: "#talk-to-us" },
+    /* Contact Us routes to the contact form. Same destination as
+       Navbar's trailing pill. */
+    { label: "Contact Us", href: "/contact-us" },
   ],
   /* Only Instagram and LinkedIn are surfaced now. Both are external
      destinations, so the icon components add `target="_blank"` and
@@ -202,10 +208,12 @@ function FooterLink({
    ──────────────────────────────────────────────────────────── */
 function BrandMark() {
   return (
-    <a
-      href="#top"
+    <Link
+      /* "/" not "#top": the label promises home, and on /process the
+         bare hash only scrolled that page to its own top. */
+      href="/"
       aria-label="TGlobal home"
-      className="inline-flex items-center gap-[5.44px]"
+      className="inline-flex items-center gap-[5.44px] opacity-100 transition-opacity duration-200 hover:opacity-70 focus-visible:opacity-70"
     >
       <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden>
         <path
@@ -237,7 +245,7 @@ function BrandMark() {
         />
         <path d="M112.746 0H116.007V31.3043H112.746V0Z" fill="#010101" />
       </svg>
-    </a>
+    </Link>
   );
 }
 

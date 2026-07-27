@@ -258,11 +258,13 @@ function StepCard({ step }: { readonly step: Step }) {
         }}
       >
         {/* Decorative static SVG: next/image adds no value here and would
-            require dangerouslyAllowSvg in next.config. */}
+            require dangerouslyAllowSvg in next.config. aria-hidden pairs
+            with alt="" to fully drop it from the accessibility tree. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={step.illust}
           alt=""
+          aria-hidden="true"
           width={380}
           height={376}
           loading="lazy"
@@ -458,7 +460,7 @@ export default function HowItWorks() {
           ))}
         </div>
 
-        <nav aria-label="Carousel progress">
+        <nav aria-label="How it works progress">
           <ScrollPills active={active} onSelect={onPillSelect} />
         </nav>
       </div>
@@ -558,7 +560,7 @@ export default function HowItWorks() {
                 Anchored to frame centre + 317 so the gap below cards is
                 preserved at every viewport size. */}
             <nav
-              aria-label="Carousel progress"
+              aria-label="How it works progress"
               className="absolute"
               style={{
                 left: TUNING.desktop.pillsLeft,

@@ -81,6 +81,9 @@ export async function generateMetadata({
   const title = `${study.client} · TGlobal case study`;
   const description = study.outcome;
   return {
+    /* Plain string on purpose — the root layout's title template
+       appends " · TGlobal" (verified live: tab shows
+       "Skyline · TGlobal"). Adding the suffix here would double it. */
     title: `${study.client}`,
     description,
     alternates: { canonical: url },
