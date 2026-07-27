@@ -23,7 +23,7 @@ import { useMounted } from "@/lib/useMounted";
           · BUILD — a glowing cursor sweeps the sentence into solid
             ink word by word, pipeline ticks to BUILD;
           · SHIP — "two weeks." lands in serif violet, the pipeline
-            ticks to SHIP, and ● LIVE IN PRODUCTION · v1.0.0 · FRI W2
+            ticks to SHIP, and ● LIVE IN PRODUCTION · FRI W2
             stamps beneath with a ripple, next to the crush receipt
             (~~90 DAYS~~ → 14).
         Typography is the product. No diagram survives the blast.
@@ -401,24 +401,6 @@ export default function ProcessHero() {
           </div>
         </div>
 
-        {/* ── Scroll cue. */}
-        <div
-          ref={cueRef}
-          aria-hidden
-          className="absolute z-[5] flex -translate-x-1/2 flex-col items-center gap-3"
-          style={{ left: "50%", bottom: 26, willChange: "opacity" }}
-        >
-          <span
-            className="text-[10px] tracking-[0.26em] text-foreground/50"
-            style={{ fontFamily: "var(--font-mono), 'JetBrains Mono', monospace" }}
-          >
-            SCROLL — CRUSH THE QUARTER
-          </span>
-          <span className="relative block h-14 w-px overflow-hidden bg-foreground/15">
-            <span className="scroll-cue-trail absolute left-0 top-0 h-3 w-px bg-primary" />
-          </span>
-        </div>
-
         {/* ── Atmosphere: bloom behind the sentence + remnant dust. */}
         <div
           ref={bloomRef}
@@ -623,7 +605,7 @@ export default function ProcessHero() {
               className="h-2 w-2 rounded-full"
               style={{ background: "#00a656", boxShadow: "0 0 10px #00a656" }}
             />
-            LIVE IN PRODUCTION · v1.0.0 · FRI W2 14:42
+            LIVE IN PRODUCTION · FRI W2 14:42
           </span>
           <span
             className="whitespace-nowrap text-[10px] tracking-[0.2em] text-foreground/40"
@@ -636,8 +618,8 @@ export default function ProcessHero() {
 
         {/* SR summary */}
         <p className="sr-only">
-          Agencies plan in quarters — ninety days. We crush it to two
-          calendar weeks: spec, build, ship — fourteen days, weekends
+          Agencies plan in quarters, ninety days. We crush it to two
+          calendar weeks: spec, build, ship. Fourteen days, weekends
           included, a demo every Friday, live in production by the second
           one.
         </p>
