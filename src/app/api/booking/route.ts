@@ -17,6 +17,10 @@
 import type { BookingRequest, BookingResult } from "@/lib/booking/types";
 import { freeBusy, insertEvent, isConfigured } from "@/lib/booking/google";
 
+/* Cloudflare Pages (next-on-pages) requires every dynamic route on
+   the Edge runtime; the whole booking stack is Web-API-only. */
+export const runtime = "edge";
+
 const WEB3FORMS_ACCESS_KEY =
   process.env.NEXT_PUBLIC_WEB3FORMS_KEY ?? "8ca5ba96-be53-4698-bbc8-89b92c007835";
 const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
