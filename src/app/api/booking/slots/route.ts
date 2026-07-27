@@ -14,6 +14,10 @@ import type { WeekSlots } from "@/lib/booking/types";
 import { freeBusy, isConfigured } from "@/lib/booking/google";
 import { generateWeekSlots } from "@/lib/booking/slots";
 
+/* Cloudflare Pages (next-on-pages) requires every dynamic route on
+   the Edge runtime; the whole booking stack is Web-API-only. */
+export const runtime = "edge";
+
 /* In-memory cache: (weekStart + tz) → { data, expiresAt }
    NOTE: Serverless cold-start invalidates cache each request; on Vercel Edge
    Functions or sustained traffic, this provides 60s parity within a single
