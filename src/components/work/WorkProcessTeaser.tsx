@@ -251,7 +251,7 @@ function drawCorridor(
 }
 
 /**
- * WorkProcessTeaser — "N° 05 — Playbook" as a full-bleed FLIGHT.
+ * WorkProcessTeaser — "N° 05 · Playbook" as a full-bleed FLIGHT.
  *
  * A canvas corridor (perspective lines + dust rushing toward the camera,
  * warping with scroll velocity) flies behind, while the three steps
@@ -371,7 +371,7 @@ export default function WorkProcessTeaser() {
           className="absolute left-6 top-6 z-[3] font-mono text-[11px] uppercase tracking-[0.22em] text-foreground/55 sm:left-10 sm:top-10 sm:text-xs"
           style={{ fontFamily: "var(--font-mono), 'JetBrains Mono', monospace" }}
         >
-          N° 05 — Playbook
+          N° 05 · Playbook
         </p>
         <Link
           href="/process"

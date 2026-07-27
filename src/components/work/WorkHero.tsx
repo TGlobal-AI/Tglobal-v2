@@ -82,7 +82,6 @@ export default function WorkHero() {
      mount, then sampled per-frame by the visible compositor. */
   const phaseCanvasRefs = useRef<[HTMLCanvasElement | null, HTMLCanvasElement | null]>([null, null]);
 
-  const [phase, setPhase] = useState<0 | 1>(0);
   const phaseRef = useRef<0 | 1>(0);
   const progressRef = useRef(0);
   const frameRef = useRef<number | null>(null);
@@ -336,7 +335,6 @@ export default function WorkHero() {
     const newPhase: 0 | 1 = morphP < 0.5 ? 0 : 1;
     if (newPhase !== phaseRef.current) {
       phaseRef.current = newPhase;
-      setPhase(newPhase);
     }
 
     const source = phaseCanvasRefs.current[newPhase];

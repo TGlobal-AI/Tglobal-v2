@@ -50,9 +50,9 @@ const isStaging = process.env.NEXT_PUBLIC_ENV === "staging";
 
 const SITE_URL = "https://tglobal.in";
 const SITE_NAME = "TGlobal";
-const SITE_TITLE = "TGlobal — Software, Without the Friction";
+const SITE_TITLE = "TGlobal: Software, Without the Friction";
 const SITE_DESCRIPTION =
-  "A new way to build — where ideas turn into systems, and systems turn into products. AI-native engineering that ships 4× faster, with humans still in charge.";
+  "A new way to build: ideas turn into systems, and systems turn into products. AI-native engineering that ships 4× faster, with humans still in charge.";
 
 export const metadata: Metadata = {
   title: {
@@ -169,9 +169,9 @@ const ORGANIZATION_SCHEMA = {
   ],
   contactPoint: {
     "@type": "ContactPoint",
-    contactType: "customer support",
     email: "growth@tglobal.in",
-    availableLanguage: ["English"],
+    contactType: "sales",
+    availableLanguage: ["en"],
   },
 } as const;
 

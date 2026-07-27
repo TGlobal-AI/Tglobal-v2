@@ -20,7 +20,7 @@ import { ImageResponse } from "next/og";
 
 export const runtime = "nodejs";
 
-export const alt = "TGlobal privacy policy — what we collect, and why.";
+export const alt = "TGlobal privacy policy: what we collect, and why.";
 export const size = { width: 1200, height: 630 } as const;
 export const contentType = "image/png";
 
@@ -163,7 +163,7 @@ export default function Image() {
               lineHeight: 1.35,
             }}
           >
-            Your data, your rights — in plain terms.
+            Your data, your rights, in plain terms.
           </div>
           <div
             style={{

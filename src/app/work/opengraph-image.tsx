@@ -20,7 +20,7 @@ import { ImageResponse } from "next/og";
 export const runtime = "nodejs";
 
 export const alt =
-  "TGlobal — Work that ships. Ten clients, nine industries, three continents, every one shipped to production.";
+  "TGlobal: Work that ships. Ten clients, nine industries, three continents, every one shipped to production.";
 export const size = { width: 1200, height: 630 } as const;
 export const contentType = "image/png";
 

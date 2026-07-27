@@ -157,7 +157,7 @@ export default function LivingSystem() {
         </div>
 
         <div className="flex max-w-[460px] flex-col">
-          <p className="m-0 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[#8a8a94]">
+          <p className="m-0 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[#6b6b74]">
             One spine, five systems
           </p>
           <h3
@@ -178,7 +178,7 @@ export default function LivingSystem() {
             style={{ fontSize: "clamp(13.5px, 0.97vw, 14.5px)", color: BODY_COLOR, lineHeight: 1.55 }}
           >
             Every capability speaks through the same data spine, so nothing
-            ships as a silo. MedCollect runs on it today — Optum-integrated
+            ships as a silo. MedCollect runs on it today: Optum-integrated
             claims that close in under twelve seconds.
           </p>
           <div className="mt-7">
@@ -199,7 +199,7 @@ export default function LivingSystem() {
         className="flex flex-col gap-8"
       >
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Reshape the system by industry">
-          <span className="mr-2 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[#8a8a94]">
+          <span className="mr-2 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[#6b6b74]">
             Reshape for
           </span>
           {INDUSTRIES.map((ind) => {
@@ -236,7 +236,7 @@ export default function LivingSystem() {
                 className="flex flex-col gap-2 border-t border-[#ececf1] pt-4 transition-opacity duration-300"
                 style={{ opacity: emphasised ? 1 : 0.45 }}
               >
-                <h4 className="m-0 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#8a8a94]">
+                <h4 className="m-0 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#6b6b74]">
                   {cap.label}
                 </h4>
                 <p

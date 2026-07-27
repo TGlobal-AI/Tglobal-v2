@@ -381,7 +381,7 @@ export default function Hero() {
               animationDelay: `${tagDelay}s`,
             }}
           >
-            A new way to build — where ideas turn into systems, and systems
+            A new way to build: ideas turn into systems, and systems
             turn into products. AI-native engineering that ships 4× faster,
             with humans still in charge.
           </p>

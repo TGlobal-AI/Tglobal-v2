@@ -13,7 +13,7 @@ import {
 import { TESTIMONIALS } from "@/app/work/data";
 
 /**
- * WorkTestimonials — "N° 07 — Voices", as a GALLERY OF VOICES.
+ * WorkTestimonials — "N° 07 · Voices", as a GALLERY OF VOICES.
  *
  * The structural idea: three people speak from three DIRECTIONS, like
  * conversations you walk past. Each voice enters from its own edge —
@@ -99,7 +99,7 @@ export default function WorkTestimonials() {
             className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted sm:text-xs"
             style={{ fontFamily: "var(--font-mono), 'JetBrains Mono', monospace" }}
           >
-            N° 07 — Voices
+            N° 07 · Voices
           </p>
           <p
             className="hidden font-mono text-[10px] uppercase tracking-[0.22em] text-muted tabular-nums sm:block sm:text-[11px]"

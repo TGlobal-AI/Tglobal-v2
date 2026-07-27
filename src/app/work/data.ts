@@ -101,7 +101,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
     approach: [
       "Built a typed 837P validator that catches schema breaks before submission, not after rejection.",
       "Wired the Optum REST API behind a job queue so retries, throttling, and 999 acks are handled without UI blocking.",
-      "Shipped a HIPAA-cloud audit trail — every claim version is signed and replayable.",
+      "Shipped a HIPAA-cloud audit trail: every claim version is signed and replayable.",
     ],
     stack: [
       "React 18",
@@ -137,9 +137,9 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
     challenge:
       "Skyline's sales team was running quotes through three spreadsheets, two email threads, and a PDF generator that nobody trusted. Field surveys never made it into the proposal cleanly. Margins were getting eaten by re-work.",
     approach: [
-      "Modeled the elevator catalog as data — 4 types, hundreds of options — so quotes assemble themselves from validated parts.",
+      "Modeled the elevator catalog as data (4 types, hundreds of options) so quotes assemble themselves from validated parts.",
       "Built a survey-to-proposal flow with Google Maps for site plotting and Radix UI for keyboard-first data entry.",
-      "Wired role-based modules: surveyors, estimators, ops, finance — each sees only what they need.",
+      "Wired role-based modules: surveyors, estimators, ops, finance. Each sees only what they need.",
     ],
     stack: ["React 18", "Vite", "Redux Toolkit", "React Query", "Radix UI", "Google Maps", "Node.js"],
     results: [

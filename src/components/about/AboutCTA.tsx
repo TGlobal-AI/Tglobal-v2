@@ -309,7 +309,7 @@ export default function AboutCTA() {
         </ScrubScale>
 
         <p className="mt-7 max-w-[60ch] text-balance text-base leading-[1.55] text-foreground-mid sm:mt-10 sm:text-lg lg:text-xl">
-          Send three things — the goal, the constraint, and what
+          Send three things. The goal, the constraint, and what
           &ldquo;shipped&rdquo; looks like to you. You will have a
           clickable prototype in 36 hours, and a sprint plan in 48.
         </p>
