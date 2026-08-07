@@ -11,8 +11,19 @@ import { useSyncExternalStore } from "react";
    client components or prop-drilling a setter. */
 
 /** Links that open the modal instead of navigating. Shared with
-    RouteProgress so the two document listeners can never fight. */
-export const BOOKING_HREFS = ["/contact-us", "#talk-to-us", "/#talk-to-us"];
+    RouteProgress so the two document listeners can never fight.
+
+    `#book-a-call` is the canonical trigger every CTA now uses. The
+    two legacy entries are kept deliberately: nothing links to them
+    any more, but if a stray or cached link ever points at either, it
+    opens the modal rather than reaching the retired contact page. */
+export const BOOKING_HREFS = [
+  "#book-a-call",
+  "/#book-a-call",
+  "/contact-us",
+  "#talk-to-us",
+  "/#talk-to-us",
+];
 
 type Listener = (open: boolean) => void;
 

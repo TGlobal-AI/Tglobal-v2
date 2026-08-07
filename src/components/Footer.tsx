@@ -155,9 +155,11 @@ const FOOTER_CONTENT = {
        body. The link helper below detects "/" prefixes and renders
        a Next.js <Link> so navigation is client-side / SPA-fast. */
     { label: "Privacy Policy", href: "/privacy" },
-    /* Contact Us routes to the contact form. Same destination as
-       Navbar's trailing pill. */
-    { label: "Contact Us", href: "/contact-us" },
+    /* Contact Us opens the booking modal — it no longer routes to the
+       retired /contact-us page. Kept in the footer because the footer
+       is the last place a visitor looks when the nav has scrolled
+       away, and /privacy has no other contact affordance at all. */
+    { label: "Contact Us", href: "#book-a-call" },
   ],
   /* Only Instagram and LinkedIn are surfaced now. Both are external
      destinations, so the icon components add `target="_blank"` and

@@ -24,6 +24,12 @@ import { useEffect } from "react";
 export function ReactScan() {
   useEffect(() => {
     if (process.env.NODE_ENV !== "development") return;
+    /* Opt-in, not always-on. react-scan instruments every render and
+       phones home for a version check on each page load, which costs
+       real time in dev and prints outdated-version noise into the
+       terminal on every request. Turn it on deliberately with
+       NEXT_PUBLIC_REACT_SCAN=true in .env.local when profiling. */
+    if (process.env.NEXT_PUBLIC_REACT_SCAN !== "true") return;
 
     // Lazy-load so the module is only fetched in dev, never inlined into
     // the production client chunk. The dynamic import keeps prod bundles

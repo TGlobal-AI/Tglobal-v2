@@ -119,6 +119,11 @@ const NAV_LINKS: readonly NavLink[] = [
   { label: "Work", href: "/work" },
   { label: "Process", href: "/process" },
   { label: "About Us", href: "/about" },
+  /* Contact Us opens the booking modal rather than routing anywhere —
+     the interceptor in BookCallModal claims #book-a-call. It sits in
+     the nav as well as the trailing pill because visitors look for the
+     word "Contact", not for a CTA labelled something else. */
+  { label: "Contact Us", href: "#book-a-call" },
 ] as const;
 
 /* Theme — light vs dark hero.
@@ -276,7 +281,7 @@ export default function Navbar({ theme = "light" }: NavbarProps = {}) {
             pill reads on every theme so it doesn't need a dark-mode
             variant. */}
         <NavLink
-          href="/contact-us"
+          href="#book-a-call"
           className="pill pill-primary focus-ring hidden md:inline-flex"
         >
           Start Building
@@ -347,7 +352,7 @@ export default function Navbar({ theme = "light" }: NavbarProps = {}) {
               </NavLink>
             ))}
             <NavLink
-              href="/contact-us"
+              href="#book-a-call"
               onClick={closeMobile}
               className="pill pill-primary focus-ring mt-4 self-start"
             >

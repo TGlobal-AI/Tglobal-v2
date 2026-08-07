@@ -162,6 +162,18 @@ body {
     font-family: inherit;
     cursor: pointer;
   }
+
+  /* Form controls do NOT inherit type by default — browsers give them
+     a system font. Without this, every input, select and textarea on
+     the site renders in Arial/system-ui while everything around it is
+     Albert Sans, which reads as a foreign widget dropped into the
+     page. Inherit instead, so a field wearing `font-mono` gets
+     JetBrains and everything else gets the page sans. */
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
 }
 
 ::selection {
