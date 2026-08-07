@@ -119,7 +119,6 @@ const NAV_LINKS: readonly NavLink[] = [
   { label: "Work", href: "/work" },
   { label: "Process", href: "/process" },
   { label: "About Us", href: "/about" },
-  { label: "Contact", href: "/contact-us" },
 ] as const;
 
 /* Theme — light vs dark hero.

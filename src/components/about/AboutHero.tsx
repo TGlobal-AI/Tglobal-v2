@@ -6,7 +6,7 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-import { MeshGradient } from "@paper-design/shaders-react";
+import ViewportMeshGradient from "@/components/primitives/ViewportMeshGradient";
 import { ArrowRight, Workflow } from "lucide-react";
 
 import MagneticPill from "@/components/primitives/MagneticPill";
@@ -559,7 +559,7 @@ export default function AboutHero() {
         {/* Always-on shader background. Speed stays constant — pausing
             it would break the "background never changes" promise. */}
         <div aria-hidden className="pointer-events-none absolute inset-0 z-[0]">
-          <MeshGradient
+          <ViewportMeshGradient
             style={{ width: "100%", height: "100%" }}
             colors={[...HERO_COLORS]}
             distortion={0.6}

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { MeshGradient } from "@paper-design/shaders-react";
+import ViewportMeshGradient from "@/components/primitives/ViewportMeshGradient";
 
 import { useMounted } from "@/lib/useMounted";
 import { useLenis } from "@/components/primitives/SmoothScrollProvider";
@@ -821,7 +821,7 @@ export default function WorkHero() {
             aria-hidden
             className="pointer-events-none absolute inset-0 z-[0]"
           >
-            <MeshGradient
+            <ViewportMeshGradient
               style={{ width: "100%", height: "100%" }}
               colors={[...WORK_HERO_COLORS]}
               distortion={0.6}

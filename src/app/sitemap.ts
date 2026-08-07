@@ -56,7 +56,6 @@ const ROUTES: readonly RouteEntry[] = [
   { path: "/about",      priority: 0.8, changeFrequency: "monthly" },
   { path: "/work",       priority: 0.9, changeFrequency: "monthly" },
   { path: "/process",    priority: 0.7, changeFrequency: "monthly" },
-  { path: "/contact-us", priority: 0.8, changeFrequency: "yearly" },
   { path: "/privacy",    priority: 0.3, changeFrequency: "yearly" },
   // Pending route build / launch — uncomment as each ships:
   // { path: "/services", priority: 0.8, changeFrequency: "monthly" },

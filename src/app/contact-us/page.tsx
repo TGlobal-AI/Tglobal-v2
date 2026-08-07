@@ -16,6 +16,11 @@ export const metadata: Metadata = {
   title: META.title,
   description: META.description,
   alternates: { canonical: `https://tglobal.in${META.path}` },
+  /* Hidden surface (2026-08-05 ruling): the booking modal is the
+     public path now. The page stays live and fully working for
+     anyone with the direct link, but it is delisted from the nav,
+     the footer and the sitemap, and asks not to be indexed. */
+  robots: { index: false, follow: false },
   openGraph: {
     type: "website",
     title: META.title,

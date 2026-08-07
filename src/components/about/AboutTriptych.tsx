@@ -6,7 +6,7 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-import { MeshGradient } from "@paper-design/shaders-react";
+import ViewportMeshGradient from "@/components/primitives/ViewportMeshGradient";
 
 import ImageParticleField from "./ImageParticleField";
 import { HERO_COLORS } from "./palette";
@@ -269,7 +269,7 @@ export default function AboutTriptych() {
             particles. Slower than the hero's shader so the motion
             reads as ambience, not animation. */}
         <div aria-hidden className="pointer-events-none absolute inset-0 z-[0]">
-          <MeshGradient
+          <ViewportMeshGradient
             style={{ width: "100%", height: "100%" }}
             colors={[...TRIPTYCH_COLORS]}
             distortion={0.6}
