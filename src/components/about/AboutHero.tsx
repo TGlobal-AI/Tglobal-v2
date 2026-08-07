@@ -6,7 +6,7 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-import { MeshGradient } from "@paper-design/shaders-react";
+import ViewportMeshGradient from "@/components/primitives/ViewportMeshGradient";
 import { ArrowRight, Workflow } from "lucide-react";
 
 import MagneticPill from "@/components/primitives/MagneticPill";
@@ -559,7 +559,7 @@ export default function AboutHero() {
         {/* Always-on shader background. Speed stays constant — pausing
             it would break the "background never changes" promise. */}
         <div aria-hidden className="pointer-events-none absolute inset-0 z-[0]">
-          <MeshGradient
+          <ViewportMeshGradient
             style={{ width: "100%", height: "100%" }}
             colors={[...HERO_COLORS]}
             distortion={0.6}
@@ -636,7 +636,7 @@ export default function AboutHero() {
 
             <div className="mt-10 flex flex-wrap items-center justify-center gap-3 sm:mt-12 lg:mt-14">
               <MagneticPill
-                href="/#talk-to-us"
+                href="#book-a-call"
                 variant="primary"
                 cursorText="let's go"
               >
@@ -799,7 +799,7 @@ export default function AboutHero() {
                 className="mx-auto mt-6 max-w-[44ch] text-base leading-[1.55] text-foreground-mid lg:mx-0 lg:text-lg"
               >
                 They show up in how we scope, how we build, and how
-                we leave. Read them once &mdash; and hold us to them.
+                we leave. Read them once, and hold us to them.
               </p>
             </div>
 
@@ -909,28 +909,6 @@ export default function AboutHero() {
           </div>
         </div>
 
-        {/* ── Layer 5: Scroll cue ─────────────────────────────────
-            Fades with the hero copy on the same timeline cue. */}
-        <div
-          ref={scrollCueRef}
-          aria-hidden
-          className="pointer-events-none absolute bottom-8 left-1/2 z-[4] flex -translate-x-1/2 flex-col items-center gap-3 sm:bottom-10"
-        >
-          <span
-            className="text-[10px] font-medium uppercase text-foreground-mid"
-            style={{
-              fontFamily:
-                "var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace",
-              letterSpacing: "0.22em",
-            }}
-          >
-            Scroll
-          </span>
-          <div className="relative h-14 w-px overflow-hidden bg-foreground-mid/25">
-            <span className="scroll-cue-trail absolute left-0 top-0 block h-3 w-px bg-foreground/85" />
-          </div>
-        </div>
-
         {/* ── Layer 6: Exit wash ─────────────────────────────────
             Sits on top of every other layer inside the pin. Starts
             fully invisible; the timeline fades it to opaque lavender
@@ -1027,7 +1005,7 @@ function AboutHeroStatic() {
           </span>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3 sm:mt-12 lg:mt-14">
             <MagneticPill
-              href="/#talk-to-us"
+              href="#book-a-call"
               variant="primary"
               cursorText="let's go"
             >
@@ -1070,7 +1048,7 @@ function AboutHeroStatic() {
             </h2>
             <p className="mx-auto mt-6 max-w-[44ch] text-base leading-[1.55] text-foreground-mid lg:mx-0 lg:text-lg">
               They show up in how we scope, how we build, and how
-              we leave. Read them once &mdash; and hold us to them.
+              we leave. Read them once, and hold us to them.
             </p>
           </div>
         </div>

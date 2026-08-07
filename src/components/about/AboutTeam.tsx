@@ -74,7 +74,7 @@ const FOUNDERS: readonly Founder[] = [
     anchor:
       "Six years building compliance-grade data systems for finance and healthcare clients in the US, Europe, and APAC. Replaces manual fragmentation with a single source of truth, and compresses two-month delivery cycles into four days.",
     bio: "Six years building compliance-grade data systems for finance and healthcare clients in the US, Europe, and APAC. Replaces manual fragmentation with a single source of truth, and compresses two-month delivery cycles into four days.",
-    note: "I review what I architect. — CG",
+    note: "I review what I architect. · CG",
     email: "growth@tglobal.in",
     portraitColors: ["#4b28ff", "#7d5cff", "#bd70f6", "#e7dffd", "#fbf8f1"],
   },
@@ -92,7 +92,7 @@ const FOUNDERS: readonly Founder[] = [
     anchor:
       "Seven years of AI-native engineering execution for enterprise teams. Bridges complex business logic with rapid deployment, and cuts lead times by 8% while raising quality by 10%.",
     bio: "Seven years of AI-native engineering execution for enterprise teams. Bridges complex business logic with rapid deployment, and cuts lead times by 8% while raising quality by 10%.",
-    note: "If we said two weeks, it ships in two weeks. — DG",
+    note: "If we said two weeks, it ships in two weeks. · DG",
     email: "growth@tglobal.in",
     portraitColors: ["#1a1233", "#2d1f5e", "#6b5ce7", "#c5baff", "#fbf8f1"],
   },
@@ -488,7 +488,7 @@ export default function AboutTeam() {
                 fontSize: "11px",
               }}
             >
-              — The founders
+              · The founders
             </p>
           </div>
         </div>

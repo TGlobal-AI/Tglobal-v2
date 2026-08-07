@@ -312,7 +312,7 @@ function IntegrationCard({ className = "" }: { className?: string }) {
             Seamless Workflow Integration
           </h3>
           <p className="text-sm leading-[21px] text-[color:var(--color-muted)]">
-            From Design to Delivery — we keep things clean, fast, and collaborative.
+            From Design to Delivery. We keep things clean, fast, and collaborative.
           </p>
         </div>
         <div className="inline-flex h-10 w-[104px] shrink-0 items-center -space-x-2">

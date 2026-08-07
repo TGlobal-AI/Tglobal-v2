@@ -113,7 +113,7 @@ export default function WorkGrid({ studies }: WorkGridProps) {
             className="font-mono text-xs sm:text-[13px] uppercase tracking-[0.18em] text-muted"
             style={{ fontFamily: "var(--font-mono), 'JetBrains Mono', monospace" }}
           >
-            N° 04 — Case studies
+            N° 04 · Case studies
           </p>
           <p
             className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.18em] text-muted tabular-nums hidden sm:block"

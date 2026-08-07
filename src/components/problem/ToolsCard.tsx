@@ -91,7 +91,7 @@ export default function ToolsCard() {
             color: TUNING.body.color,
           }}
         >
-          Building software today means stitching together dozens of tools —
+          Building software today means stitching together dozens of tools:
           design, development, testing, deployment.
         </p>
       </div>

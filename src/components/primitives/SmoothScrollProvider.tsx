@@ -292,6 +292,39 @@ function GsapLenisSync() {
   return null;
 }
 
+/* ── Scroll-speed governor ─────────────────────────────────────
+   Token-bucket cap on wheel deltas, enabled by pages that need
+   "no matter how hard you flick, content pans at a readable speed"
+   (the contact page's fit-to-screen sections). Inactive (Infinity)
+   everywhere else, so the rest of the site keeps its feel. Touch
+   scrolling stays native (`smoothWheel` only smooths wheel input),
+   so the governor bites exactly where violent flicks originate:
+   wheels and trackpads. */
+let speedLimit = Infinity; // px/second BEFORE wheelMultiplier
+let speedBucket = 0;
+let speedLastTs = 0;
+let governorArms = 0; // pages currently wanting the governor
+const SPEED_BURST = 0.2; // bucket depth in seconds of travel
+
+/* Arm-counted: during route transitions two governed pages can be
+   mounted at once, and the outgoing page's disarm must not switch the
+   governor off under the incoming one. */
+export function armScrollGovernor(pxPerSecond: number): void {
+  governorArms += 1;
+  speedLimit = pxPerSecond;
+  speedBucket = pxPerSecond * SPEED_BURST;
+  speedLastTs = 0;
+}
+
+export function disarmScrollGovernor(): void {
+  governorArms = Math.max(0, governorArms - 1);
+  if (governorArms === 0) {
+    speedLimit = Infinity;
+    speedBucket = 0;
+    speedLastTs = 0;
+  }
+}
+
 export default function SmoothScrollProvider({
   children,
 }: {
@@ -337,6 +370,27 @@ export default function SmoothScrollProvider({
            on would race with ours and produce a visible double-scroll
            (Lenis to baseTop, then us to trigger.end). */
         anchors: false,
+        /* The speed governor (see setScrollSpeedLimit above). Runs on
+           every virtual-scroll event; a no-op while the limit is
+           Infinity. Deltas beyond the refill rate are dropped, not
+           deferred, so releasing the wheel stops the page instead of
+           replaying a queued flick. */
+        virtualScroll: (e) => {
+          if (speedLimit === Infinity) return true;
+          const now = performance.now();
+          if (speedLastTs === 0) speedLastTs = now;
+          const elapsed = (now - speedLastTs) / 1000;
+          speedLastTs = now;
+          speedBucket = Math.min(
+            speedLimit * SPEED_BURST,
+            speedBucket + elapsed * speedLimit,
+          );
+          const want = Math.abs(e.deltaY);
+          const grant = Math.min(want, speedBucket);
+          speedBucket -= grant;
+          e.deltaY = Math.sign(e.deltaY) * grant;
+          return true;
+        },
       }}
     >
       <GsapLenisSync />

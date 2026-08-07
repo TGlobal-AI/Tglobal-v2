@@ -460,7 +460,7 @@ export default function HowItWorks() {
           ))}
         </div>
 
-        <nav aria-label="Carousel progress">
+        <nav aria-label="How it works progress">
           <ScrollPills active={active} onSelect={onPillSelect} />
         </nav>
       </div>
@@ -560,7 +560,7 @@ export default function HowItWorks() {
                 Anchored to frame centre + 317 so the gap below cards is
                 preserved at every viewport size. */}
             <nav
-              aria-label="Carousel progress"
+              aria-label="How it works progress"
               className="absolute"
               style={{
                 left: TUNING.desktop.pillsLeft,

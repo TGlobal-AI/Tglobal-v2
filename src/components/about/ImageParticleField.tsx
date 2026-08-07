@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type JSX } from "react";
 
 import { cn } from "@/lib/cn";
+import { isNavigating } from "@/lib/navSignal";
 
 /* ImageParticleField — text-pixel particle stage that MORPHS on text change.
    ─────────────────────────────────────────────────────────────
@@ -562,7 +563,9 @@ export default function ImageParticleField({
     // so this gate keeps working if the constant flips back to a real prop.
     if ((reduceMotion as boolean) || !inView) return;
     let frame = window.requestAnimationFrame(function tick(time) {
-      drawFnRef.current?.(time);
+      /* Skip the draw during a route change so React can commit the
+         next page; the canvas holds its last frame meanwhile. */
+      if (!isNavigating()) drawFnRef.current?.(time);
       frame = window.requestAnimationFrame(tick);
     });
     return () => {

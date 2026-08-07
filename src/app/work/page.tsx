@@ -59,7 +59,7 @@ export const metadata: Metadata = {
      Rendered: "Work: AI-native software case studies · TGlobal" */
   title: "Work: AI-native software case studies",
   description:
-    "Selected case studies from real TGlobal client engagements. Ten clients, nine industries, three continents — every one shipped to production.",
+    "Selected case studies from real TGlobal client engagements. Ten clients, nine industries, three continents. Every one shipped to production.",
   alternates: { canonical: "https://tglobal.in/work" },
   openGraph: {
     type: "website",

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { MeshGradient } from "@paper-design/shaders-react";
+import ViewportMeshGradient from "@/components/primitives/ViewportMeshGradient";
 
 import { useMounted } from "@/lib/useMounted";
 import { useLenis } from "@/components/primitives/SmoothScrollProvider";
@@ -82,7 +82,6 @@ export default function WorkHero() {
      mount, then sampled per-frame by the visible compositor. */
   const phaseCanvasRefs = useRef<[HTMLCanvasElement | null, HTMLCanvasElement | null]>([null, null]);
 
-  const [phase, setPhase] = useState<0 | 1>(0);
   const phaseRef = useRef<0 | 1>(0);
   const progressRef = useRef(0);
   const frameRef = useRef<number | null>(null);
@@ -336,7 +335,6 @@ export default function WorkHero() {
     const newPhase: 0 | 1 = morphP < 0.5 ? 0 : 1;
     if (newPhase !== phaseRef.current) {
       phaseRef.current = newPhase;
-      setPhase(newPhase);
     }
 
     const source = phaseCanvasRefs.current[newPhase];
@@ -823,7 +821,7 @@ export default function WorkHero() {
             aria-hidden
             className="pointer-events-none absolute inset-0 z-[0]"
           >
-            <MeshGradient
+            <ViewportMeshGradient
               style={{ width: "100%", height: "100%" }}
               colors={[...WORK_HERO_COLORS]}
               distortion={0.6}

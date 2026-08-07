@@ -99,8 +99,7 @@ interface NavLink {
    (e.g. /#problem from any page).
 
    Add a route here ONLY after its page.tsx exists, otherwise
-   visitors hit a 404. /services and /contact are pending and
-   will be added with the Friday commit. */
+   visitors hit a 404. */
 /* Cross-page anchors use "/#..." so the link resolves from any
    route (e.g. clicking "Problem" while on /about routes the user
    to / then scrolls to #problem).
@@ -120,6 +119,11 @@ const NAV_LINKS: readonly NavLink[] = [
   { label: "Work", href: "/work" },
   { label: "Process", href: "/process" },
   { label: "About Us", href: "/about" },
+  /* Contact Us opens the booking modal rather than routing anywhere —
+     the interceptor in BookCallModal claims #book-a-call. It sits in
+     the nav as well as the trailing pill because visitors look for the
+     word "Contact", not for a CTA labelled something else. */
+  { label: "Contact Us", href: "#book-a-call" },
 ] as const;
 
 /* Theme — light vs dark hero.
@@ -273,13 +277,11 @@ export default function Navbar({ theme = "light" }: NavbarProps = {}) {
           ))}
         </nav>
 
-        {/* Desktop CTA — uses /#talk-to-us so it works from any route.
-            On home (/) the hash scrolls to the section; from /work or
-            /about it routes home and the browser restores the hash.
-            The brand-purple pill reads on every theme so it doesn't
-            need a dark-mode variant. */}
+        {/* Desktop CTA — routes to the contact form. The brand-purple
+            pill reads on every theme so it doesn't need a dark-mode
+            variant. */}
         <NavLink
-          href="/#talk-to-us"
+          href="#book-a-call"
           className="pill pill-primary focus-ring hidden md:inline-flex"
         >
           Start Building
@@ -350,7 +352,7 @@ export default function Navbar({ theme = "light" }: NavbarProps = {}) {
               </NavLink>
             ))}
             <NavLink
-              href="/#talk-to-us"
+              href="#book-a-call"
               onClick={closeMobile}
               className="pill pill-primary focus-ring mt-4 self-start"
             >

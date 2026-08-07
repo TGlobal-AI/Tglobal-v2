@@ -13,6 +13,8 @@ import PageTransition from "@/components/primitives/PageTransition";
 import SmoothScrollProvider from "@/components/primitives/SmoothScrollProvider";
 import "lenis/dist/lenis.css";
 import "./globals.css";
+import BookCallModal from "@/components/booking/BookCallModal";
+import RouteProgress from "@/components/primitives/RouteProgress";
 
 const albertSans = Albert_Sans({
   variable: "--font-albert-sans",
@@ -50,9 +52,9 @@ const isStaging = process.env.NEXT_PUBLIC_ENV === "staging";
 
 const SITE_URL = "https://tglobal.in";
 const SITE_NAME = "TGlobal";
-const SITE_TITLE = "TGlobal — Software, Without the Friction";
+const SITE_TITLE = "TGlobal: Software, Without the Friction";
 const SITE_DESCRIPTION =
-  "A new way to build — where ideas turn into systems, and systems turn into products. AI-native engineering that ships 4× faster, with humans still in charge.";
+  "A new way to build: ideas turn into systems, and systems turn into products. AI-native engineering that ships 4× faster, with humans still in charge.";
 
 export const metadata: Metadata = {
   title: {
@@ -169,9 +171,9 @@ const ORGANIZATION_SCHEMA = {
   ],
   contactPoint: {
     "@type": "ContactPoint",
-    contactType: "customer support",
     email: "growth@tglobal.in",
-    availableLanguage: ["English"],
+    contactType: "sales",
+    availableLanguage: ["en"],
   },
 } as const;
 
@@ -222,7 +224,7 @@ export default function RootLayout({
       lang="en"
       className={`${albertSans.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      {/* react-scan — dev-only render visualiser. Mounted ABOVE <head>/<body>
+      {/* react-scan — dev-only render visualiser. Mounted ABOVE head/body
           per the Next 14+ recommended pattern so it instruments React before
           any client component hydrates. The component itself returns null in
           production and dynamic-imports the runtime only in dev, so prod
@@ -305,6 +307,12 @@ export default function RootLayout({
                 navigation. `initial={false}` inside the component
                 prevents an unwanted enter animation on first paint. */}
             <PageTransition>{children}</PageTransition>
+            {/* Inside SmoothScrollProvider: the modal stops and
+                restarts Lenis while it is open, and the booking
+                interceptor must claim booking links before the
+                navigation handler sees them. */}
+            <BookCallModal />
+            <RouteProgress />
           </MotionProvider>
         </SmoothScrollProvider>
 

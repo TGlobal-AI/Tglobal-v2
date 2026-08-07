@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { MeshGradient } from "@paper-design/shaders-react";
+import ViewportMeshGradient from "@/components/primitives/ViewportMeshGradient";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
@@ -181,7 +181,7 @@ export default function AboutCTA() {
           Same instrument as the hero so the page bookends on
           one visual motif. Paused entirely when off-screen. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 z-[0]">
-        <MeshGradient
+        <ViewportMeshGradient
           style={{ width: "100%", height: "100%" }}
           colors={[...HERO_COLORS]}
           distortion={0.6}
@@ -309,14 +309,14 @@ export default function AboutCTA() {
         </ScrubScale>
 
         <p className="mt-7 max-w-[60ch] text-balance text-base leading-[1.55] text-foreground-mid sm:mt-10 sm:text-lg lg:text-xl">
-          Send three things — the goal, the constraint, and what
+          Send three things. The goal, the constraint, and what
           &ldquo;shipped&rdquo; looks like to you. You will have a
           clickable prototype in 36 hours, and a sprint plan in 48.
         </p>
 
         <div className="mt-9 flex flex-col items-center gap-5 sm:mt-12">
           <MagneticPill
-            href="/#talk-to-us"
+            href="#book-a-call"
             variant="primary"
             cursorText="let's go"
           >
@@ -330,7 +330,7 @@ export default function AboutCTA() {
               separate destination. Was "View work" pointing at
               /work — restore when the work archive ships. */}
           <Link
-            href="/#talk-to-us"
+            href="#book-a-call"
             data-cursor-text="reach out"
             className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground-mid transition-colors hover:text-foreground"
             style={{ letterSpacing: "-0.01em" }}

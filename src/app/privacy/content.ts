@@ -88,7 +88,7 @@ export const SECTIONS: PolicySection[] = [
     body: [
       {
         kind: "p",
-        text: "When you fill out the <a href=\"/#talk-to-us\">contact form</a>, we collect the fields you submit. Depending on which form variant you use (project inquiry or sprint plan), that includes:",
+        text: "When you fill out the <a href=\"#book-a-call\">contact form</a>, we collect the fields you submit. Depending on which form variant you use (project inquiry or sprint plan), that includes:",
       },
       {
         kind: "ul",

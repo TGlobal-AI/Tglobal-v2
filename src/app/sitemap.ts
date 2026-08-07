@@ -52,14 +52,13 @@ interface RouteEntry {
    /services, /contact, /careers, /terms — uncomment each once the
    matching route exists at src/app/<slug>/page.tsx and returns 200. */
 const ROUTES: readonly RouteEntry[] = [
-  { path: "/",        priority: 1.0, changeFrequency: "monthly" },
-  { path: "/about",   priority: 0.8, changeFrequency: "monthly" },
-  { path: "/work",    priority: 0.9, changeFrequency: "monthly" },
-  { path: "/process", priority: 0.7, changeFrequency: "monthly" },
-  { path: "/privacy", priority: 0.3, changeFrequency: "yearly" },
+  { path: "/",           priority: 1.0, changeFrequency: "monthly" },
+  { path: "/about",      priority: 0.8, changeFrequency: "monthly" },
+  { path: "/work",       priority: 0.9, changeFrequency: "monthly" },
+  { path: "/process",    priority: 0.7, changeFrequency: "monthly" },
+  { path: "/privacy",    priority: 0.3, changeFrequency: "yearly" },
   // Pending route build / launch — uncomment as each ships:
   // { path: "/services", priority: 0.8, changeFrequency: "monthly" },
-  // { path: "/contact",  priority: 0.8, changeFrequency: "yearly"  },
   // { path: "/careers",  priority: 0.5, changeFrequency: "monthly" },
   // { path: "/terms",    priority: 0.3, changeFrequency: "yearly"  },
 ] as const;

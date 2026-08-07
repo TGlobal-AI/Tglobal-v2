@@ -211,11 +211,10 @@ function FaqRow({ index, question, answer, isOpen, onToggle }: FaqRowProps) {
         role="region"
         aria-labelledby={triggerId}
         aria-hidden={!isOpen}
-        // @ts-expect-error — `inert` is a valid HTML attribute as of
-        // React 19 but the local @types/react version may predate the
-        // typing. Passing it through is safe; React renders it as a
-        // boolean HTML attribute.
-        inert={!isOpen ? "" : undefined}
+        /* Boolean, not "": React 19 warns that an empty string on a
+           boolean attribute is treated as false, which is the opposite
+           of what an empty string meant in older React. */
+        inert={!isOpen}
         initial={false}
         animate={isOpen ? "open" : "collapsed"}
         variants={{
