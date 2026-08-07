@@ -179,9 +179,27 @@ export async function insertEvent(req: BookingRequest): Promise<string> {
   const startDt = new Date(req.start);
   const endDt = new Date(startDt.getTime() + 30 * 60 * 1000);
 
+  /* Qualifying answers, one per line under the visitor block. Values
+     are visitor-supplied, so they are length-capped and stripped of
+     newlines — a description is plain text to Google, but an unbounded
+     one still bloats every invite that quotes it. */
+  const detailLines = (req.details ?? [])
+    .slice(0, 10)
+    .filter((d) => d.value.trim() !== "")
+    .map(
+      (d) =>
+        `${d.label}: ${d.value.replace(/[\r\n]+/g, " ").trim().slice(0, 300)}`,
+    )
+    .join("\n");
+
   const eventBody = {
     summary: "First call — TGlobal",
-    description: `Booking from The Open Week\nVisitor: ${req.name} (${req.email})\nTimezone: ${req.timeZone}`,
+    description: [
+      "Booking from The Open Week",
+      `Visitor: ${req.name} (${req.email})`,
+      `Timezone: ${req.timeZone}`,
+      ...(detailLines ? ["", detailLines] : []),
+    ].join("\n"),
     start: {
       dateTime: req.start,
       timeZone: "UTC",

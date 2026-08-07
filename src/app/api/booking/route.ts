@@ -125,6 +125,23 @@ export async function POST(request: Request): Promise<Response> {
 
   const req = body as BookingRequest;
 
+  /* `details` is free-form visitor input crossing a trust boundary.
+     The cast above asserts a shape the network never guarantees, so
+     anything that is not a {label, value} pair of strings is dropped
+     rather than trusted — otherwise a malformed entry throws inside
+     the event builder and a valid booking fails as a 500. */
+  const details = Array.isArray(req.details)
+    ? req.details
+        .filter(
+          (d): d is { label: string; value: string } =>
+            !!d &&
+            typeof d === "object" &&
+            typeof (d as { label?: unknown }).label === "string" &&
+            typeof (d as { value?: unknown }).value === "string",
+        )
+        .map((d) => ({ label: d.label, value: d.value }))
+    : [];
+
   /* Validate required fields. */
   if (!req.start || !req.name || !req.email || !req.timeZone) {
     return new Response(
@@ -230,7 +247,7 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     /* Insert event. */
-    const eventId = await insertEvent(req);
+    const eventId = await insertEvent({ ...req, details });
 
     /* Fire auto-ack email (non-fatal if fails). */
     await sendAutoAckEmail(req.name, req.email, req.start);

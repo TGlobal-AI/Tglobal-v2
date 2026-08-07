@@ -2,11 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 
 import CountryPicker from "@/components/primitives/CountryPicker";
-import OpenWeek from "@/components/contact/OpenWeek";
+import OpenWeek, {
+  detectTimeZone,
+  getNextMonday,
+} from "@/components/contact/OpenWeek";
+import { prefetchSlots } from "@/lib/booking/slotsCache";
 import { useLenis } from "@/components/primitives/SmoothScrollProvider";
 import {
   DEFAULT_COUNTRY_ISO2,
@@ -47,18 +50,54 @@ import { useMounted } from "@/lib/useMounted";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
+/* Two audiences, two field sets. A startup is asked what stage it is
+   at; an established company is asked what it turns over. Neither is
+   asked both, because the question that does not apply is the one
+   that makes a form feel like paperwork. */
+const PATHS = [
+  { id: "startup", label: "Startup" },
+  { id: "established", label: "Established company" },
+] as const;
+
+type PathId = (typeof PATHS)[number]["id"];
+
+const STAGES = [
+  { value: "", label: "Select stage" },
+  { value: "Idea", label: "Idea" },
+  { value: "Bootstrapped", label: "Bootstrapped" },
+  { value: "Pre-seed", label: "Pre-seed" },
+  { value: "Seed", label: "Seed" },
+  { value: "Series A", label: "Series A" },
+  { value: "Series B+", label: "Series B or later" },
+] as const;
+
+const REVENUES = [
+  { value: "", label: "Select revenue" },
+  { value: "Under 1", label: "Under ₹1 Cr" },
+  { value: "1-10", label: "₹1–10 Cr" },
+  { value: "10-50", label: "₹10–50 Cr" },
+  { value: "50-250", label: "₹50–250 Cr" },
+  { value: "250+", label: "₹250 Cr and above" },
+] as const;
+
+const CONTEXT_MAX = 200;
+
 const COPY = {
   step1: {
     eyebrow: "BOOK THE FIRST CALL",
     headBefore: "Start your ",
     headAccent: "Monday.",
-    lede: "Three details, then pick a time.",
+    lede: "Tell us who we are meeting, then pick a time.",
     name: "Full name",
     email: "Work email",
     phone: "Phone",
+    company: "Company name",
+    stage: "Company stage",
+    revenue: "Company revenue (₹ Cr)",
+    role: "Role / title",
+    linkedin: "LinkedIn profile",
+    context: "Anything we should know?",
     submit: "Continue to pick a time",
-    footnote: "Rather send a written brief?",
-    footnoteLink: "Open the record",
     privacy: "We use these details to prepare the call, nothing else.",
   },
   step2: {
@@ -72,6 +111,10 @@ interface Errors {
   name?: string;
   email?: string;
   phone?: string;
+  company?: string;
+  stage?: string;
+  revenue?: string;
+  role?: string;
 }
 
 export default function BookCallModal() {
@@ -81,12 +124,21 @@ export default function BookCallModal() {
   const lenis = useLenis();
 
   const [step, setStep] = useState<0 | 1>(0);
+  const [path, setPath] = useState<PathId>("startup");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [countryIso, setCountryIso] = useState(DEFAULT_COUNTRY_ISO2);
+  const [company, setCompany] = useState("");
+  const [stage, setStage] = useState("");
+  const [revenue, setRevenue] = useState("");
+  const [role, setRole] = useState("");
+  const [linkedin, setLinkedin] = useState("");
+  const [context, setContext] = useState("");
   const [errors, setErrors] = useState<Errors>({});
   const [attempted, setAttempted] = useState(false);
+
+  const isStartup = path === "startup";
 
   const panelRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -121,6 +173,16 @@ export default function BookCallModal() {
     setStep(0);
     setErrors({});
     setAttempted(false);
+  }, [open]);
+
+  /* ── Warm the calendar while they are still typing.
+     The planner only mounts on step two, so its fetch used to start on
+     the "Continue" click and the visitor waited on a spinner having
+     already done all the work. Firing it here hides the round trip
+     inside the seconds spent filling the form. */
+  useEffect(() => {
+    if (!open) return;
+    prefetchSlots(getNextMonday(), detectTimeZone());
   }, [open]);
 
   /* ── Scroll lock (page AND Lenis) + focus management. */
@@ -168,17 +230,99 @@ export default function BookCallModal() {
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
+  /* ── Smooth wheel scrolling inside the panel.
+     The panel opts out of the page's Lenis (see data-lenis-prevent on
+     it), which restores scrolling but makes it stepped while the rest
+     of the site glides. A nested Lenis instance cannot be used here:
+     Lenis walks the whole composed path looking for data-lenis-prevent,
+     so an instance whose own wrapper carries the attribute ignores
+     every event. This is the same easing by hand, on scrollTop only. */
+  useEffect(() => {
+    if (!open || reduce) return;
+    const el = panelRef.current;
+    if (!el) return;
+
+    let target = el.scrollTop;
+    let raf = 0;
+    let running = false;
+
+    const tick = () => {
+      const delta = target - el.scrollTop;
+      if (Math.abs(delta) < 0.5) {
+        el.scrollTop = target;
+        running = false;
+        return;
+      }
+      el.scrollTop += delta * 0.14;
+      raf = requestAnimationFrame(tick);
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      const max = el.scrollHeight - el.clientHeight;
+      if (max <= 0) return;
+      /* Some mice report deltas in lines rather than pixels. */
+      const step = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+      /* Resync before a fresh gesture: the scrollbar, keyboard and
+         browser find-on-page all move scrollTop behind our back. */
+      if (!running) target = el.scrollTop;
+      const next = Math.max(0, Math.min(max, target + step));
+      /* At either end, let the event through rather than trapping it. */
+      if (next === target) return;
+      e.preventDefault();
+      target = next;
+      if (!running) {
+        running = true;
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      cancelAnimationFrame(raf);
+    };
+  }, [open, reduce, step]);
+
   const validate = useCallback((): Errors => {
     const next: Errors = {};
     if (!name.trim()) next.name = "Your name is required";
     if (!email.trim()) next.email = "Email is required";
     else if (!isValidEmail(email)) next.email = "Enter a valid email";
-    const digits = digitsOnly(phone);
-    if (!digits) next.phone = "Phone number is required";
-    else if (digits.length < country.minDigits)
-      next.phone = `Enter ${country.minDigits} digits`;
+    if (!company.trim()) next.company = "Company name is required";
+    if (!role.trim()) next.role = "Role is required";
+
+    /* Phone is asked of startups only — the established path trades it
+       for revenue, and the invite reaches them by email either way. */
+    if (isStartup) {
+      const digits = digitsOnly(phone);
+      if (!digits) next.phone = "Phone number is required";
+      else if (digits.length < country.minDigits)
+        next.phone = `Enter ${country.minDigits} digits`;
+      if (!stage) next.stage = "Pick a stage";
+    } else if (!revenue) {
+      next.revenue = "Pick a range";
+    }
     return next;
-  }, [name, email, phone, country]);
+  }, [name, email, phone, company, role, stage, revenue, isStartup, country]);
+
+  /* What travels with the booking into the calendar event. Built from
+     the path actually filled in, so an established company never
+     carries an empty "stage" line. */
+  const details = useMemo(() => {
+    const rows = [
+      { label: "Type", value: isStartup ? "Startup" : "Established company" },
+      { label: "Company", value: company.trim() },
+      { label: "Role", value: role.trim() },
+      isStartup
+        ? { label: "Stage", value: stage }
+        : { label: "Revenue (₹ Cr)", value: revenue },
+      isStartup
+        ? { label: "Phone", value: `${country.dial} ${formatPhone(country, phone)}` }
+        : { label: "Context", value: context.trim() },
+      { label: "LinkedIn", value: linkedin.trim() },
+    ];
+    return rows.filter((r) => r.value.trim() !== "");
+  }, [isStartup, company, role, stage, revenue, phone, context, linkedin, country]);
 
   const goToSlots = () => {
     const next = validate();
@@ -209,7 +353,9 @@ export default function BookCallModal() {
       className="fixed inset-0 z-[120] flex items-end justify-center sm:items-center"
     >
       {/* Scrim. Flat ink, no blur: paper does not frost, and Firefox
-          renders large blurs hard. */}
+          renders large blurs hard. Held deliberately dark — the page
+          behind is bright Paper with a live mesh gradient, and a light
+          scrim let it compete with the panel for attention. */}
       <motion.button
         type="button"
         aria-label="Close"
@@ -218,16 +364,23 @@ export default function BookCallModal() {
         initial={reduce ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.2, ease: EASE }}
-        className="absolute inset-0 cursor-default bg-[rgba(3,2,11,0.44)]"
+        className="absolute inset-0 cursor-default bg-[rgba(3,2,11,0.82)]"
       />
 
       <motion.div
         ref={panelRef}
+        /* Lenis binds a global wheel listener that preventDefaults, and
+           lenis.stop() does NOT release it — so without this attribute
+           the panel's own overflow-y-auto never receives a wheel event
+           and the form simply refuses to scroll. Set on the panel, so
+           every scrollable descendant (the slot ledger, the day strip)
+           inherits the exemption. */
+        data-lenis-prevent
         initial={reduce ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.2, ease: EASE }}
         className={`relative flex max-h-[92svh] w-full flex-col overflow-y-auto border border-border bg-paper-cream p-6 shadow-[0_24px_60px_-30px_rgba(3,2,11,0.45)] sm:rounded-[4px] sm:p-8 ${
-          step === 0 ? "sm:max-w-[560px]" : "sm:max-w-[760px]"
+          step === 0 ? "sm:max-w-[720px]" : "sm:max-w-[760px]"
         }`}
       >
         <div className="flex items-start justify-between gap-6">
@@ -266,7 +419,22 @@ export default function BookCallModal() {
           <>
             <p className="body-md mt-3 text-muted">{COPY.step1.lede}</p>
 
-            <div className="mt-6">
+            <PathFork
+              value={path}
+              onChange={(next) => {
+                /* The two paths ask different questions, so errors
+                   raised against one must not survive into the other. */
+                setPath(next);
+                setErrors({});
+                setAttempted(false);
+              }}
+              reduce={!!reduce}
+            />
+
+            {/* Two columns from `sm` up: the reference pairs the short
+                fields, and seven stacked rows would push the button
+                below the fold on a laptop. */}
+            <div className="mt-2 grid gap-x-7 sm:grid-cols-2">
               <Row
                 id="bk-name"
                 num="01"
@@ -276,6 +444,7 @@ export default function BookCallModal() {
                 error={showErr("name")}
                 autoComplete="name"
                 placeholder="Your name"
+                className={isStartup ? "sm:col-span-2" : undefined}
               />
               <Row
                 id="bk-email"
@@ -288,32 +457,120 @@ export default function BookCallModal() {
                 autoComplete="email"
                 placeholder="you@company.com"
               />
-              <RowShell
-                id="bk-phone"
-                num="03"
-                label={COPY.step1.phone}
-                error={showErr("phone")}
-                filled={phone.length > 0}
-              >
-                <div className="flex items-stretch gap-2">
-                  <CountryPicker value={countryIso} onChange={setCountryIso} />
-                  <input
-                    id="bk-phone"
-                    type="tel"
-                    inputMode="numeric"
-                    autoComplete="tel-national"
-                    value={formatPhone(country, phone)}
-                    onChange={(e) =>
-                      setPhone(
-                        digitsOnly(e.target.value).slice(0, country.maxDigits),
-                      )
-                    }
-                    aria-invalid={!!showErr("phone")}
-                    aria-describedby={showErr("phone") ? "bk-phone-note" : undefined}
-                    className="min-h-[48px] w-full border-0 bg-transparent px-0 text-[19px] leading-snug text-foreground outline-none"
+
+              {isStartup && (
+                <RowShell
+                  id="bk-phone"
+                  num="03"
+                  label={COPY.step1.phone}
+                  error={showErr("phone")}
+                  filled={phone.length > 0}
+                >
+                  <div className="flex items-stretch gap-2">
+                    <CountryPicker value={countryIso} onChange={setCountryIso} />
+                    <input
+                      id="bk-phone"
+                      type="tel"
+                      inputMode="numeric"
+                      autoComplete="tel-national"
+                      value={formatPhone(country, phone)}
+                      onChange={(e) =>
+                        setPhone(
+                          digitsOnly(e.target.value).slice(0, country.maxDigits),
+                        )
+                      }
+                      aria-invalid={!!showErr("phone")}
+                      aria-describedby={
+                        showErr("phone") ? "bk-phone-note" : undefined
+                      }
+                      className="min-h-[48px] w-full border-0 bg-transparent px-0 text-[19px] leading-snug text-foreground outline-none"
+                    />
+                  </div>
+                </RowShell>
+              )}
+
+              <Row
+                id="bk-company"
+                num={isStartup ? "04" : "03"}
+                label={COPY.step1.company}
+                value={company}
+                onChange={setCompany}
+                error={showErr("company")}
+                autoComplete="organization"
+                placeholder="Your company name"
+              />
+
+              {isStartup ? (
+                <SelectRow
+                  id="bk-stage"
+                  num="05"
+                  label={COPY.step1.stage}
+                  value={stage}
+                  onChange={setStage}
+                  error={showErr("stage")}
+                  options={STAGES}
+                />
+              ) : (
+                <SelectRow
+                  id="bk-revenue"
+                  num="04"
+                  label={COPY.step1.revenue}
+                  value={revenue}
+                  onChange={setRevenue}
+                  error={showErr("revenue")}
+                  options={REVENUES}
+                />
+              )}
+
+              <Row
+                id="bk-role"
+                num={isStartup ? "06" : "05"}
+                label={COPY.step1.role}
+                value={role}
+                onChange={setRole}
+                error={showErr("role")}
+                autoComplete="organization-title"
+                placeholder="Founder, CTO, Product Manager…"
+              />
+              {/* Paired rather than stacked: the reference is a full
+                  page, this is a 92svh panel, and two full-width rows
+                  here pushed the submit button below the fold. */}
+              <Row
+                id="bk-linkedin"
+                num={isStartup ? "07" : "06"}
+                label={COPY.step1.linkedin}
+                value={linkedin}
+                onChange={setLinkedin}
+                optional
+                placeholder="linkedin.com/in/yourprofile"
+              />
+
+              {!isStartup && (
+                <RowShell
+                  id="bk-context"
+                  num="07"
+                  label={COPY.step1.context}
+                  optional
+                  filled={context.length > 0}
+                  className="sm:col-span-2"
+                >
+                  <textarea
+                    id="bk-context"
+                    rows={3}
+                    value={context}
+                    maxLength={CONTEXT_MAX}
+                    onChange={(e) => setContext(e.target.value)}
+                    placeholder="Share context that would make the call more useful"
+                    className="min-h-[72px] w-full resize-none border-0 bg-transparent px-0 text-[19px] leading-snug text-foreground outline-none placeholder:text-tertiary/60"
                   />
-                </div>
-              </RowShell>
+                  <p
+                    aria-hidden
+                    className="mt-1 text-right font-mono text-[11px] tabular-nums text-tertiary"
+                  >
+                    {context.length}/{CONTEXT_MAX}
+                  </p>
+                </RowShell>
+              )}
             </div>
 
             <button
@@ -325,17 +582,7 @@ export default function BookCallModal() {
               <span aria-hidden>→</span>
             </button>
 
-            <p className="body-sm mt-6 text-tertiary">
-              {COPY.step1.footnote}{" "}
-              <Link
-                href="/contact-us"
-                data-no-booking-modal
-                className="text-foreground underline decoration-1 underline-offset-2 transition-colors hover:text-primary"
-              >
-                {COPY.step1.footnoteLink}
-              </Link>
-            </p>
-            <p className="body-sm mt-2 text-tertiary">{COPY.step1.privacy}</p>
+            <p className="body-sm mt-6 text-tertiary">{COPY.step1.privacy}</p>
           </>
         ) : (
           <>
@@ -344,7 +591,12 @@ export default function BookCallModal() {
               suits you.
             </p>
             <div className="mt-6">
-              <OpenWeek prefillName={name} prefillEmail={email} embedded />
+              <OpenWeek
+                prefillName={name}
+                prefillEmail={email}
+                details={details}
+                embedded
+              />
             </div>
             <button
               type="button"
@@ -363,12 +615,116 @@ export default function BookCallModal() {
 
 /* ── Ledger rows, same anatomy as the intake sheet ───────────── */
 
+/* The audience fork. A traveling rule rather than a pill pair — the
+   same motif the Ledger uses, and it sits ABOVE the fields on purpose:
+   the reference hides this choice at the very bottom, which means you
+   discover you picked the wrong path only after filling seven boxes. */
+function PathFork({
+  value,
+  onChange,
+  reduce,
+}: {
+  value: PathId;
+  onChange: (next: PathId) => void;
+  reduce: boolean;
+}) {
+  const index = PATHS.findIndex((p) => p.id === value);
+
+  return (
+    <div
+      role="tablist"
+      aria-label="Who is booking"
+      className="relative mt-6 flex border-b-2 border-foreground/20"
+    >
+      {PATHS.map((p) => (
+        <button
+          key={p.id}
+          type="button"
+          role="tab"
+          aria-selected={value === p.id}
+          onClick={() => onChange(p.id)}
+          className={`focus-ring relative z-10 min-h-[48px] flex-1 px-2 font-mono text-[11px] font-medium uppercase tracking-[0.16em] transition-colors duration-200 ${
+            value === p.id
+              ? "text-foreground"
+              : "text-muted hover:text-foreground-mid"
+          }`}
+        >
+          {p.label}
+        </button>
+      ))}
+      {/* Transform-only, so it never triggers layout. */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -bottom-[2px] left-0 h-[2px] w-1/2 bg-primary"
+        style={{
+          transform: `translateX(${index * 100}%)`,
+          transition: reduce
+            ? "none"
+            : "transform 420ms cubic-bezier(0.22, 1, 0.36, 1)",
+        }}
+      />
+    </div>
+  );
+}
+
+function SelectRow({
+  id,
+  num,
+  label,
+  value,
+  onChange,
+  error,
+  options,
+  className,
+}: {
+  id: string;
+  num: string;
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  error?: string;
+  options: readonly { readonly value: string; readonly label: string }[];
+  className?: string;
+}) {
+  return (
+    <RowShell
+      id={id}
+      num={num}
+      label={label}
+      error={error}
+      filled={value !== ""}
+      className={className}
+    >
+      {/* Native select on purpose: the OS picker is better on touch and
+          a hand-rolled combobox is an accessibility liability. */}
+      <select
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-invalid={!!error}
+        aria-describedby={error ? `${id}-note` : undefined}
+        className={`min-h-[48px] w-full cursor-pointer border-0 bg-transparent px-0 text-[19px] leading-snug outline-none ${
+          value ? "text-foreground" : "text-tertiary/60"
+        }`}
+      >
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </RowShell>
+  );
+}
+
 function RowShell({
   id,
   num,
   label,
   error,
   filled,
+  optional,
+  className,
   children,
 }: {
   id: string;
@@ -376,15 +732,31 @@ function RowShell({
   label: string;
   error?: string;
   filled?: boolean;
+  optional?: boolean;
+  className?: string;
   children: React.ReactNode;
 }) {
+  /* A ruled row is taller than its input: the label sits above and the
+     row's own padding sits below. Clicking that padding used to do
+     nothing, which reads as a dead field. Anything in the row that
+     isn't itself interactive now hands focus to the control. */
+  const focusControl = (e: React.MouseEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement;
+    if (target.closest("input, select, textarea, button, a")) return;
+    const control = document.getElementById(id);
+    if (!control) return;
+    e.preventDefault();
+    control.focus();
+  };
+
   return (
     <div
-      className={`group border-b-2 py-4 transition-colors duration-200 ${
+      onMouseDown={focusControl}
+      className={`group cursor-text border-b-2 py-4 transition-colors duration-200 ${
         error
           ? "border-accent-warm"
           : "border-foreground/25 hover:border-foreground/55 focus-within:border-primary"
-      }`}
+      } ${className ?? ""}`}
     >
       <div className="flex items-baseline gap-3">
         <span
@@ -400,10 +772,18 @@ function RowShell({
           className="block font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-foreground-mid"
         >
           {label}
-          <span aria-hidden className="ml-1 text-primary">
-            *
-          </span>
-          <span className="sr-only">(required)</span>
+          {optional ? (
+            <span className="ml-2 font-normal normal-case tracking-normal text-tertiary">
+              optional
+            </span>
+          ) : (
+            <>
+              <span aria-hidden className="ml-1 text-primary">
+                *
+              </span>
+              <span className="sr-only">(required)</span>
+            </>
+          )}
         </label>
       </div>
       <div className="mt-2">{children}</div>
@@ -429,6 +809,8 @@ function Row({
   type = "text",
   placeholder,
   autoComplete,
+  optional,
+  className,
 }: {
   id: string;
   num: string;
@@ -439,9 +821,19 @@ function Row({
   type?: string;
   placeholder?: string;
   autoComplete?: string;
+  optional?: boolean;
+  className?: string;
 }) {
   return (
-    <RowShell id={id} num={num} label={label} error={error} filled={value.trim() !== ""}>
+    <RowShell
+      id={id}
+      num={num}
+      label={label}
+      error={error}
+      filled={value.trim() !== ""}
+      optional={optional}
+      className={className}
+    >
       <input
         id={id}
         type={type}

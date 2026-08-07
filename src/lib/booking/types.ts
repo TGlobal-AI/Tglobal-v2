@@ -29,6 +29,15 @@ export interface BookingRequest {
   readonly name: string;
   readonly email: string; // work email
   readonly timeZone: string; // client's detected IANA zone
+  /** Qualifying answers from step one, written into the event body so
+      whoever takes the call has the context without a CRM lookup. */
+  readonly details?: readonly BookingDetail[];
+}
+
+/** One label/value pair from the intake form. */
+export interface BookingDetail {
+  readonly label: string;
+  readonly value: string;
 }
 
 /** Discriminated union: success or typed error. */
