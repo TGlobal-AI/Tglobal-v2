@@ -1,25 +1,14 @@
-/* Content for the Living System capabilities section.
+/* Content for the Ink Assembly capabilities section (2026-08 rebuild).
  *
  * RULES FOR EDITING:
- *   • Metrics must trace to published numbers in src/app/work/data.ts —
- *     never invent figures here.
- *   • Captions are POV claims (stance, not statistics). Keep them under
- *     ~70 chars so ScrambleSwap resolves quickly on industry change.
+ *   • The section is GENERAL by ruling: no client metrics here. Proof
+ *     lives on /work.
+ *   • Captions are POV claims (stance, not statistics). The industry-
+ *     keyed variants are a retained copy bank from the previous design;
+ *     the current build renders labels only.
  */
 
 export type IndustryKey = "all" | "healthcare" | "fintech" | "supply";
-
-export interface Industry {
-  readonly key: IndustryKey;
-  readonly label: string;
-}
-
-export const INDUSTRIES: readonly Industry[] = [
-  { key: "all", label: "All systems" },
-  { key: "healthcare", label: "Healthcare" },
-  { key: "fintech", label: "Fintech" },
-  { key: "supply", label: "Supply chain" },
-] as const;
 
 export type NodeKey = "erp" | "crm" | "billing" | "inventory" | "healthcare";
 
@@ -83,51 +72,105 @@ export const CAPABILITY_NODES: readonly CapabilityNode[] = [
   },
 ] as const;
 
-/** Which nodes carry full emphasis per industry view; the rest dim.
-    The spine never dims — integration is constant, context is not. */
-export const EMPHASIS: Readonly<Record<IndustryKey, readonly NodeKey[]>> = {
-  all: ["erp", "crm", "billing", "inventory", "healthcare"],
-  healthcare: ["healthcare", "billing"],
-  fintech: ["billing", "crm"],
-  supply: ["inventory", "erp"],
-} as const;
-
-/* MedCollect results — verbatim from src/app/work/data.ts resultStats. */
-export const STAGE_METRICS = [
-  { value: 12, prefix: "<", suffix: "s", label: "avg claim submission" },
-  { value: 90, suffix: "%+", label: "first-pass yield" },
-  { value: 60, suffix: "%", label: "cut in billing overhead" },
-] as const;
-
-/* ── Diagram geometry — single source of truth shared by the SVG
-   diagram AND the canvas particle layer, so the two can never drift.
-   Coordinates live in the 760×520 viewBox space; the particle canvas
-   maps them to pixels at render time. ── */
-export const DIAGRAM_VIEWBOX = { w: 760, h: 520 } as const;
-export const DIAGRAM_HUB = { x: 380, y: 268 } as const;
-export const DIAGRAM_NODE_POS: Readonly<Record<NodeKey, { x: number; y: number }>> = {
-  healthcare: { x: 380, y: 78 },
-  erp: { x: 128, y: 168 },
-  billing: { x: 632, y: 168 },
-  crm: { x: 128, y: 402 },
-  inventory: { x: 632, y: 402 },
-} as const;
-
 /* Particle palette — HARD-CODED per the palette rule (brand + ink
    only; lavender is invisible on paper white). Alpha variance comes
    from the particle system, not extra colors. */
 export const PARTICLE_COLORS = ["#4B28FF", "#0A0A14"] as const;
 
-/* Seam ribbon tokens — capability + proof vocabulary, all published. */
-export const SEAM_TOKENS = [
-  "One spine",
-  "ERP",
-  "CRM",
-  "Billing",
-  "Inventory",
-  "HIPAA-first",
-  "10 clients",
-  "9 industries",
-  "3 continents",
-  "Shipped",
+/* ── The twelve fields (2026-08-05, boss-supplied, copy VERBATIM).
+   The Ink Assembly flies short display tokens; the full names and
+   blurbs render in the field index below the stage. ── */
+export interface CapabilityField {
+  readonly num: string;
+  readonly name: string;
+  readonly blurb: string;
+  /** Short uppercase token the particle constellation flies. */
+  readonly token: string;
+}
+
+export const FIELDS: readonly CapabilityField[] = [
+  {
+    num: "01",
+    name: "Workforce Management",
+    blurb:
+      "Manage employees, attendance, productivity and operational workflows through centralized platforms.",
+    token: "WORKFORCE",
+  },
+  {
+    num: "02",
+    name: "Transportation & Mobility",
+    blurb:
+      "Ride-booking platforms, fleet systems, driver management apps and mobility ecosystems.",
+    token: "MOBILITY",
+  },
+  {
+    num: "03",
+    name: "Logistics & Shipment",
+    blurb:
+      "Shipment visibility, route management, operational coordination and logistics workflows.",
+    token: "LOGISTICS",
+  },
+  {
+    num: "04",
+    name: "Real Estate",
+    blurb:
+      "CRM systems, inventory platforms, sales automation and operational dashboards.",
+    token: "REAL ESTATE",
+  },
+  {
+    num: "05",
+    name: "Retail & Inventory",
+    blurb:
+      "Manage stock, inventory, sales operations, accounting and business reporting.",
+    token: "RETAIL",
+  },
+  {
+    num: "06",
+    name: "Healthcare",
+    blurb:
+      "Digital healthcare platforms, appointment systems and patient engagement tools.",
+    token: "HEALTHCARE",
+  },
+  {
+    num: "07",
+    name: "Entertainment & Streaming",
+    blurb:
+      "Video streaming platforms, content management and user engagement ecosystems.",
+    token: "STREAMING",
+  },
+  {
+    num: "08",
+    name: "Smart Home & IoT",
+    blurb:
+      "Automation systems, connected device management and smart control solutions.",
+    token: "SMART HOME",
+  },
+  {
+    num: "09",
+    name: "ClimateTech & Sustainability",
+    blurb:
+      "Platforms supporting environmental initiatives, engagement and impact tracking.",
+    token: "CLIMATETECH",
+  },
+  {
+    num: "10",
+    name: "Construction & Infrastructure",
+    blurb:
+      "Operational systems for workforce coordination, project execution and field visibility.",
+    token: "CONSTRUCTION",
+  },
+  {
+    num: "11",
+    name: "Fintech",
+    blurb:
+      "Secure transaction systems, financial management and peer-to-peer exchange solutions.",
+    token: "FINTECH",
+  },
+  {
+    num: "12",
+    name: "Service Marketplaces",
+    blurb:
+      "Connecting providers and customers through scalable booking and management platforms.",
+    token: "MARKETPLACES",
+  },
 ] as const;
