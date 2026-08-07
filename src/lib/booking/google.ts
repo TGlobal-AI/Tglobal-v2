@@ -1,121 +1,74 @@
 /**
  * Google Calendar API integration — server-only, Edge-compatible.
- * Handles service-account auth, freeBusy queries, and event insertion.
+ * Handles auth, freeBusy queries, and event insertion.
  *
- * Auth is a hand-rolled JWT-bearer flow (RFC 7523) on Web Crypto:
- * google-auth-library is Node-only, and these routes run on the Edge
- * runtime (Cloudflare Pages requires it for all dynamic routes).
+ * Auth is an OAuth refresh-token grant, NOT a service account.
+ * The tglobal.in organisation enforces
+ * `iam.disableServiceAccountKeyCreation` (Google's Secure-by-Default
+ * policy), so downloadable service-account keys cannot be issued. The
+ * client chose the alternative on 2026-08-06 (see
+ * docs/BOOKING-AUTH-DECISION.md): the calendar owner grants consent
+ * once, and the site holds a revocable refresh token instead of a key
+ * file. Nothing long-lived is downloadable, and the owner can revoke
+ * it from their own Google account at any time.
  *
- * Env requirements:
- * - GOOGLE_SA_KEY_JSON: the full service-account JSON (from GCP console)
- * - BOOKING_CALENDAR_ID: the shared calendar's ID (calendar@group.calendar.google.com)
+ * Because the token acts AS the calendar owner, no calendar sharing is
+ * needed — BOOKING_CALENDAR_ID may simply be "primary".
+ *
+ * Env requirements (all server-only, never NEXT_PUBLIC_):
+ * - GOOGLE_OAUTH_CLIENT_ID
+ * - GOOGLE_OAUTH_CLIENT_SECRET
+ * - GOOGLE_OAUTH_REFRESH_TOKEN  (from `node scripts/google-oauth.mjs`)
+ * - BOOKING_CALENDAR_ID         ("primary" or a calendar address)
  */
 
 import type { BookingRequest } from "./types";
 
-interface ServiceAccountKey {
-  client_email: string;
-  private_key: string;
-  token_uri?: string;
-}
+const TOKEN_URI = "https://oauth2.googleapis.com/token";
 
-/* Module-level caches: per-isolate on Edge, per-process on Node.
-   The token refreshes 60s before expiry; the imported CryptoKey is
-   keyed on the PEM so a rotated secret invalidates it. */
+/* Module-level cache: per-isolate on Edge, per-process on Node.
+   Refreshed 60s before expiry. Access tokens live ~1 hour; the
+   refresh token itself does not expire for an Internal Workspace app
+   unless the owner revokes it. */
 let cachedToken: { value: string; expiresAt: number } | null = null;
-let cachedKey: CryptoKey | null = null;
-let cachedKeyPem: string | null = null;
 
-function parseKeyJson(): ServiceAccountKey {
-  const keyJson = process.env.GOOGLE_SA_KEY_JSON;
-  if (!keyJson) {
-    throw new Error("GOOGLE_SA_KEY_JSON not set");
-  }
-  let keyObj: ServiceAccountKey;
-  try {
-    keyObj = JSON.parse(keyJson) as ServiceAccountKey;
-  } catch {
-    throw new Error("GOOGLE_SA_KEY_JSON is not valid JSON");
-  }
-  if (!keyObj.client_email || !keyObj.private_key) {
-    throw new Error("GOOGLE_SA_KEY_JSON missing client_email or private_key");
-  }
-  return keyObj;
-}
-
-function base64urlFromBytes(bytes: Uint8Array): string {
-  let bin = "";
-  for (const b of bytes) bin += String.fromCharCode(b);
-  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-function base64urlFromString(s: string): string {
-  return base64urlFromBytes(new TextEncoder().encode(s));
-}
-
-async function importPrivateKey(pem: string): Promise<CryptoKey> {
-  if (cachedKey && cachedKeyPem === pem) return cachedKey;
-  const der = pem
-    .replace("-----BEGIN PRIVATE KEY-----", "")
-    .replace("-----END PRIVATE KEY-----", "")
-    .replace(/\s+/g, "");
-  const raw = Uint8Array.from(atob(der), (c) => c.charCodeAt(0));
-  cachedKey = await crypto.subtle.importKey(
-    "pkcs8",
-    raw.buffer as ArrayBuffer,
-    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  cachedKeyPem = pem;
-  return cachedKey;
-}
-
-/** Service-account access token via the JWT-bearer grant. */
+/** Exchange the long-lived refresh token for a short-lived access token. */
 async function getAccessToken(): Promise<string> {
   const now = Math.floor(Date.now() / 1000);
   if (cachedToken && cachedToken.expiresAt - 60 > now) {
     return cachedToken.value;
   }
 
-  const key = parseKeyJson();
-  const tokenUri = key.token_uri ?? "https://oauth2.googleapis.com/token";
+  const clientId = process.env.GOOGLE_OAUTH_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_OAUTH_CLIENT_SECRET;
+  const refreshToken = process.env.GOOGLE_OAUTH_REFRESH_TOKEN;
+  if (!clientId || !clientSecret || !refreshToken) {
+    throw new Error("CONFIG: Google OAuth env vars are not set");
+  }
 
-  const header = base64urlFromString(
-    JSON.stringify({ alg: "RS256", typ: "JWT" }),
-  );
-  const claims = base64urlFromString(
-    JSON.stringify({
-      iss: key.client_email,
-      scope: "https://www.googleapis.com/auth/calendar",
-      aud: tokenUri,
-      iat: now,
-      exp: now + 3600,
-    }),
-  );
-  const signingInput = `${header}.${claims}`;
-  const cryptoKey = await importPrivateKey(key.private_key);
-  const sig = await crypto.subtle.sign(
-    "RSASSA-PKCS1-v1_5",
-    cryptoKey,
-    new TextEncoder().encode(signingInput),
-  );
-  const assertion = `${signingInput}.${base64urlFromBytes(new Uint8Array(sig))}`;
-
-  const res = await fetch(tokenUri, {
+  const res = await fetch(TOKEN_URI, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
-      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
-      assertion,
+      client_id: clientId,
+      client_secret: clientSecret,
+      refresh_token: refreshToken,
+      grant_type: "refresh_token",
     }),
   });
+
   if (!res.ok) {
     const text = await res.text();
+    /* invalid_grant means the owner revoked access, changed password
+       in a way that invalidated tokens, or the consent expired. It is
+       a CONFIG problem, not a transient one: re-run the consent
+       script. Surfacing it as CONFIG makes the planner degrade to its
+       honest "warming up" state instead of looking broken. */
     throw new Error(
-      `CONFIG: Google token exchange failed (${res.status}): ${text}`,
+      `CONFIG: Google token refresh failed (${res.status}): ${text}`,
     );
   }
+
   const data = (await res.json()) as {
     access_token?: string;
     expires_in?: number;
@@ -135,7 +88,12 @@ async function getAccessToken(): Promise<string> {
  * Safe to call from client-side routes to gracefully degrade.
  */
 export function isConfigured(): boolean {
-  return !!(process.env.GOOGLE_SA_KEY_JSON && process.env.BOOKING_CALENDAR_ID);
+  return !!(
+    process.env.GOOGLE_OAUTH_CLIENT_ID &&
+    process.env.GOOGLE_OAUTH_CLIENT_SECRET &&
+    process.env.GOOGLE_OAUTH_REFRESH_TOKEN &&
+    process.env.BOOKING_CALENDAR_ID
+  );
 }
 
 /**

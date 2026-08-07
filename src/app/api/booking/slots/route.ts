@@ -121,6 +121,15 @@ export async function GET(request: Request) {
 
     console.error("[slots]", code, message);
 
+    /* A misconfigured or revoked credential is NOT a crash: the route
+       ran fine and is honestly reporting that booking is unavailable.
+       Returning 500 for it makes every "warming up" page view look
+       like a server fault in Cloudflare logs and error monitoring —
+       and that state is guaranteed to occur (before the calendar
+       owner grants consent, and again if they ever revoke it). 503
+       says "temporarily unavailable", which is the truth, and matches
+       the 200+CONFIG the not-configured branch above already returns.
+       The client treats any CONFIG payload the same way either. */
     return new Response(
       JSON.stringify({
         ok: false,
@@ -128,7 +137,7 @@ export async function GET(request: Request) {
         message: userMessage,
       }),
       {
-        status: 500,
+        status: isConfigError ? 503 : 500,
         headers: { "Content-Type": "application/json" },
       },
     );
