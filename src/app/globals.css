@@ -179,6 +179,25 @@ body {
   padding-block: clamp(4rem, 9vw, 9rem);
 }
 
+/* Route-change progress bar: creeps toward the end while the new
+   route resolves, so a click always has an immediate answer. */
+@keyframes route-progress {
+  0% {
+    transform: scaleX(0);
+  }
+  55% {
+    transform: scaleX(0.75);
+  }
+  100% {
+    transform: scaleX(0.94);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-progress-static {
+    animation: none;
+  }
+}
+
 /* Edge-nav arrow pulse (contact record): a breathing affordance cue
    on the forward arrow. Static at full opacity under reduced motion
    so both states settle identically. */

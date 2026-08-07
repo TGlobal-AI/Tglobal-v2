@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { MeshGradient } from "@paper-design/shaders-react";
+import ViewportMeshGradient from "@/components/primitives/ViewportMeshGradient";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
@@ -181,7 +181,7 @@ export default function AboutCTA() {
           Same instrument as the hero so the page bookends on
           one visual motif. Paused entirely when off-screen. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 z-[0]">
-        <MeshGradient
+        <ViewportMeshGradient
           style={{ width: "100%", height: "100%" }}
           colors={[...HERO_COLORS]}
           distortion={0.6}

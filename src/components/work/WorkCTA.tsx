@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { MeshGradient } from "@paper-design/shaders-react";
+import ViewportMeshGradient from "@/components/primitives/ViewportMeshGradient";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 import MagneticPill from "@/components/primitives/MagneticPill";
@@ -48,7 +48,7 @@ export default function WorkCTA() {
       {/* ── Layer 0: hero-palette MeshGradient — the bookend. Paused
           entirely when off-screen. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 z-[0]">
-        <MeshGradient
+        <ViewportMeshGradient
           style={{ width: "100%", height: "100%" }}
           colors={[...WORK_HERO_COLORS]}
           distortion={0.6}

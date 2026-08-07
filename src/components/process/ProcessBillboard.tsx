@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { MeshGradient } from "@paper-design/shaders-react";
+import ViewportMeshGradient from "@/components/primitives/ViewportMeshGradient";
 
 import MagneticPill from "@/components/primitives/MagneticPill";
 import MaskReveal from "@/components/primitives/MaskReveal";
@@ -58,7 +58,7 @@ export default function ProcessBillboard() {
     >
       {/* ── Layer 0: the hero's shader — bookend ─────────────── */}
       <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
-        <MeshGradient
+        <ViewportMeshGradient
           style={{ width: "100%", height: "100%" }}
           colors={[...PROCESS_COLORS]}
           distortion={0.55}
