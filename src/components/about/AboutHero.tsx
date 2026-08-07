@@ -636,7 +636,7 @@ export default function AboutHero() {
 
             <div className="mt-10 flex flex-wrap items-center justify-center gap-3 sm:mt-12 lg:mt-14">
               <MagneticPill
-                href="/#talk-to-us"
+                href="#book-a-call"
                 variant="primary"
                 cursorText="let's go"
               >
@@ -1005,7 +1005,7 @@ function AboutHeroStatic() {
           </span>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3 sm:mt-12 lg:mt-14">
             <MagneticPill
-              href="/#talk-to-us"
+              href="#book-a-call"
               variant="primary"
               cursorText="let's go"
             >

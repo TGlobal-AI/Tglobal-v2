@@ -137,7 +137,7 @@ export default function WorkCTA() {
 
         <div className="mt-9 flex flex-col items-center gap-5 sm:mt-12">
           <MagneticPill
-            href="/#talk-to-us"
+            href="#book-a-call"
             variant="primary"
             strength={0.22}
             cursorText="Let's talk"

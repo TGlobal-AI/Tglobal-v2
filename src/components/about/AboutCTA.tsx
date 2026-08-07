@@ -316,7 +316,7 @@ export default function AboutCTA() {
 
         <div className="mt-9 flex flex-col items-center gap-5 sm:mt-12">
           <MagneticPill
-            href="/#talk-to-us"
+            href="#book-a-call"
             variant="primary"
             cursorText="let's go"
           >
@@ -330,7 +330,7 @@ export default function AboutCTA() {
               separate destination. Was "View work" pointing at
               /work — restore when the work archive ships. */}
           <Link
-            href="/#talk-to-us"
+            href="#book-a-call"
             data-cursor-text="reach out"
             className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground-mid transition-colors hover:text-foreground"
             style={{ letterSpacing: "-0.01em" }}

@@ -393,7 +393,7 @@ export default function Hero() {
               animationDelay: `${ctaDelay}s`,
             }}
           >
-            <MagneticPill href="#talk-to-us" variant="primary">
+            <MagneticPill href="#book-a-call" variant="primary">
               Book a call with us
             </MagneticPill>
           </div>

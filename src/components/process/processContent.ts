@@ -280,7 +280,7 @@ export const BILLBOARD = {
   headlineAfter: "is open.",
   body: "Send three things. The goal, the constraint, and what “shipped” means to you. Sprint plan back in 48 hours.",
   primaryCta: "Ship it now",
-  primaryHref: "/contact-us",
+  primaryHref: "#book-a-call",
   secondaryCta: "Proof in code",
   secondaryHref: "/work",
 } as const;
