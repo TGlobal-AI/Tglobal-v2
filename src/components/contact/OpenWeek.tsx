@@ -3,11 +3,13 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   useEffect,
+  useMemo,
   useReducer,
   useRef,
   useState,
 } from "react";
 import { OPEN_WEEK } from "./contactContent";
+import { getSlots, peekSlots } from "@/lib/booking/slotsCache";
 import { useMounted } from "@/lib/useMounted";
 import { WeekSlots, BookingResult } from "@/lib/booking/types";
 
@@ -15,6 +17,9 @@ interface OpenWeekProps {
   onBooked?: (clause: string) => void;
   prefillName?: string;
   prefillEmail?: string;
+  /** Qualifying answers from the modal's first step, carried into the
+      calendar event so the call starts with context already in it. */
+  details?: readonly { label: string; value: string }[];
   /**
    * Inside the booking modal the planner is a STEP, not a section:
    * no viewport-height stage, no page shell, no section headline
@@ -108,7 +113,7 @@ function viewReducer(state: ViewState, action: ViewAction): ViewState {
   }
 }
 
-function getNextMonday(referenceDate: Date = new Date()): string {
+export function getNextMonday(referenceDate: Date = new Date()): string {
   const date = new Date(referenceDate);
   const dayOfWeek = date.getDay();
   const daysUntilMonday = dayOfWeek === 1 ? 7 : (1 + 7 - dayOfWeek) % 7 || 7;
@@ -120,14 +125,6 @@ function addDays(dateStr: string, days: number): string {
   const date = new Date(dateStr + "T00:00:00Z");
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().split("T")[0];
-}
-
-function isToday(dateStr: string, now: Date): boolean {
-  const today = new Date(now);
-  today.setHours(0, 0, 0, 0);
-  const date = new Date(dateStr + "T00:00:00Z");
-  date.setUTCHours(0, 0, 0, 0);
-  return date.getTime() === today.getTime();
 }
 
 function formatDate(dateStr: string): string {
@@ -157,7 +154,7 @@ function formatTimeInTZ(isoUTC: string, tz: string): string {
   }
 }
 
-function detectTimeZone(): string {
+export function detectTimeZone(): string {
   if (typeof window === "undefined") return "Asia/Kolkata"; // SSR default IST
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -166,45 +163,194 @@ function detectTimeZone(): string {
   }
 }
 
+/* A slot is an absolute instant; which DAY it belongs to depends on who
+   is looking at it. The API buckets by the host's IST day, so a viewer
+   in New York was shown a "MON" column whose first entry was 23:30 —
+   Sunday night for them. Re-bucketing by the viewer's own local
+   midnight is the fix, and it has to go through Intl rather than
+   arithmetic because offsets move with DST. */
+function localParts(iso: string, timeZone: string) {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    weekday: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date(iso));
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  return {
+    dayKey: `${get("year")}-${get("month")}-${get("day")}`,
+    weekday: get("weekday").toUpperCase(),
+    dayNum: get("day"),
+    hour: Number(get("hour")),
+    time: `${get("hour")}:${get("minute")}`,
+  };
+}
+
+/* Times read as parts of a day, not as rows of a timetable. Boundaries
+   are the viewer's, so an overseas visitor sees honestly that our
+   working hours land in their small hours. */
+const DAYPARTS = [
+  { id: "morning", label: "MORNING", holds: (h: number) => h < 12 },
+  { id: "afternoon", label: "AFTERNOON", holds: (h: number) => h >= 12 && h < 17 },
+  { id: "evening", label: "EVENING", holds: (h: number) => h >= 17 },
+] as const;
+
+/* How many times open by default. Six fits the panel without scrolling
+   at 48px rows. */
+const CURATED_COUNT = 6;
+
+/* Which six. Taking the earliest six offers nothing but mornings — a
+   list truncated, not a choice curated. Dealing round-robin across the
+   dayparts instead means the opening view always spans the working day,
+   so someone who cannot do mornings still sees something usable without
+   expanding. Entries keep their register number from the full day, so a
+   time never renumbers when the rest is revealed. */
+function curate<T extends { hour: number }>(all: readonly T[], count: number): T[] {
+  const buckets = DAYPARTS.map((p) => all.filter((s) => p.holds(s.hour)));
+  const picked: T[] = [];
+  for (let round = 0; picked.length < count; round++) {
+    const before = picked.length;
+    for (const bucket of buckets) {
+      if (picked.length >= count) break;
+      const next = bucket[round];
+      if (next) picked.push(next);
+    }
+    if (picked.length === before) break; // every bucket exhausted
+  }
+  return picked;
+}
+
 export default function OpenWeek({
   onBooked,
   prefillName = "",
   prefillEmail = "",
+  details,
   embedded = false,
 }: OpenWeekProps) {
   const mounted = useMounted();
-  const [state, dispatch] = useReducer(viewReducer, {
-    kind: "loading",
-    weekStart: getNextMonday(),
+  /* Start from the prefetched week when the modal already warmed it, so
+     the planner paints its first frame with real slots instead of
+     flashing the loading state and settling a tick later. Falls back to
+     "loading" whenever nothing is cached — on the server, on a cold
+     open, or once the 60s window has lapsed. */
+  const [state, dispatch] = useReducer(viewReducer, undefined, (): ViewState => {
+    const weekStart = getNextMonday();
+    const cached = peekSlots(weekStart);
+    const body = cached?.ok ? (cached.body as WeekSlots | { code?: string }) : null;
+    if (body && !("code" in body) && Array.isArray((body as WeekSlots).days)) {
+      return { kind: "idle", weekStart, slots: body as WeekSlots };
+    }
+    return { kind: "loading", weekStart };
   });
   const [selectedTZ, setSelectedTZ] = useState("Asia/Kolkata");
   const [showTZSelect, setShowTZSelect] = useState(false);
   const [confirmName, setConfirmName] = useState(prefillName);
   const [confirmEmail, setConfirmEmail] = useState(prefillEmail);
   const liveRegionRef = useRef<HTMLDivElement>(null);
-  const now = new Date();
+  const [pickedDay, setPickedDay] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
+
+  /* The week, re-bucketed into the VIEWER's days. Only bookable slots
+     survive: a struck-through row is a row you cannot use, and eighty
+     of them is the wall of numbers this redesign exists to remove. */
+  const week = useMemo(() => {
+    const slots = "slots" in state ? state.slots : null;
+    if (!slots || !Array.isArray(slots.days)) return [];
+
+    const byDay = new Map<
+      string,
+      {
+        key: string;
+        weekday: string;
+        dayNum: string;
+        slots: { start: string; hour: number; time: string }[];
+      }
+    >();
+
+    for (const day of slots.days) {
+      if (!Array.isArray(day.slots)) continue;
+      for (const slot of day.slots) {
+        if (!slot.available) continue;
+        const p = localParts(slot.start, selectedTZ);
+        let entry = byDay.get(p.dayKey);
+        if (!entry) {
+          entry = { key: p.dayKey, weekday: p.weekday, dayNum: p.dayNum, slots: [] };
+          byDay.set(p.dayKey, entry);
+        }
+        entry.slots.push({ start: slot.start, hour: p.hour, time: p.time });
+      }
+    }
+
+    return [...byDay.values()]
+      .sort((a, b) => a.key.localeCompare(b.key))
+      .map((d) => ({
+        ...d,
+        slots: d.slots.sort((a, b) => a.start.localeCompare(b.start)),
+      }));
+  }, [state, selectedTZ]);
+
+  /* Derived, not stored: a changed timezone or week can retire the day
+     that was open, and stale state would render an empty ledger. */
+  const activeKey =
+    pickedDay && week.some((d) => d.key === pickedDay)
+      ? pickedDay
+      : (week[0]?.key ?? null);
+  const activeDay = week.find((d) => d.key === activeKey) ?? null;
+
+  /* Arrow keys move between days: role="tablist" promises this, and
+     without it the strip is mouse-only for keyboard and screen-reader
+     users. Home/End jump to the first and last bookable day. */
+  const onDayStripKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
+    if (!keys.includes(e.key) || week.length === 0) return;
+    e.preventDefault();
+    const at = Math.max(0, week.findIndex((d) => d.key === activeKey));
+    const next =
+      e.key === "Home"
+        ? 0
+        : e.key === "End"
+          ? week.length - 1
+          : e.key === "ArrowLeft"
+            ? (at - 1 + week.length) % week.length
+            : (at + 1) % week.length;
+    const day = week[next];
+    if (!day) return;
+    setPickedDay(day.key);
+    setExpanded(false);
+    announceMessage(`${day.weekday} ${day.dayNum}, ${day.slots.length} times free`);
+    /* Move focus with the selection, per the tablist pattern. */
+    const strip = e.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]');
+    strip[next]?.focus();
+  };
 
   // Detect timezone on mount (SSR-safe: timezone detection requires window)
   useEffect(() => {
     const tz = detectTimeZone();
+    /* Canonicalise the legacy alias so the zone picker below can match
+       its own option value. */
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSelectedTZ(tz);
+    setSelectedTZ(tz === "Asia/Calcutta" ? "Asia/Kolkata" : tz);
   }, []);
 
   // Fetch slots when weekStart or selectedTZ changes
   useEffect(() => {
     if (state.kind === "loading") {
-      const controller = new AbortController();
+      /* `cancelled` rather than AbortController: the request may be a
+         SHARED prefetch promise started when the modal opened, and
+         aborting it would cancel work this component does not own. */
+      let cancelled = false;
       const fetchSlots = async () => {
         try {
-          const response = await fetch(
-            `/api/booking/slots?weekStart=${state.weekStart}&tz=${encodeURIComponent(selectedTZ)}`,
-            { signal: controller.signal }
-          );
+          const response = await getSlots(state.weekStart, selectedTZ);
+          if (cancelled) return;
 
           if (!response.ok) {
-            const data = await response.json();
-            if (data.code === "CONFIG") {
+            const data = response.body as { code?: string };
+            if (data?.code === "CONFIG") {
               dispatch({ type: "slots-error" });
               announceMessage("The open week is not available right now. Email growth@tglobal.in");
               return;
@@ -212,7 +358,7 @@ export default function OpenWeek({
             throw new Error(`HTTP ${response.status}`);
           }
 
-          const data = (await response.json()) as
+          const data = response.body as
             | WeekSlots
             | { code: string; message?: string };
           // The slots route answers 200 with { code: "CONFIG" } when the
@@ -228,16 +374,17 @@ export default function OpenWeek({
             return;
           }
           dispatch({ type: "slots-loaded", slots: data });
-        } catch (err) {
-          if (!(err instanceof Error) || err.name !== "AbortError") {
-            dispatch({ type: "slots-error" });
-            announceMessage(`Failed to load week. Please try again.`);
-          }
+        } catch {
+          if (cancelled) return;
+          dispatch({ type: "slots-error" });
+          announceMessage(`Failed to load week. Please try again.`);
         }
       };
 
       fetchSlots();
-      return () => controller.abort();
+      return () => {
+        cancelled = true;
+      };
     }
   }, [state.kind, state.weekStart, selectedTZ]);
 
@@ -262,6 +409,8 @@ export default function OpenWeek({
   }
 
   function handlePrevWeek() {
+    /* A new week is a new register — reopen it curated. */
+    setExpanded(false);
     dispatch({
       type: "navigate-week",
       weekStart: addDays(state.weekStart, -7),
@@ -269,6 +418,7 @@ export default function OpenWeek({
   }
 
   function handleNextWeek() {
+    setExpanded(false);
     dispatch({
       type: "navigate-week",
       weekStart: addDays(state.weekStart, 7),
@@ -302,6 +452,7 @@ export default function OpenWeek({
           name: confirmName.trim(),
           email: confirmEmail.trim(),
           timeZone: selectedTZ,
+          details,
         }),
       });
 
@@ -333,8 +484,27 @@ export default function OpenWeek({
   }
 
   const tz = selectedTZ;
-  const displayTZ =
-    tz === "Asia/Kolkata" ? "IST (UTC+5:30)" : tz.replace(/_/g, " ");
+  /* "Asia/Calcutta" is the legacy alias browsers still hand back for
+     IST, and raw IANA ids read like config. Show the city and a real
+     offset instead, derived rather than hardcoded so every zone in the
+     picker is labelled correctly. */
+  const displayTZ = (() => {
+    const city = (tz.split("/").pop() ?? tz).replace(/_/g, " ");
+    const named = city === "Calcutta" ? "Kolkata" : city;
+    let offset = "";
+    try {
+      offset =
+        new Intl.DateTimeFormat("en-GB", {
+          timeZone: tz,
+          timeZoneName: "shortOffset",
+        })
+          .formatToParts(new Date())
+          .find((p) => p.type === "timeZoneName")?.value ?? "";
+    } catch {
+      offset = "";
+    }
+    return offset ? `${named.toUpperCase()} · ${offset}` : named.toUpperCase();
+  })();
 
   // Render nothing until mounted (SSR)
   if (!mounted) {
@@ -442,7 +612,7 @@ export default function OpenWeek({
           state.kind === "booked") && (
           <>
             {/* Week navigation */}
-            <div className="mt-8 flex items-center justify-between gap-4">
+            <div className="mt-6 flex items-center justify-between gap-4">
               <button
                 onClick={handlePrevWeek}
                 disabled={false}
@@ -471,9 +641,9 @@ export default function OpenWeek({
             </div>
 
             {/* Timezone row */}
-            <div className="mt-6 flex items-center gap-3 border-y border-border py-3">
+            <div className="mt-4 flex items-center gap-3 border-y border-border py-2">
               <p className="font-mono text-sm text-foreground tabular-nums">
-                {displayTZ} · DETECTED
+                TIMES SHOWN IN {displayTZ}
               </p>
               <button
                 onClick={() => setShowTZSelect(!showTZSelect)}
@@ -505,85 +675,173 @@ export default function OpenWeek({
               )}
             </div>
 
-            {/* Week grid */}
-            <div className="mt-6 grid grid-cols-5 gap-2 sm:gap-3 lg:gap-4">
-              {(() => {
-                const slots = "slots" in state ? state.slots : null;
-                // Defensive: never trust the shape at render time — a
-                // malformed payload must degrade to the empty grid, not crash.
-                if (!slots || !Array.isArray(slots.days)) return null;
-                return slots.days.map((day: typeof slots.days[0]) => {
-                  const todayBg = isToday(day.date, now)
-                    ? "bg-opacity-25 bg-[#f5ddd4]"
-                    : "";
-
+            {/* Day strip. Days you can actually book turn like pages;
+                the count is what lets you compare them without opening
+                each one. A day with nothing free is simply not here. */}
+            {week.length > 0 && (
+              <div
+                role="tablist"
+                aria-label="Choose a day"
+                onKeyDown={onDayStripKey}
+                className="mt-4 flex gap-2 overflow-x-auto pb-1"
+              >
+                {week.map((d) => {
+                  const active = d.key === activeKey;
                   return (
-                    <div key={day.date} className={`flex flex-col gap-2 ${todayBg} p-3`}>
-                      {/* Day header */}
-                      <div className="flex flex-col gap-1">
-                        <p className="font-mono text-xs font-medium uppercase text-foreground-mid">
-                          {day.dayCode}
+                    <button
+                      key={d.key}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      /* Roving tabindex: the strip is one stop, arrows
+                         move between days (WAI-ARIA tablist pattern). */
+                      tabIndex={active ? 0 : -1}
+                      onClick={() => { setPickedDay(d.key); setExpanded(false); }}
+                      className={`focus-ring flex min-h-[56px] shrink-0 flex-col justify-center border-b-2 px-3 py-2 text-left transition-colors duration-200 ${
+                        active
+                          ? "border-primary"
+                          : "border-border hover:border-foreground/40"
+                      }`}
+                      style={{ width: "clamp(80px, 20vw, 104px)" }}
+                    >
+                      <span
+                        className={`font-mono text-[11px] font-medium uppercase tracking-[0.16em] ${
+                          active ? "text-foreground" : "text-foreground-mid"
+                        }`}
+                      >
+                        {d.weekday} {d.dayNum}
+                      </span>
+                      <span
+                        className={`font-mono text-[11px] tabular-nums ${
+                          active
+                            ? "font-semibold text-primary"
+                            : "text-tertiary"
+                        }`}
+                      >
+                        {d.slots.length} free
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* THE HOUR REGISTER.
+                A curated opening rather than the whole day: sixteen
+                48px rows plus headers need ~1140px and the panel has
+                ~694px, so "see everything without scrolling" and the
+                48px touch-target law cannot both hold. Showing the
+                soonest few fits with nothing hidden — the rest is one
+                click away, and the index spine runs 01..N across the
+                WHOLE day so a curated row keeps the number it will
+                still have once expanded. */}
+            {activeDay && (
+              <div className="mt-5">
+                {(() => {
+                  /* Number against the whole day first, so a curated row
+                     shows the register number it keeps after expanding. */
+                  const all = activeDay.slots.map((s, i) => ({
+                    ...s,
+                    index: i + 1,
+                  }));
+                  const visible = expanded ? all : curate(all, CURATED_COUNT);
+                  return DAYPARTS.map((part) => {
+                    const rows = visible.filter((s) => part.holds(s.hour));
+                    if (rows.length === 0) return null;
+                    return (
+                      <div key={part.id} className="mt-4 first:mt-0">
+                        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-foreground-mid">
+                          {part.label}
                         </p>
-                        <div className="rounded border border-border px-2 py-1">
-                          <p className="font-mono text-xs font-medium text-foreground tabular-nums">
-                            {day.date.split("-")[2]}
-                          </p>
+                        {/* One column: a two-column grid left orphan
+                            cells and a jagged right edge whenever a
+                            daypart held an odd number of slots. */}
+                        <div className="mt-2 border-t border-border">
+                          {rows.map((s) => {
+                            const selected =
+                              "slotStart" in state && state.slotStart === s.start;
+                            return (
+                              <button
+                                key={s.start}
+                                type="button"
+                                onClick={() => handleSelectSlot(s.start)}
+                                disabled={
+                                  state.kind === "submitting" ||
+                                  state.kind === "booked"
+                                }
+                                aria-current={selected ? "true" : undefined}
+                                aria-label={`${s.time}${selected ? ", selected" : ""}`}
+                                className={`focus-ring flex min-h-[48px] w-full items-center gap-4 border-b border-dotted border-border pr-2 text-left transition-colors duration-200 disabled:opacity-60 ${
+                                  selected
+                                    ? "border-l-[3px] border-l-primary bg-primary/[0.04] pl-2 text-primary"
+                                    : "border-l-[3px] border-l-transparent pl-2 text-foreground hover:bg-foreground/[0.02] hover:text-primary"
+                                }`}
+                              >
+                                <span
+                                  aria-hidden
+                                  className={`w-5 shrink-0 text-right font-mono text-[11px] tabular-nums ${
+                                    selected ? "text-primary" : "text-muted"
+                                  }`}
+                                >
+                                  {String(s.index).padStart(2, "0")}
+                                </span>
+                                <span className="font-mono text-[15px] tabular-nums">
+                                  {s.time}
+                                </span>
+                                {/* Never colour alone: selection also
+                                    carries a rule, a wash and a word. */}
+                                {selected && (
+                                  <span className="ml-auto font-mono text-[11px] uppercase tracking-[0.16em] text-primary">
+                                    selected
+                                  </span>
+                                )}
+                              </button>
+                            );
+                          })}
                         </div>
                       </div>
+                    );
+                  });
+                })()}
 
-                      {/* Loading state — never shown here since we gate on loaded state */}
+                {activeDay.slots.length > CURATED_COUNT && (
+                  <button
+                    type="button"
+                    onClick={() => setExpanded((v) => !v)}
+                    aria-expanded={expanded}
+                    className="focus-ring mt-5 flex min-h-[48px] w-full items-center justify-center gap-2 border-b border-dotted border-border font-mono text-[11px] uppercase tracking-[0.16em] text-foreground-mid transition-colors duration-200 hover:text-primary"
+                  >
+                    {expanded
+                      ? "Show the soonest only"
+                      : `All ${activeDay.slots.length} times`}
+                    <span aria-hidden>{expanded ? "↑" : "↓"}</span>
+                  </button>
+                )}
+              </div>
+            )}
 
-                      {/* Slots */}
-                      <div className="flex flex-col gap-1">
-                        {day.slots.map((slot: typeof day.slots[0]) => {
-                          const isSelected =
-                            ("slotStart" in state && state.slotStart === slot.start);
-
-                            if (!slot.available) {
-                              return (
-                                <div
-                                  key={slot.start}
-                                  className="font-mono text-xs text-tertiary line-through border-b border-dotted border-border py-2"
-                                >
-                                  {formatTimeInTZ(slot.start, selectedTZ)}
-                                </div>
-                              );
-                            }
-
-                          return (
-                            <button
-                              key={slot.start}
-                              onClick={() => handleSelectSlot(slot.start)}
-                              disabled={state.kind === "submitting" || state.kind === "booked"}
-                              className={`font-mono text-xs py-2 px-1 border-b border-dotted border-border text-left transition-all ${
-                                isSelected
-                                  ? "border-primary border-solid border-[1.5px] text-primary"
-                                  : "text-foreground hover:border-primary hover:border-[1.5px] hover:text-primary focus-ring"
-                              }`}
-                            >
-                              {formatTimeInTZ(slot.start, selectedTZ)}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  );
-                });
-              })()}
-            </div>
+            {/* Everything taken. Say so plainly rather than showing a
+                grid of struck-through rows. */}
+            {week.length === 0 && (
+              <p className="body-md mt-6 text-muted">
+                This week is fully booked. Try the next one.
+              </p>
+            )}
           </>
         )}
 
-        {/* Confirmation row */}
+        {/* Confirmation row. Ruled, not boxed: the ledger above sets the
+            form language for this step, and a rounded card here read as
+            a widget pasted onto the page. */}
         {(state.kind === "slot-selected" || state.kind === "submitting") && (
-          <div className="mt-8 flex flex-col gap-4 rounded-lg border border-border bg-surface p-4 sm:flex-row sm:items-end">
+          <div className="mt-8 flex flex-col gap-5 border-t-2 border-foreground/25 pt-5 sm:flex-row sm:items-end">
             <input
               type="text"
               aria-label="Your name"
               placeholder="Your name"
               value={confirmName}
               onChange={(e) => setConfirmName(e.target.value)}
-              className="flex-1 rounded border border-border px-3 py-2 font-mono text-sm"
+              className="min-h-[48px] flex-1 border-0 border-b border-border bg-transparent px-0 text-[17px] text-foreground outline-none transition-colors placeholder:text-tertiary/60 focus:border-primary"
               minLength={2}
               required
               disabled={state.kind === "submitting"}
@@ -594,16 +852,16 @@ export default function OpenWeek({
               placeholder="Work email"
               value={confirmEmail}
               onChange={(e) => setConfirmEmail(e.target.value)}
-              className="flex-1 rounded border border-border px-3 py-2 font-mono text-sm"
+              className="min-h-[48px] flex-1 border-0 border-b border-border bg-transparent px-0 text-[17px] text-foreground outline-none transition-colors placeholder:text-tertiary/60 focus:border-primary"
               required
               disabled={state.kind === "submitting"}
             />
             <button
               onClick={handleConfirmBooking}
-              className="pill pill-primary h-12 min-w-max"
+              className="focus-ring inline-flex min-h-[48px] shrink-0 items-center justify-center rounded-full bg-primary px-7 text-[15px] font-medium text-white transition-all duration-200 hover:bg-primary-dark active:scale-[0.985] disabled:opacity-60"
               disabled={state.kind === "submitting"}
             >
-              {state.kind === "submitting" ? "Confirming..." : "Confirm the call"}
+              {state.kind === "submitting" ? "Confirming…" : "Confirm the call"}
             </button>
           </div>
         )}
