@@ -9,10 +9,11 @@
  * thrown into a generic legal subsite.
  *
  * Layout strategy:
- *   • Minimal page header (logo + back link). The marketing Navbar
- *     is absolute-positioned and hero-only by design, so it can't
- *     ride along on inner pages — we'd lose orientation halfway down
- *     a long policy. A small dedicated header solves that.
+ *   • The global Navbar, same as every other route. It was once
+ *     hero-only, which is why this page carried a bespoke header;
+ *     that stopped being true when /work, /process and /about all
+ *     adopted it, and the bespoke one left this page as the only
+ *     route with no way to reach Contact Us.
  *   • Hero: eyebrow → display-lg with italic "why" accent → meta
  *     pill (last updated + version).
  *   • TL;DR: the only card on the page (gradient border, matching
@@ -39,7 +40,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import LogoMark from "@/components/primitives/LogoMark";
+import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useMounted } from "@/lib/useMounted";
 import {
@@ -123,7 +124,7 @@ export default function PrivacyPage() {
 
   return (
     <>
-      <PageHeader />
+      <Navbar theme="light" />
 
       <main id="main-content" tabIndex={-1} className="relative isolate">
         {/* Lavender wash backdrop — matches Hero/CTA so the page
@@ -435,48 +436,3 @@ export default function PrivacyPage() {
  * own. Logo on the left, "Back to home" on the right. Sticky with
  * a soft frosted background so it stays available as the user
  * scrolls a long policy. */
-function PageHeader() {
-  return (
-    <header
-      role="banner"
-      className="sticky top-0 z-40 border-b border-border/40 bg-white/70 backdrop-blur-md backdrop-saturate-150"
-    >
-      <div className="mx-auto flex w-full max-w-[1280px] items-center justify-between px-6 py-4 sm:px-10 lg:px-14">
-        <Link
-          href="/"
-          aria-label="TGlobal, back to home"
-          className="inline-flex items-center transition-opacity hover:opacity-80"
-        >
-          <LogoMark size={32} />
-        </Link>
-        <Link
-          href="/"
-          className="group inline-flex items-center gap-1.5 text-[13.5px] font-medium text-muted transition-colors hover:text-foreground"
-        >
-          <ArrowLeft />
-          <span>Back to home</span>
-        </Link>
-      </div>
-    </header>
-  );
-}
-
-function ArrowLeft() {
-  return (
-    <svg
-      width={14}
-      height={14}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className="transition-transform duration-200 group-hover:-translate-x-0.5"
-    >
-      <line x1="19" y1="12" x2="5" y2="12" />
-      <polyline points="12 19 5 12 12 5" />
-    </svg>
-  );
-}
