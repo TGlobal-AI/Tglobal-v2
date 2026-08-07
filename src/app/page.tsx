@@ -52,7 +52,6 @@ import IdlePrefetch from "@/components/primitives/IdlePrefetch";
  */
 const Capabilities = dynamic(() => import("@/components/Capabilities"));
 const Faq = dynamic(() => import("@/components/Faq"));
-const CTA = dynamic(() => import("@/components/CTA"));
 
 export default function Home() {
   /* No FAQPage JSON-LD here anymore: Google removed FAQ rich results
@@ -70,7 +69,6 @@ export default function Home() {
         <Services />
         <Capabilities />
         <Clients />
-        <CTA />
         <Faq />
       </main>
       <Footer />
