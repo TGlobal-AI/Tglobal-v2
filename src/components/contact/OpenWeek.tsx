@@ -15,6 +15,12 @@ interface OpenWeekProps {
   onBooked?: (clause: string) => void;
   prefillName?: string;
   prefillEmail?: string;
+  /**
+   * Inside the booking modal the planner is a STEP, not a section:
+   * no viewport-height stage, no page shell, no section headline
+   * (the modal supplies its own). The planner body is identical.
+   */
+  embedded?: boolean;
 }
 
 type ViewState =
@@ -164,6 +170,7 @@ export default function OpenWeek({
   onBooked,
   prefillName = "",
   prefillEmail = "",
+  embedded = false,
 }: OpenWeekProps) {
   const mounted = useMounted();
   const [state, dispatch] = useReducer(viewReducer, {
@@ -214,7 +221,9 @@ export default function OpenWeek({
           if ("code" in data) {
             dispatch({ type: "slots-error" });
             announceMessage(
-              "The open week is warming up. Email growth@tglobal.in or file the record above."
+              embedded
+                ? "The open week is warming up. Email growth@tglobal.in and we will find a time."
+                : "The open week is warming up. Email growth@tglobal.in or file the record above."
             );
             return;
           }
@@ -332,12 +341,13 @@ export default function OpenWeek({
     return <div className="h-96" />;
   }
 
+  const Wrapper = embedded ? "div" : "section";
   return (
-    <section
-      aria-labelledby="open-week-heading"
-      className="flex min-h-svh items-center"
+    <Wrapper
+      aria-labelledby={embedded ? undefined : "open-week-heading"}
+      className={embedded ? "" : "flex min-h-svh items-center"}
     >
-      <div className="site-shell section-pad w-full">
+      <div className={embedded ? "w-full" : "site-shell section-pad w-full"}>
         {/* Live region for announcements */}
         <div
           ref={liveRegionRef}
@@ -348,7 +358,9 @@ export default function OpenWeek({
         />
 
         {/* Header. Section eyebrow off per the contact-page minimal
-            ruling. */}
+            ruling; the whole header is off when embedded, because the
+            modal already supplies its own headline and lede. */}
+        {!embedded && (
         <h2
           id="open-week-heading"
           className="display-lg mx-auto max-w-[32ch] text-balance text-center"
@@ -365,9 +377,12 @@ export default function OpenWeek({
           {OPEN_WEEK.headlineParts[1]}
         </h2>
 
+        )}
+        {!embedded && (
         <p className="body-lg mx-auto mt-4 max-w-[52ch] text-balance text-center text-muted">
           {OPEN_WEEK.lede}
         </p>
+        )}
 
         {/* Booking unavailable — the planner still renders as a real
             artifact (ruled week, dated columns, empty slot rules) so the
@@ -415,7 +430,7 @@ export default function OpenWeek({
               >
                 growth@tglobal.in
               </a>{" "}
-              or file the record above.
+              {embedded ? "and we will find a time." : "or file the record above."}
             </p>
           </div>
         )}
@@ -612,6 +627,6 @@ export default function OpenWeek({
           </div>
         )}
       </div>
-    </section>
+    </Wrapper>
   );
 }
