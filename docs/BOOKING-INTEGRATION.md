@@ -5,6 +5,17 @@
 > Nylas, Google Calendar API direct, Easy!Appointments — verified against
 > mid-2026 pricing/docs. Re-verify free-tier facts after ~2026-10.
 
+## AUTH REVISED 2026-08-06
+
+Still Google Calendar API direct, but the credential changed. The
+organisation blocks service-account keys
+(`iam.disableServiceAccountKeyCreation`), so auth is now an OAuth
+refresh token granted once by the calendar owner. Consequences: no
+`GOOGLE_SA_KEY_JSON`, no calendar sharing step (the token acts as the
+owner), and the token is revocable from the owner's Google account.
+See `docs/BOOKING-AUTH-DECISION.md` and
+`docs/BOOKING-SETUP-FOR-GROWTH.md`.
+
 ## DECISION (revised 2026-07-24, client call): **Google Calendar API direct**
 
 The client accepted the complexity trade for full ownership: no third-party

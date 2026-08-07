@@ -1,29 +1,39 @@
 ────────────────────────────────────────────────────────────────
-ADDITIONS TO .env.example FOR GOOGLE CALENDAR BOOKING BACKEND
+ADDITIONS TO .env.example FOR THE BOOKING BACKEND
+Updated 2026-08-06: OAuth consent replaces the service-account key.
 ────────────────────────────────────────────────────────────────
 
-Add the following lines to .env.example (before the Web3Forms section):
+Why OAuth and not a service account: the tglobal.in organisation
+enforces iam.disableServiceAccountKeyCreation (Google Secure by
+Default), so downloadable keys cannot be issued. The calendar owner
+grants consent once instead. Full reasoning: docs/BOOKING-AUTH-DECISION.md
+Setup walkthrough: docs/BOOKING-SETUP-FOR-GROWTH.md
 
-# ─── Google Calendar Booking Integration ──────────────────────
-# Service-account credentials for Google Calendar API.
-# GCP setup (one-time, referenced in docs/BOOKING-INTEGRATION.md):
-#
-# 1. Create a GCP project at console.cloud.google.com
-# 2. Enable the Google Calendar API (APIs & Services → Library)
-# 3. Create a service account (APIs & Services → Credentials → Create → Service Account)
-# 4. Create a JSON key for the service account (Keys → Add Key → JSON)
-# 5. Share the target calendar with the service-account email (Writer access)
-# 6. Copy the entire JSON key content to GOOGLE_SA_KEY_JSON below
-# 7. Note the calendar ID (settings → Calendar details) to BOOKING_CALENDAR_ID
-#
-# GOOGLE_SA_KEY_JSON: the complete JSON from GCP (newlines removed if on one line)
-GOOGLE_SA_KEY_JSON='{"type":"service_account","project_id":"your-project-id",...}'
+Add the following block to .env.example (values blank there; real
+values go in .env.local, which is gitignored):
 
-# BOOKING_CALENDAR_ID: the shared calendar's ID (e.g., calendar@group.calendar.google.com)
-BOOKING_CALENDAR_ID='your-calendar-id@group.calendar.google.com'
+# ─── Google Calendar booking ───────────────────────────────────
+# From the OAuth client (Google Cloud → APIs & Services → Credentials
+# → OAuth client ID, type "Web application", redirect URI
+# http://localhost:5555/callback).
+GOOGLE_OAUTH_CLIENT_ID=''
+GOOGLE_OAUTH_CLIENT_SECRET=''
+
+# Printed by `node scripts/google-oauth.mjs` after the calendar owner
+# approves the consent screen. Treat as a password; it does not expire
+# unless the owner revokes it at myaccount.google.com/permissions.
+GOOGLE_OAUTH_REFRESH_TOKEN=''
+
+# 'primary' for the owner's main calendar, or a calendar address like
+# xxxx@group.calendar.google.com for a dedicated bookings calendar.
+BOOKING_CALENDAR_ID='primary'
 
 
-Note: Both variables are server-only (never NEXT_PUBLIC_). The backend gracefully
-degrades if either is missing, returning a CONFIG error to the client.
+All four are server-only — never prefix them with NEXT_PUBLIC_.
+The backend degrades gracefully when they are missing: the slots API
+answers {"ok":false,"code":"CONFIG"} and the booking modal shows its
+honest "the open week is warming up" state with the email fallback.
 
+DEPRECATED, no longer read by the code:
+  GOOGLE_SA_KEY_JSON   (service-account key — blocked by org policy)
 ────────────────────────────────────────────────────────────────

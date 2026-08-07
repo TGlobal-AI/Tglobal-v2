@@ -646,6 +646,58 @@ Custom-cursor removal moved BACK to judgment (it was always a pending
 ruling). Lesson: a synthesis agent will launder judgment calls into the
 mechanical bucket to look decisive; re-triage every bucket boundary.
 
+### X.3 The Ink Assembly (2026-08-03, capabilities rebuild)
+The boss vetoed the Living System (hub-and-spoke hexes: the most
+burned anatomy in enterprise software). Rhyth's rulings, in order:
+general content (NO client cases in this section; proof lives on
+/work), "wow worthy". Research: three scouts (award capability
+sections, anti-diagram system storytelling, ui-ux-pro-max db) + a
+second spectacle-focused fleet after the generality ruling. Fleet
+drift caught twice: fabricated client names in examples (banned), and
+"mechanical" recommendations that were burned patterns (bento, trust
+blue, carousel) or diagram-in-costume (icons chained by a spine
+polyline). Shipped direction: FIVE NAMES DISSOLVE INTO INK AND
+RE-FORM AS THE CLAIM — integration performed, not mapped. Canvas
+text-to-text particle morph (seeded, ink+violet only, violet worn
+only once particles commit to becoming the period), sticky stage (no
+GSAP pin), real SSR DOM text under an aria-hidden canvas with a 0.88
+handoff, registration sampled from the real h2's measured geometry
+(canvas font cannot resolve CSS var() — the bug that shipped 10px
+sampling on first build). Industry lens UI retired with the diagram
+(caption bank retained in data.ts). Generic headline "Everything You
+Need to Build, Built In" died with it; the claim is the heading.
+Lessons: judge the MECHANIC, not the costume, when porting spectacle;
+and canvas typography must be measured off the DOM, never assumed.
+
+V2 (2026-08-05, Rhyth + boss rulings): concept APPROVED, then evolved.
+The boss supplied TWELVE fields (copy verbatim in data.ts FIELDS) that
+replace the five systems; project-specific framing left the section
+entirely (marquee seam with client-proof tokens REMOVED on sight —
+"we dont need to show this part"). Choreography became three acts:
+GATHERED (twelve tokens dense at center, drawn 1.35×, "centered and
+big") → SCATTERED (fly out to stations, idle time-based drift wander,
+the motes license) → ONE (unite into the claim). Claim retitled to
+"Our nervous system." per Rhyth's quote, single line at screen-span
+scale (9.4vw, registration-measured). The twelve full names + blurbs
+render as an editorial hairline ledger below the stage (the boss's
+grid, un-boxed into house grammar). Standing lesson: this section is
+GENERAL — any client name, metric, or proof token that drifts back in
+gets cut without a ruling.
+Same-day refinements: the visible twelve-field ledger was ALSO cut
+("we dont need to show this part") — the fields now exist only as the
+flying tokens plus an sr-only list (canvas is not text; crawlers and
+screen readers must still receive the content). Entry beat recut once
+more per Rhyth: the section now OPENS on "Our Capabilities" itself,
+set big and centered in particle ink, which splits into the twelve
+tokens — the title is the source ink, the eyebrow died with it. Final
+anatomy (after two more same-day rulings): SOLID title, real DOM text
+plain and big (9.5vw) → dissolves dot-for-glyph into particle ink
+(registered against the measured element, same trick as the claim
+handoff) → splits into the twelve tokens → drift → "Our nervous
+system." Section-scoped slow scroll: the ScrollGovernor arms at
+1300px/s only while the stage is in view (skipped under reduced
+motion), stage stretched to 480svh for dwell (dissolve recut once more as a LONG per-dot shimmer, 0.10-0.34, each dot arriving on its own seeded delay; roaming recut as WORD-UNIT wander, ~22px two-sine paths per token across its whole scattered life after the banded 9px per-dot version read as static) (Rhyth: longer, smoother, slower — the solid/dots/split arc now owns half the ride, and the split departs per-particle so the title sheds ink progressively). Nothing else on stage.
+
 Ops note: Turbopack served stale modules FOUR times during this pass
 (billboard, LedgerClose twice, LedgerForm). Standing law reaffirmed:
 after any structural edit, curl-grep the served HTML for a new marker
