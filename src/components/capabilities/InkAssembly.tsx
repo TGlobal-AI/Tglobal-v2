@@ -82,6 +82,49 @@ const ANCHORS: readonly { x: number; y: number }[] = [
 const INK = PARTICLE_COLORS[1];
 const VIOLET = PARTICLE_COLORS[0];
 
+/* The dark interlude.
+   ─────────────────────────────────────────────────────────────
+   The title's ink pools into a drop, the drop floods the stage,
+   the twelve fields read as light ON that ink, and the ink drains
+   again as they unite into the claim. The flood colour is INK
+   itself, not pure black: the darkness is the writing, and #0A0A14
+   is already the palette's darkest value — inventing a second
+   near-black would be a new colour for no gain.
+
+   PAPER is sampled from the page ground so the inverted particles
+   sit on the same value the section normally writes on. */
+const PAPER = "#FAF7F2";
+
+const GATHER_IN = 0.24; // ink starts pooling toward the drop
+const GATHER_OUT = 0.34; // …and is released as the tokens split
+const FLOOD_IN = 0.34; // darkness begins to rise
+const FLOOD_FULL = 0.5; // fully dark
+const DRAIN_IN = 0.84; // darkness drains only once the claim has formed
+const DRAIN_OUT = 0.94; // paper again, under the plain headline
+
+/* The veil. A crossfade between ink-on-paper and paper-on-ink must
+   pass through the moment both are the SAME grey — and there the
+   words disappear completely, which is the opposite of the point.
+   So the ink is not recoloured in view: it is absorbed as the dark
+   rises and re-emerges as light once the dark is up. That is also
+   what the section is meant to say — the ink becomes the ground —
+   and it is why the fields read as arriving from nothing.
+
+   VEIL_BAND is how wide a band of ground-tone counts as ambiguous:
+   the ink is fully hidden at the midpoint and fully present once the
+   ground has committed to either paper or dark. Wider = a longer,
+   gentler dissolve either side of the turn. */
+const VEIL_BAND = 0.42;
+
+/* Photosensitivity guard. The flood is scroll-driven, so a hard
+   flick of the wheel would otherwise swing the whole viewport from
+   paper to ink within a frame or two — a ~96% luminance change at a
+   rate an audit flagged as unsafe for photosensitive users. Capping
+   the per-second delta keeps the transition scroll-led while making
+   it impossible to whip: a full swing can never take less than
+   ~1/0.55 ≈ 1.8s however violently someone scrolls. */
+const MAX_FLOOD_DELTA_PER_SEC = 0.55;
+
 interface Particle {
   ox: number; // origin: a pixel of the big centered title
   oy: number;
@@ -147,6 +190,10 @@ export default function InkAssembly() {
   const rafRef = useRef<number | null>(null);
   const inViewRef = useRef(false);
   const reduceRef = useRef(false);
+  const floodRef = useRef<HTMLDivElement>(null);
+  /* Rate-limited darkness, and the timestamp it was last advanced. */
+  const floodNowRef = useRef(0);
+  const lastTsRef = useRef(0);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -166,6 +213,12 @@ export default function InkAssembly() {
         canvas.style.opacity = "0";
         if (titleRef.current) titleRef.current.style.opacity = "0";
         if (finaleRef.current) finaleRef.current.style.opacity = "1";
+        /* The interlude is animation, and the reduced-motion reader
+           never enters it. Zeroed explicitly because the draw loop —
+           which is what normally drives this — is skipped entirely
+           for them, so a stale value would otherwise persist. */
+        if (floodRef.current) floodRef.current.style.opacity = "0";
+        floodNowRef.current = 0;
       }
     };
     syncReduce();
@@ -377,10 +430,64 @@ export default function InkAssembly() {
         finaleRef.current.style.opacity = handoff.toFixed(3);
       }
       canvas.style.opacity = (1 - handoff).toFixed(3);
-      if (handoff >= 1) return;
+
+      /* ── The flood, as a target the real value chases at a capped
+         rate (see MAX_FLOOD_DELTA_PER_SEC). Rises from the drop,
+         holds, then drains as the claim assembles.
+
+         This runs BEFORE the handoff bail-out below, and that ordering
+         is load-bearing: the rate limit means the flood is usually
+         still catching up when the arc ends, and returning early left
+         it frozen mid-drain — a grey wash sitting over the finished
+         headline for the rest of the session. Whatever else the frame
+         skips, the darkness always keeps converging. */
+      const floodTarget =
+        smoothstep(clamp01((p - FLOOD_IN) / (FLOOD_FULL - FLOOD_IN))) *
+        (1 - smoothstep(clamp01((p - DRAIN_IN) / (DRAIN_OUT - DRAIN_IN))));
+
+      const dt = lastTsRef.current
+        ? Math.min(0.05, (tMs - lastTsRef.current) / 1000)
+        : 0.016;
+      lastTsRef.current = tMs;
+      const maxStep = MAX_FLOOD_DELTA_PER_SEC * dt;
+      const floodDelta = floodTarget - floodNowRef.current;
+      floodNowRef.current += Math.max(-maxStep, Math.min(maxStep, floodDelta));
+      const flood = floodNowRef.current;
+      if (floodRef.current) {
+        floodRef.current.style.opacity = flood.toFixed(3);
+      }
+
+      /* Nothing left to paint once the real headline owns the stage —
+         but only after the flood above has been settled. */
+      if (handoff >= 1 && flood <= 0.001) return;
 
       const expandRaw = clamp01((p - 0.34) / 0.24);
       const unite = clamp01((p - 0.74) / 0.19);
+
+      /* ── The drop. Before the ink is allowed to fly apart it draws
+         together: every particle leans toward one point, so the title
+         reads as pooling rather than simply vanishing. Released by
+         `expand`, so the pull is gone by the time the tokens leave. */
+      const gather = easeInOut(
+        clamp01((p - GATHER_IN) / (GATHER_OUT - GATHER_IN)),
+      );
+
+      /* Absorbed on the way in, re-emerged on the way out — see the
+         VEIL note. Keyed to the FLOOD, never to scroll position: the
+         flood is rate-limited, so it lags `p` by however much the
+         reader is scrolling, and a veil keyed to `p` drifts out of
+         step until the colour switch happens in plain sight. That
+         desync is what reads as a snap to white. Against the flood
+         itself the two cannot come apart at any scroll speed. */
+      const midTone = 1 - Math.min(1, Math.abs(flood - 0.5) / VEIL_BAND);
+      const veil = 1 - smoothstep(midTone);
+
+      /* Light writes on ink once the ground has turned. Switched at
+         the veil's floor, so it happens while nothing is on screen to
+         see it. One decision per frame, not one per particle. */
+      const bodyColor = flood > 0.5 ? PAPER : INK;
+      const cx = w / 2;
+      const cy = h * 0.45;
 
       /* Word-unit roaming: each token floats as ONE body on its own
          two-sine path and speed — random-feeling, never boiling the
@@ -415,8 +522,18 @@ export default function InkAssembly() {
         const expand = easeInOut(
           clamp01((expandRaw - part.delay * 0.18) / 0.82),
         );
-        const baseX = part.ox + (part.sx - part.ox) * expand;
-        const baseY = part.oy + (part.sy - part.oy) * expand;
+        let baseX = part.ox + (part.sx - part.ox) * expand;
+        let baseY = part.oy + (part.sy - part.oy) * expand;
+
+        /* Pool toward the drop. Weighted down by `expand` so the pull
+           releases exactly as the tokens depart, and by `appear` so a
+           dot that has not materialised yet cannot be dragged. */
+        const pull = gather * (1 - expand) * appear * 0.62;
+        if (pull > 0.001) {
+          baseX += (cx - baseX) * pull;
+          baseY += (cy - baseY) * pull;
+        }
+
         const wobble = wanders[part.word]!;
         const wanderX = wobble.x * expand;
         const wanderY = wobble.y * expand;
@@ -439,11 +556,16 @@ export default function InkAssembly() {
         /* Floor raised from 0.55: the scattered field is where the
            words have to be READ, and that was its faintest moment. */
         ctx.globalAlpha =
-          appear * (part.violet ? 0.75 + 0.25 * t : 0.82 + 0.18 * t);
+          veil * appear * (part.violet ? 0.75 + 0.25 * t : 0.82 + 0.18 * t);
         /* Violet is punctuation: worn only once these particles
            commit to becoming the period. */
-        ctx.fillStyle = part.violet && t > 0.55 ? VIOLET : INK;
-        ctx.fillRect(x, y, part.size, part.size);
+        /* Violet stays violet on either ground — it is punctuation,
+           and the period is the one mark that never inverts. */
+        ctx.fillStyle = part.violet && t > 0.55 ? VIOLET : bodyColor;
+        /* Ink thickens as it pools: the drop reads as mass rather
+           than as the same dots moved closer together. */
+        const size = part.size * (1 + gather * (1 - expand) * 0.5);
+        ctx.fillRect(x, y, size, size);
       }
       ctx.globalAlpha = 1;
     };
@@ -460,13 +582,29 @@ export default function InkAssembly() {
     const io = new IntersectionObserver(
       ([entry]) => {
         inViewRef.current = !!entry?.isIntersecting;
+        /* The rAF loop stops when the stage leaves the viewport, so
+           anything mid-transition would freeze at its last value. The
+           canvas can afford that — it is off screen and holds a stale
+           frame harmlessly — but the flood is a full-viewport layer,
+           and a half-drained one stays on screen over whatever comes
+           next. Cleared here rather than left to the loop. */
+        if (!inViewRef.current) {
+          floodNowRef.current = 0;
+          lastTsRef.current = 0;
+          if (floodRef.current) floodRef.current.style.opacity = "0";
+        }
         /* Slow, smooth wheel while the assembly is on stage — the
            section-scoped ride Rhyth asked for. Skipped for reduced
            motion (never fight an assistive scroll). */
         const wantGoverned =
           inViewRef.current && !reduceRef.current;
         if (wantGoverned && !governed) {
-          armScrollGovernor(1300);
+          /* Heavier than the rest of the site by design. The arc is
+             480svh of choreography and it should be walked, not
+             skimmed — and the slower wheel also keeps the flood's
+             safety cap from ever becoming the binding constraint, so
+             the ground never lags behind where the reader is. */
+          armScrollGovernor(850);
           governed = true;
         } else if (!wantGoverned && governed) {
           disarmScrollGovernor();
@@ -515,6 +653,24 @@ export default function InkAssembly() {
       style={{ height: STAGE_HEIGHT }}
     >
       <div className="sticky top-0 flex h-[100svh] flex-col items-center justify-center overflow-hidden">
+        {/* The flood. First in the stack so the canvas paints its dots
+            ON it — that is the whole inversion, no compositing tricks.
+            The sticky parent is exactly one viewport and clips, so
+            `inset-0` fills the screen and nothing more. Opacity-only
+            and painted by the draw loop; `contain: paint` keeps it off
+            the rest of the page's paint path. */}
+        <div
+          ref={floodRef}
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background: INK,
+            opacity: 0,
+            contain: "paint",
+            willChange: "opacity",
+          }}
+        />
+
         <canvas
           ref={canvasRef}
           aria-hidden
