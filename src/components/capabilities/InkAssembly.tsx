@@ -322,7 +322,12 @@ export default function InkAssembly() {
           bx: t.x,
           by: t.y,
           delay: rng() * 0.55 + (s.x / w) * 0.25,
-          size: 1 + rng() * 1.1,
+          /* Sized against the sampling step, not by eye. Glyphs are
+             sampled every 3-4px, so 1-2px dots inked only ~18% of the
+             letterform and the words read as light grey however dark
+             the ink was. ~2.4px average lands near 55% coverage: dense
+             enough to read at a glance, still visibly made of dots. */
+          size: 1.9 + rng() * 1.0,
           violet: false,
           phase: rng() * Math.PI * 2,
         });
@@ -341,7 +346,7 @@ export default function InkAssembly() {
           bx: t.x,
           by: t.y,
           delay: 0.85 + rng() * 0.15,
-          size: 1.2 + rng() * 1.2,
+          size: 2.0 + rng() * 1.1,
           violet: true,
           phase: rng() * Math.PI * 2,
         });
@@ -431,8 +436,10 @@ export default function InkAssembly() {
           (part.by - baseY - wanderY) * t +
           Math.cos(part.phase + t * 4.4) * swirl * 0.7;
 
+        /* Floor raised from 0.55: the scattered field is where the
+           words have to be READ, and that was its faintest moment. */
         ctx.globalAlpha =
-          appear * (part.violet ? 0.5 + 0.5 * t : 0.55 + 0.45 * t);
+          appear * (part.violet ? 0.75 + 0.25 * t : 0.82 + 0.18 * t);
         /* Violet is punctuation: worn only once these particles
            commit to becoming the period. */
         ctx.fillStyle = part.violet && t > 0.55 ? VIOLET : INK;
