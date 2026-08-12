@@ -37,7 +37,6 @@
  *   XSS concern doesn't apply. Using a markdown parser for this small
  *   surface would be over-engineering. */
 
-import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import Navbar from "@/components/Navbar";
