@@ -9,7 +9,11 @@ import {
   useState,
 } from "react";
 import { OPEN_WEEK } from "./contactContent";
-import { getSlots, peekSlots } from "@/lib/booking/slotsCache";
+import {
+  getHorizon,
+  peekHorizon,
+  weekStartsFrom,
+} from "@/lib/booking/slotsCache";
 import { useMounted } from "@/lib/useMounted";
 import { WeekSlots, BookingResult } from "@/lib/booking/types";
 
@@ -113,17 +117,22 @@ function viewReducer(state: ViewState, action: ViewAction): ViewState {
   }
 }
 
-export function getNextMonday(referenceDate: Date = new Date()): string {
-  const date = new Date(referenceDate);
-  const dayOfWeek = date.getDay();
-  const daysUntilMonday = dayOfWeek === 1 ? 7 : (1 + 7 - dayOfWeek) % 7 || 7;
-  date.setDate(date.getDate() + daysUntilMonday);
-  return date.toISOString().split("T")[0];
-}
+/* The week to open on: THIS one, not the next.
+   ─────────────────────────────────────────────────────────────
+   The planner used to jump to the following Monday unconditionally —
+   on a Wednesday it hid Thursday and Friday even though both were
+   still bookable, and someone wanting a call tomorrow had to page
+   backwards to find it. Days that have already passed are marked
+   unavailable by the API and dropped by the planner, so opening on
+   the current week simply shows what is left of it.
 
-function addDays(dateStr: string, days: number): string {
-  const date = new Date(dateStr + "T00:00:00Z");
-  date.setUTCDate(date.getUTCDate() + days);
+   Sunday is the one day with nothing left to show, so it rolls
+   forward to the Monday that starts the next week. */
+export function getWeekStart(referenceDate: Date = new Date()): string {
+  const date = new Date(referenceDate);
+  const dayOfWeek = date.getDay(); // 0 = Sunday
+  const deltaToMonday = dayOfWeek === 0 ? 1 : 1 - dayOfWeek;
+  date.setDate(date.getDate() + deltaToMonday);
   return date.toISOString().split("T")[0];
 }
 
@@ -190,39 +199,15 @@ function localParts(iso: string, timeZone: string) {
   };
 }
 
-/* Times read as parts of a day, not as rows of a timetable. Boundaries
-   are the viewer's, so an overseas visitor sees honestly that our
-   working hours land in their small hours. */
-const DAYPARTS = [
-  { id: "morning", label: "MORNING", holds: (h: number) => h < 12 },
-  { id: "afternoon", label: "AFTERNOON", holds: (h: number) => h >= 12 && h < 17 },
-  { id: "evening", label: "EVENING", holds: (h: number) => h >= 17 },
-] as const;
+/* The server refuses bookings more than 28 days out, so four weeks is
+   the entire bookable horizon — and a month grid shows exactly that. */
+export const HORIZON_WEEKS = 4;
 
-/* How many times open by default. Six fits the panel without scrolling
-   at 48px rows. */
-const CURATED_COUNT = 6;
+/* Monday-first, matching the working week this business keeps. */
+const WEEKDAY_LABELS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] as const;
 
-/* Which six. Taking the earliest six offers nothing but mornings — a
-   list truncated, not a choice curated. Dealing round-robin across the
-   dayparts instead means the opening view always spans the working day,
-   so someone who cannot do mornings still sees something usable without
-   expanding. Entries keep their register number from the full day, so a
-   time never renumbers when the rest is revealed. */
-function curate<T extends { hour: number }>(all: readonly T[], count: number): T[] {
-  const buckets = DAYPARTS.map((p) => all.filter((s) => p.holds(s.hour)));
-  const picked: T[] = [];
-  for (let round = 0; picked.length < count; round++) {
-    const before = picked.length;
-    for (const bucket of buckets) {
-      if (picked.length >= count) break;
-      const next = bucket[round];
-      if (next) picked.push(next);
-    }
-    if (picked.length === before) break; // every bucket exhausted
-  }
-  return picked;
-}
+const OPEN_DATE_COUNT_LABEL = (n: number): string =>
+  n === 0 ? "No dates open" : n === 1 ? "1 date open" : `${n} dates open`;
 
 export default function OpenWeek({
   onBooked,
@@ -232,17 +217,29 @@ export default function OpenWeek({
   embedded = false,
 }: OpenWeekProps) {
   const mounted = useMounted();
-  /* Start from the prefetched week when the modal already warmed it, so
-     the planner paints its first frame with real slots instead of
-     flashing the loading state and settling a tick later. Falls back to
-     "loading" whenever nothing is cached — on the server, on a cold
-     open, or once the 60s window has lapsed. */
+  /* Start from the prefetched horizon when the modal already warmed it,
+     so the planner paints its first frame with real dates instead of
+     flashing the loading state and settling a tick later.
+
+     It peeks the WHOLE horizon, not the first week: peeking one week
+     used to satisfy this initialiser, which parked the planner in
+     "idle" — and since the horizon fetch only runs from "loading", the
+     other three weeks were never requested and the month showed just a
+     few open dates. Falls back to "loading" whenever any week is
+     missing: on the server, on a cold open, or after the 60s window. */
   const [state, dispatch] = useReducer(viewReducer, undefined, (): ViewState => {
-    const weekStart = getNextMonday();
-    const cached = peekSlots(weekStart);
-    const body = cached?.ok ? (cached.body as WeekSlots | { code?: string }) : null;
-    if (body && !("code" in body) && Array.isArray((body as WeekSlots).days)) {
-      return { kind: "idle", weekStart, slots: body as WeekSlots };
+    const weekStart = getWeekStart();
+    const cached = peekHorizon(weekStartsFrom(weekStart, HORIZON_WEEKS));
+    if (cached && cached.every((r) => r.ok)) {
+      const weeks = cached.map((r) => r.body as WeekSlots | { code?: string });
+      if (weeks.every((w) => !("code" in w) && Array.isArray((w as WeekSlots).days))) {
+        const ws = weeks as WeekSlots[];
+        return {
+          kind: "idle",
+          weekStart,
+          slots: { ...ws[0]!, days: ws.flatMap((w) => w.days) },
+        };
+      }
     }
     return { kind: "loading", weekStart };
   });
@@ -251,8 +248,9 @@ export default function OpenWeek({
   const [confirmName, setConfirmName] = useState(prefillName);
   const [confirmEmail, setConfirmEmail] = useState(prefillEmail);
   const liveRegionRef = useRef<HTMLDivElement>(null);
-  const [pickedDay, setPickedDay] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState(false);
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [monthCursor, setMonthCursor] = useState<string | null>(null);
+  const timesRef = useRef<HTMLDivElement>(null);
 
   /* The week, re-bucketed into the VIEWER's days. Only bookable slots
      survive: a struck-through row is a row you cannot use, and eighty
@@ -267,21 +265,30 @@ export default function OpenWeek({
         key: string;
         weekday: string;
         dayNum: string;
-        slots: { start: string; hour: number; time: string }[];
+        slots: { start: string; hour: number; time: string; open: boolean }[];
       }
     >();
 
     for (const day of slots.days) {
       if (!Array.isArray(day.slots)) continue;
       for (const slot of day.slots) {
-        if (!slot.available) continue;
+        /* Unavailable slots are KEPT. Dropping them left a day looking
+           like it only ever had four times in it, and the client asked
+           why the rest of the timeline was missing — the answer being
+           that the past and the booked were silently deleted rather
+           than shown as spent. They render greyed and unclickable. */
         const p = localParts(slot.start, selectedTZ);
         let entry = byDay.get(p.dayKey);
         if (!entry) {
           entry = { key: p.dayKey, weekday: p.weekday, dayNum: p.dayNum, slots: [] };
           byDay.set(p.dayKey, entry);
         }
-        entry.slots.push({ start: slot.start, hour: p.hour, time: p.time });
+        entry.slots.push({
+          start: slot.start,
+          hour: p.hour,
+          time: p.time,
+          open: slot.available,
+        });
       }
     }
 
@@ -289,43 +296,121 @@ export default function OpenWeek({
       .sort((a, b) => a.key.localeCompare(b.key))
       .map((d) => ({
         ...d,
+        /* Spelled out for the times heading and the grid's aria-label:
+           "14" alone tells a screen-reader user nothing. */
+        long: new Intl.DateTimeFormat("en-GB", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          timeZone: "UTC",
+        }).format(new Date(`${d.key}T00:00:00Z`)),
         slots: d.slots.sort((a, b) => a.start.localeCompare(b.start)),
+        openCount: d.slots.filter((s) => s.open).length,
       }));
   }, [state, selectedTZ]);
 
   /* Derived, not stored: a changed timezone or week can retire the day
      that was open, and stale state would render an empty ledger. */
+  /* The open date: whatever was picked, else the soonest bookable
+     one, so the times pane is never empty on arrival. */
   const activeKey =
-    pickedDay && week.some((d) => d.key === pickedDay)
-      ? pickedDay
-      : (week[0]?.key ?? null);
+    selectedDate && week.some((d) => d.key === selectedDate)
+      ? selectedDate
+      : (week.find((d) => d.openCount > 0)?.key ?? null);
   const activeDay = week.find((d) => d.key === activeKey) ?? null;
 
-  /* Arrow keys move between days: role="tablist" promises this, and
-     without it the strip is mouse-only for keyboard and screen-reader
-     users. Home/End jump to the first and last bookable day. */
-  const onDayStripKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
-    if (!keys.includes(e.key) || week.length === 0) return;
-    e.preventDefault();
-    const at = Math.max(0, week.findIndex((d) => d.key === activeKey));
-    const next =
-      e.key === "Home"
-        ? 0
-        : e.key === "End"
-          ? week.length - 1
-          : e.key === "ArrowLeft"
-            ? (at - 1 + week.length) % week.length
-            : (at + 1) % week.length;
-    const day = week[next];
-    if (!day) return;
-    setPickedDay(day.key);
-    setExpanded(false);
-    announceMessage(`${day.weekday} ${day.dayNum}, ${day.slots.length} times free`);
-    /* Move focus with the selection, per the tablist pattern. */
-    const strip = e.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]');
-    strip[next]?.focus();
+  /* Which month the grid is showing. Follows the open date until the
+     visitor pages away from it. */
+  const cursor =
+    monthCursor ??
+    (activeKey ? activeKey.slice(0, 7) : state.weekStart.slice(0, 7));
+  const monthLabel = new Intl.DateTimeFormat("en-GB", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${cursor}-01T00:00:00Z`));
+
+  /* Every bookable date, keyed for O(1) lookup while laying out cells. */
+  const openByDate = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const d of week) if (d.openCount > 0) m.set(d.key, d.openCount);
+    return m;
+  }, [week]);
+
+  /* A calendar month, Monday-first, padded to whole weeks. */
+  const monthCells = useMemo(() => {
+    const first = new Date(`${cursor}-01T00:00:00Z`);
+    const daysInMonth = new Date(
+      Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0),
+    ).getUTCDate();
+    const lead = (first.getUTCDay() + 6) % 7; // Monday-first
+    const cells: ({ key: string; day: number; open: boolean; count: number; long: string } | null)[] =
+      Array.from({ length: lead }, () => null);
+    for (let day = 1; day <= daysInMonth; day++) {
+      const key = `${cursor}-${String(day).padStart(2, "0")}`;
+      const count = openByDate.get(key) ?? 0;
+      cells.push({
+        key,
+        day,
+        open: count > 0,
+        count,
+        long: new Intl.DateTimeFormat("en-GB", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          timeZone: "UTC",
+        }).format(new Date(`${key}T00:00:00Z`)),
+      });
+    }
+    return cells;
+  }, [cursor, openByDate]);
+
+  /* Paging is bounded by the horizon actually fetched — offering an
+     empty December would be a lie about what can be booked. */
+  const monthsWithSlots = useMemo(
+    () => new Set(week.filter((d) => d.openCount > 0).map((d) => d.key.slice(0, 7))),
+    [week],
+  );
+  const shiftMonth = (delta: number) => {
+    const d = new Date(`${cursor}-01T00:00:00Z`);
+    d.setUTCMonth(d.getUTCMonth() + delta);
+    return d.toISOString().slice(0, 7);
   };
+  const canStepMonth = (delta: number) => monthsWithSlots.has(shiftMonth(delta));
+  const stepMonth = (delta: number) => {
+    if (!canStepMonth(delta)) return;
+    setMonthCursor(shiftMonth(delta));
+  };
+
+  const visibleSlotCount = activeDay?.slots.length ?? 0;
+  useEffect(() => {
+    /* After paint: the rows this measures are rendered in the same
+       commit, so reading offsetTop synchronously would measure an
+       empty list. Keyed on the row COUNT as well as the date, because
+       a visitor already in our timezone never changes it — and keying
+       only on the timezone meant this fired once, before there was
+       anything to scroll, and never again. */
+    const raf = requestAnimationFrame(() => {
+      const el = timesRef.current;
+      if (!el) return;
+      const firstOpen = el.querySelector<HTMLElement>("button");
+      el.scrollTop = firstOpen
+        ? Math.max(0, firstOpen.offsetTop - el.offsetTop - 8)
+        : 0;
+    });
+    return () => cancelAnimationFrame(raf);
+    /* `mounted` matters: the component returns a placeholder until
+       it is true, so on the very first render this ref is null. For a
+       visitor already in our timezone nothing else in this list ever
+       changes, and the effect would never run again. */
+  }, [activeKey, selectedTZ, visibleSlotCount, mounted]);
+
+  /* True when NONE of this date's times land in the visitor's own
+     working day — the Chicago case, where our 09:00 is their 23:30. */
+  const unsociable =
+    !!activeDay &&
+    activeDay.slots.length > 0 &&
+    activeDay.slots.every((s) => s.hour < 8 || s.hour >= 20);
 
   // Detect timezone on mount (SSR-safe: timezone detection requires window)
   useEffect(() => {
@@ -345,26 +430,24 @@ export default function OpenWeek({
       let cancelled = false;
       const fetchSlots = async () => {
         try {
-          const response = await getSlots(state.weekStart, selectedTZ);
+          /* The whole 28-day booking window, not one week: a month grid
+             shows it all at once, and the route answers a week at a
+             time. The calls run in parallel and are deduped by the
+             cache, so paging months costs nothing already seen. */
+          const responses = await getHorizon(
+            weekStartsFrom(state.weekStart, HORIZON_WEEKS),
+            selectedTZ,
+          );
           if (cancelled) return;
 
-          if (!response.ok) {
-            const data = response.body as { code?: string };
-            if (data?.code === "CONFIG") {
-              dispatch({ type: "slots-error" });
-              announceMessage("The open week is not available right now. Email growth@tglobal.in");
-              return;
+          const unconfigured = responses.find(
+            (r) => !r.ok || (r.body as { code?: string })?.code === "CONFIG",
+          );
+          if (unconfigured) {
+            const code = (unconfigured.body as { code?: string })?.code;
+            if (code !== "CONFIG" && !String(unconfigured.status).startsWith("2")) {
+              throw new Error(`HTTP ${unconfigured.status}`);
             }
-            throw new Error(`HTTP ${response.status}`);
-          }
-
-          const data = response.body as
-            | WeekSlots
-            | { code: string; message?: string };
-          // The slots route answers 200 with { code: "CONFIG" } when the
-          // Google Calendar env isn't set up yet — a valid pre-launch state,
-          // not week data. Shape-check before treating it as WeekSlots.
-          if ("code" in data) {
             dispatch({ type: "slots-error" });
             announceMessage(
               embedded
@@ -373,7 +456,16 @@ export default function OpenWeek({
             );
             return;
           }
-          dispatch({ type: "slots-loaded", slots: data });
+
+          /* Merge every week into one day list. The reducer and the
+             viewer-timezone bucketing below both work off `days`, so
+             nothing downstream needs to know it came from N calls. */
+          const weeks = responses.map((r) => r.body as WeekSlots);
+          const merged: WeekSlots = {
+            ...weeks[0]!,
+            days: weeks.flatMap((w) => (Array.isArray(w.days) ? w.days : [])),
+          };
+          dispatch({ type: "slots-loaded", slots: merged });
         } catch {
           if (cancelled) return;
           dispatch({ type: "slots-error" });
@@ -406,23 +498,6 @@ export default function OpenWeek({
     if (liveRegionRef.current) {
       liveRegionRef.current.textContent = msg;
     }
-  }
-
-  function handlePrevWeek() {
-    /* A new week is a new register — reopen it curated. */
-    setExpanded(false);
-    dispatch({
-      type: "navigate-week",
-      weekStart: addDays(state.weekStart, -7),
-    });
-  }
-
-  function handleNextWeek() {
-    setExpanded(false);
-    dispatch({
-      type: "navigate-week",
-      weekStart: addDays(state.weekStart, 7),
-    });
   }
 
   function handleSelectSlot(slotStart: string) {
@@ -611,35 +686,6 @@ export default function OpenWeek({
           state.kind === "submitting" ||
           state.kind === "booked") && (
           <>
-            {/* Week navigation */}
-            <div className="mt-6 flex items-center justify-between gap-4">
-              <button
-                onClick={handlePrevWeek}
-                disabled={false}
-                className="focus-ring rounded-full p-2 hover:bg-surface disabled:opacity-50"
-                aria-label="Previous week"
-              >
-                <ChevronLeft className="h-5 w-5" />
-              </button>
-
-              <p className="text-center font-mono text-sm font-medium text-foreground tabular-nums">
-                WEEK OF{" "}
-                {new Date(state.weekStart + "T00:00:00Z").toLocaleDateString("en-US", {
-                  month: "2-digit",
-                  day: "2-digit",
-                })}
-              </p>
-
-              <button
-                onClick={handleNextWeek}
-                disabled={false}
-                className="focus-ring rounded-full p-2 hover:bg-surface disabled:opacity-50"
-                aria-label="Next week"
-              >
-                <ChevronRight className="h-5 w-5" />
-              </button>
-            </div>
-
             {/* Timezone row */}
             <div className="mt-4 flex items-center gap-3 border-y border-border py-2">
               <p className="font-mono text-sm text-foreground tabular-nums">
@@ -675,156 +721,192 @@ export default function OpenWeek({
               )}
             </div>
 
-            {/* Day strip. Days you can actually book turn like pages;
-                the count is what lets you compare them without opening
-                each one. A day with nothing free is simply not here. */}
-            {week.length > 0 && (
-              <div
-                role="tablist"
-                aria-label="Choose a day"
-                onKeyDown={onDayStripKey}
-                className="mt-4 flex gap-2 overflow-x-auto pb-1"
-              >
-                {week.map((d) => {
-                  const active = d.key === activeKey;
-                  return (
-                    <button
-                      key={d.key}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      /* Roving tabindex: the strip is one stop, arrows
-                         move between days (WAI-ARIA tablist pattern). */
-                      tabIndex={active ? 0 : -1}
-                      onClick={() => { setPickedDay(d.key); setExpanded(false); }}
-                      className={`focus-ring flex min-h-[56px] shrink-0 flex-col justify-center border-b-2 px-3 py-2 text-left transition-colors duration-200 ${
-                        active
-                          ? "border-primary"
-                          : "border-border hover:border-foreground/40"
-                      }`}
-                      style={{ width: "clamp(80px, 20vw, 104px)" }}
-                    >
-                      <span
-                        className={`font-mono text-[11px] font-medium uppercase tracking-[0.16em] ${
-                          active ? "text-foreground" : "text-foreground-mid"
-                        }`}
-                      >
-                        {d.weekday} {d.dayNum}
-                      </span>
-                      <span
-                        className={`font-mono text-[11px] tabular-nums ${
-                          active
-                            ? "font-semibold text-primary"
-                            : "text-tertiary"
-                        }`}
-                      >
-                        {d.slots.length} free
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* THE HOUR REGISTER.
-                A curated opening rather than the whole day: sixteen
-                48px rows plus headers need ~1140px and the panel has
-                ~694px, so "see everything without scrolling" and the
-                48px touch-target law cannot both hold. Showing the
-                soonest few fits with nothing hidden — the rest is one
-                click away, and the index spine runs 01..N across the
-                WHOLE day so a curated row keeps the number it will
-                still have once expanded. */}
-            {activeDay && (
-              <div className="mt-5">
-                {(() => {
-                  /* Number against the whole day first, so a curated row
-                     shows the register number it keeps after expanding. */
-                  const all = activeDay.slots.map((s, i) => ({
-                    ...s,
-                    index: i + 1,
-                  }));
-                  const visible = expanded ? all : curate(all, CURATED_COUNT);
-                  return DAYPARTS.map((part) => {
-                    const rows = visible.filter((s) => part.holds(s.hour));
-                    if (rows.length === 0) return null;
-                    return (
-                      <div key={part.id} className="mt-4 first:mt-0">
-                        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-foreground-mid">
-                          {part.label}
-                        </p>
-                        {/* One column: a two-column grid left orphan
-                            cells and a jagged right edge whenever a
-                            daypart held an odd number of slots. */}
-                        <div className="mt-2 border-t border-border">
-                          {rows.map((s) => {
-                            const selected =
-                              "slotStart" in state && state.slotStart === s.start;
-                            return (
-                              <button
-                                key={s.start}
-                                type="button"
-                                onClick={() => handleSelectSlot(s.start)}
-                                disabled={
-                                  state.kind === "submitting" ||
-                                  state.kind === "booked"
-                                }
-                                aria-current={selected ? "true" : undefined}
-                                aria-label={`${s.time}${selected ? ", selected" : ""}`}
-                                className={`focus-ring flex min-h-[48px] w-full items-center gap-4 border-b border-dotted border-border pr-2 text-left transition-colors duration-200 disabled:opacity-60 ${
-                                  selected
-                                    ? "border-l-[3px] border-l-primary bg-primary/[0.04] pl-2 text-primary"
-                                    : "border-l-[3px] border-l-transparent pl-2 text-foreground hover:bg-foreground/[0.02] hover:text-primary"
-                                }`}
-                              >
-                                <span
-                                  aria-hidden
-                                  className={`w-5 shrink-0 text-right font-mono text-[11px] tabular-nums ${
-                                    selected ? "text-primary" : "text-muted"
-                                  }`}
-                                >
-                                  {String(s.index).padStart(2, "0")}
-                                </span>
-                                <span className="font-mono text-[15px] tabular-nums">
-                                  {s.time}
-                                </span>
-                                {/* Never colour alone: selection also
-                                    carries a rule, a wash and a word. */}
-                                {selected && (
-                                  <span className="ml-auto font-mono text-[11px] uppercase tracking-[0.16em] text-primary">
-                                    selected
-                                  </span>
-                                )}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    );
-                  });
-                })()}
-
-                {activeDay.slots.length > CURATED_COUNT && (
+            {/* THE MONTH. Two panes on a laptop — dates on the left,
+                the chosen day's times on the right — which is the shape
+                every visitor already knows from Calendly and Google's
+                appointment pages. Stacked on a phone. The times pane
+                stays empty until a date is picked, so the two never
+                compete for the same room; that emptiness is the whole
+                reason this fits where a full calendar did not. */}
+            <div className="mt-5 grid gap-6 sm:grid-cols-[7fr_3fr] sm:gap-8">
+              <div>
+                {/* Month header */}
+                <div className="flex items-center justify-between gap-2">
                   <button
                     type="button"
-                    onClick={() => setExpanded((v) => !v)}
-                    aria-expanded={expanded}
-                    className="focus-ring mt-5 flex min-h-[48px] w-full items-center justify-center gap-2 border-b border-dotted border-border font-mono text-[11px] uppercase tracking-[0.16em] text-foreground-mid transition-colors duration-200 hover:text-primary"
+                    onClick={() => stepMonth(-1)}
+                    disabled={!canStepMonth(-1)}
+                    aria-label="Previous month"
+                    className="focus-ring flex h-11 w-11 items-center justify-center rounded-full text-foreground-mid transition-colors hover:text-foreground disabled:opacity-30"
                   >
-                    {expanded
-                      ? "Show the soonest only"
-                      : `All ${activeDay.slots.length} times`}
-                    <span aria-hidden>{expanded ? "↑" : "↓"}</span>
+                    <ChevronLeft className="h-4 w-4" />
                   </button>
+                  <p className="font-mono text-[12px] font-medium uppercase tracking-[0.16em] text-foreground">
+                    {monthLabel}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => stepMonth(1)}
+                    disabled={!canStepMonth(1)}
+                    aria-label="Next month"
+                    className="focus-ring flex h-11 w-11 items-center justify-center rounded-full text-foreground-mid transition-colors hover:text-foreground disabled:opacity-30"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+
+                {/* Weekday headings */}
+                <div className="mt-3 grid grid-cols-7 gap-1">
+                  {WEEKDAY_LABELS.map((d, i) => (
+                    <div
+                      key={`${d}-${i}`}
+                      aria-hidden
+                      className="pb-1 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-tertiary"
+                    >
+                      {d}
+                    </div>
+                  ))}
+                </div>
+
+                {/* Dates */}
+                <div
+                  role="grid"
+                  aria-label={`Dates in ${monthLabel}`}
+                  className="mt-1 grid grid-cols-7 gap-1"
+                >
+                  {monthCells.map((cell, i) =>
+                    cell === null ? (
+                      <div key={`pad-${i}`} aria-hidden />
+                    ) : (
+                      <button
+                        key={cell.key}
+                        type="button"
+                        role="gridcell"
+                        disabled={!cell.open}
+                        aria-selected={cell.key === selectedDate}
+                        aria-label={`${cell.long}${cell.open ? `, ${cell.count} times free` : ", no times"}`}
+                        onClick={() => setSelectedDate(cell.key)}
+                        className={`focus-ring relative flex h-11 w-full items-center justify-center rounded-[3px] font-mono text-[15px] tabular-nums transition-colors duration-150 ${
+                          cell.key === selectedDate
+                            ? "bg-primary text-white"
+                            : cell.open
+                              ? "text-foreground hover:bg-foreground/[0.06]"
+                              : "cursor-not-allowed text-tertiary/45"
+                        }`}
+                      >
+                        {cell.day}
+                        {/* A dot, not a colour, carries availability —
+                            colour alone is never the only signal. */}
+                        {cell.open && cell.key !== selectedDate && (
+                          <span
+                            aria-hidden
+                            className="absolute bottom-1 h-[3px] w-[3px] rounded-full bg-primary"
+                          />
+                        )}
+                      </button>
+                    ),
+                  )}
+                </div>
+
+                <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.14em] text-tertiary">
+                  {OPEN_DATE_COUNT_LABEL(week.filter((d) => d.openCount > 0).length)}
+                </p>
+              </div>
+
+              {/* ── Times for the chosen date ── */}
+              <div className="min-w-0">
+                {!activeDay ? (
+                  <p className="body-md text-muted">
+                    Pick a date to see the times.
+                  </p>
+                ) : (
+                  <>
+                    <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-foreground-mid">
+                      {activeDay.long}
+                    </p>
+                    {/* Honest about whose working day this is. A visitor
+                        in Chicago is offered nothing but their small
+                        hours, and saying so plainly beats letting them
+                        book 01:00 and not turn up. */}
+                    {unsociable && (
+                      <p className="body-sm mt-2 text-tertiary">
+                        These are our working hours in India, so they fall
+                        outside yours. Prefer a time in your day?{" "}
+                        <a
+                          href="mailto:growth@tglobal.in?subject=Call%20outside%20India%20hours"
+                          className="text-foreground underline decoration-1 underline-offset-2 transition-colors hover:text-primary"
+                        >
+                          Ask us
+                        </a>
+                        .
+                      </p>
+                    )}
+                    <div
+                      ref={timesRef}
+                      className="mt-3 max-h-[46svh] overflow-y-auto overscroll-contain border-t border-border pr-1"
+                    >
+                      {activeDay.slots.map((s) => {
+                        const selected =
+                          "slotStart" in state && state.slotStart === s.start;
+                        /* Spent time stays on the page, greyed: the day
+                           reads as a whole working day with part of it
+                           gone, instead of a short list with no
+                           explanation for what is missing. */
+                        if (!s.open) {
+                          return (
+                            <div
+                              key={s.start}
+                              aria-hidden
+                              className="flex min-h-[44px] w-full items-center border-b border-border/60 px-3 font-mono text-[15px] tabular-nums text-tertiary/45 line-through"
+                            >
+                              {s.time}
+                            </div>
+                          );
+                        }
+                        return (
+                          <button
+                            key={s.start}
+                            type="button"
+                            onClick={() => handleSelectSlot(s.start)}
+                            disabled={
+                              state.kind === "submitting" ||
+                              state.kind === "booked"
+                            }
+                            aria-current={selected ? "true" : undefined}
+                            className={`focus-ring flex min-h-[48px] w-full items-center justify-between gap-2 border-b border-border px-3 text-left transition-colors duration-150 disabled:opacity-60 ${
+                              selected
+                                ? "bg-primary text-white"
+                                : "text-foreground hover:bg-foreground/[0.05]"
+                            }`}
+                          >
+                            <span className="font-mono text-[15px] tabular-nums">
+                              {s.time}
+                            </span>
+                            {selected && (
+                              <span className="font-mono text-[10px] uppercase tracking-[0.16em]">
+                                ✓
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
                 )}
               </div>
-            )}
+            </div>
 
-            {/* Everything taken. Say so plainly rather than showing a
-                grid of struck-through rows. */}
+            {/* Nothing bookable anywhere in the window. */}
             {week.length === 0 && (
               <p className="body-md mt-6 text-muted">
-                This week is fully booked. Try the next one.
+                Every time in the next four weeks is taken. Email{" "}
+                <a
+                  href="mailto:growth@tglobal.in"
+                  className="text-foreground underline decoration-1 underline-offset-2 transition-colors hover:text-primary"
+                >
+                  growth@tglobal.in
+                </a>{" "}
+                and we will find one.
               </p>
             )}
           </>

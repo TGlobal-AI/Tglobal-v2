@@ -35,7 +35,9 @@ export function generateWeekSlots(
 
   const days = [];
 
-  for (let dayOffset = 0; dayOffset < 5; dayOffset++) {
+  /* Six days: Saturday is a working day here (client ruling
+     2026-08-13). Sunday stays closed. */
+  for (let dayOffset = 0; dayOffset < 6; dayOffset++) {
     const dayDt = new Date(weekStartDt.getTime() + dayOffset * 24 * 60 * 60 * 1000);
     const dateISO = dayDt.toISOString().split("T")[0];
     const dayOfWeek = dayDt.getUTCDay(); // 0=Sun, 1=Mon, ..., 6=Sat

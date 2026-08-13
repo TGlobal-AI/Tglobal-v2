@@ -69,6 +69,45 @@ export function getSlots(weekStart: string, tz: string): Promise<SlotsResponse> 
   return promise;
 }
 
+/** Monday of the week containing `iso`, as YYYY-MM-DD. */
+function mondayOf(iso: string): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  const dow = d.getUTCDay();
+  d.setUTCDate(d.getUTCDate() + (dow === 0 ? -6 : 1 - dow));
+  return d.toISOString().split("T")[0]!;
+}
+
+/** `count` consecutive week-starts beginning with the one holding `from`. */
+export function weekStartsFrom(from: string, count: number): string[] {
+  const first = mondayOf(from);
+  return Array.from({ length: count }, (_, i) => {
+    const d = new Date(`${first}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + i * 7);
+    return d.toISOString().split("T")[0]!;
+  });
+}
+
+/* The booking window is 28 days, and a month grid spans it — but the
+   route answers one week at a time, so the horizon is assembled from
+   several calls. They run in parallel and every one of them is
+   deduped and cached by the map above, so paging between months
+   re-fetches nothing it has already seen. */
+export function getHorizon(
+  weekStarts: readonly string[],
+  tz: string,
+): Promise<SlotsResponse[]> {
+  return Promise.all(weekStarts.map((w) => getSlots(w, tz)));
+}
+
+/** The whole horizon, settled, or null if any week is still in flight.
+    All-or-nothing on purpose: a partial month would render a grid with
+    real dates greyed out, which reads as "unavailable" rather than
+    "not loaded yet". */
+export function peekHorizon(weekStarts: readonly string[]): SlotsResponse[] | null {
+  const hits = weekStarts.map((w) => peekSlots(w));
+  return hits.every((h): h is SlotsResponse => h !== null) ? hits : null;
+}
+
 /** Warm the cache without caring about the result. */
 export function prefetchSlots(weekStart: string, tz: string): void {
   void getSlots(weekStart, tz).catch(() => {

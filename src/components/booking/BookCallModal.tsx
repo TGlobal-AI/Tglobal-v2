@@ -7,9 +7,10 @@ import { motion, useReducedMotion } from "framer-motion";
 import CountryPicker from "@/components/primitives/CountryPicker";
 import OpenWeek, {
   detectTimeZone,
-  getNextMonday,
+  getWeekStart,
+  HORIZON_WEEKS,
 } from "@/components/contact/OpenWeek";
-import { prefetchSlots } from "@/lib/booking/slotsCache";
+import { prefetchSlots, weekStartsFrom } from "@/lib/booking/slotsCache";
 import { useLenis } from "@/components/primitives/SmoothScrollProvider";
 import {
   DEFAULT_COUNTRY_ISO2,
@@ -182,7 +183,13 @@ export default function BookCallModal() {
      inside the seconds spent filling the form. */
   useEffect(() => {
     if (!open) return;
-    prefetchSlots(getNextMonday(), detectTimeZone());
+    /* The planner shows a month, so warm the whole horizon — warming
+       one week would leave it fetching the rest on arrival, which is
+       the wait this prefetch exists to remove. */
+    const tz = detectTimeZone();
+    for (const w of weekStartsFrom(getWeekStart(), HORIZON_WEEKS)) {
+      prefetchSlots(w, tz);
+    }
   }, [open]);
 
   /* ── Scroll lock (page AND Lenis) + focus management. */
@@ -262,6 +269,26 @@ export default function BookCallModal() {
       if (max <= 0) return;
       /* Some mice report deltas in lines rather than pixels. */
       const step = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+
+      /* Drive whichever scroller the pointer is actually over.
+         This handler owns the panel and preventDefaults to do it, so a
+         wheel over the times list inside the planner used to scroll the
+         PANEL and never the list. Yielding instead was not enough
+         either: once the nested list reached its end the delta chained
+         straight back to the panel, dragging the whole dialog. So the
+         nested scroller is driven directly and the event is consumed
+         either way — at its end the gesture simply stops, which is what
+         overscroll containment is supposed to feel like. */
+      let node = e.target as HTMLElement | null;
+      while (node && node !== el) {
+        const room = node.scrollHeight - node.clientHeight;
+        if (room > 1 && /auto|scroll/.test(getComputedStyle(node).overflowY)) {
+          e.preventDefault();
+          node.scrollTop = Math.max(0, Math.min(room, node.scrollTop + step));
+          return;
+        }
+        node = node.parentElement;
+      }
       /* Resync before a fresh gesture: the scrollbar, keyboard and
          browser find-on-page all move scrollTop behind our back. */
       if (!running) target = el.scrollTop;
