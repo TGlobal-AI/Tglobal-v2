@@ -1,7 +1,9 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import matter from "gray-matter";
 import { Marked, type Tokens } from "marked";
+
+import { toFigure, type BlogFigure } from "./blogFigures";
 
 /* ─── Blog content loader ─────────────────────────────────────────
  *
@@ -43,6 +45,20 @@ export interface PostMeta {
   readonly tags: readonly string[];
   readonly readingMinutes: number;
   readonly draft: boolean;
+  /** Optional cover photo, self-hosted under /public (e.g.
+   *  /blog/<slug>/cover.webp). Without one, the page draws generated
+   *  cover art (src/components/blog/PostCover.tsx). */
+  readonly cover?: PostCoverImage;
+}
+
+export interface PostCoverImage {
+  readonly src: string;
+  readonly alt: string;
+  readonly width: number;
+  readonly height: number;
+  /** e.g. "Photo: Jess Watters / StockSnap (CC0)". Shown under the cover. */
+  readonly credit: string;
+  readonly creditUrl?: string;
 }
 
 export interface TocEntry {
@@ -50,8 +66,13 @@ export interface TocEntry {
   readonly text: string;
 }
 
+/** The body, in order: HTML runs and the ```viz figures between them. */
+export type PostSegment =
+  | { readonly kind: "html"; readonly html: string }
+  | { readonly kind: "figure"; readonly figure: BlogFigure };
+
 export interface Post extends PostMeta {
-  readonly html: string;
+  readonly segments: readonly PostSegment[];
   readonly toc: readonly TocEntry[];
 }
 
@@ -96,10 +117,35 @@ function plainText(markdown: string): string {
     .replace(/[#>*_~|-]/g, " ");
 }
 
-/* One Marked instance per render so the TOC collector and the
+const PUBLIC_DIR = join(process.cwd(), "public");
+const FIGURE_MARK = /<!--viz:(\d+)-->/;
+
+function escAttr(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+}
+
+/* Site-relative images must exist under /public, so a typo'd path
+   fails the build instead of shipping a broken image. */
+function checkLocalImage(src: string): void {
+  if (!src.startsWith("/")) {
+    throw new Error(`image "${src}" must be self-hosted under /public (the CSP blocks other hosts)`);
+  }
+  if (!existsSync(join(PUBLIC_DIR, src))) {
+    throw new Error(`image "${src}" not found in public${src}`);
+  }
+}
+
+function imageTag(src: string, alt: string): string {
+  checkLocalImage(src);
+  if (!alt.trim()) throw new Error(`image "${src}" needs alt text: ![what it shows](${src})`);
+  return `<img src="${escAttr(src)}" alt="${escAttr(alt)}" loading="lazy" decoding="async" />`;
+}
+
+/* One Marked instance per render so the TOC collector, figure list and
    duplicate-id counter never leak between posts. */
-function renderMarkdown(markdown: string): { html: string; toc: TocEntry[] } {
+function renderMarkdown(markdown: string): { segments: PostSegment[]; toc: TocEntry[] } {
   const toc: TocEntry[] = [];
+  const figures: BlogFigure[] = [];
   const seen = new Map<string, number>();
   const marked = new Marked({ gfm: true });
 
@@ -127,14 +173,73 @@ function renderMarkdown(markdown: string): { html: string; toc: TocEntry[] } {
         return `<a href="${href}"${title}${rel}>${inner}</a>`;
       },
       image(token: Tokens.Image) {
-        const alt = token.text.replace(/"/g, "&quot;");
-        return `<img src="${token.href}" alt="${alt}" loading="lazy" decoding="async" />`;
+        return imageTag(token.href, token.text);
+      },
+      /* A paragraph holding only an image becomes a <figure>; the
+         image's Markdown title becomes the caption (use it for credits):
+           ![Alt text](/blog/slug/photo.webp "Photo: Name / StockSnap (CC0)") */
+      paragraph(this: { parser: { parseInline: (t: Tokens.Paragraph["tokens"]) => string } }, token: Tokens.Paragraph) {
+        const only = token.tokens.length === 1 ? token.tokens[0] : undefined;
+        if (only && only.type === "image") {
+          const img = only as Tokens.Image;
+          const caption = img.title ? `<figcaption>${escAttr(img.title)}</figcaption>` : "";
+          return `<figure class="post-image">${imageTag(img.href, img.text)}${caption}</figure>\n`;
+        }
+        return `<p>${this.parser.parseInline(token.tokens)}</p>\n`;
+      },
+      /* ```viz blocks hold YAML describing a motion figure. They are
+         validated here and replaced by a marker the page swaps for the
+         component (see PostSegment). */
+      code(token: Tokens.Code) {
+        if (token.lang?.trim() === "viz") {
+          const data = matter(`---\n${token.text}\n---\n`).data;
+          try {
+            figures.push(toFigure(data));
+          } catch (e) {
+            throw new Error(`viz block ${figures.length + 1}: ${(e as Error).message}`);
+          }
+          return `<!--viz:${figures.length - 1}-->`;
+        }
+        const lang = token.lang ? ` class="language-${escAttr(token.lang)}"` : "";
+        const body = token.text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        return `<pre><code${lang}>${body}</code></pre>\n`;
       },
     },
   });
 
   const html = marked.parse(markdown, { async: false });
-  return { html, toc };
+
+  const segments: PostSegment[] = [];
+  const parts = html.split(FIGURE_MARK);
+  parts.forEach((part, i) => {
+    if (i % 2 === 1) {
+      segments.push({ kind: "figure", figure: figures[Number(part)]! });
+    } else if (part.trim()) {
+      segments.push({ kind: "html", html: part });
+    }
+  });
+  return { segments, toc };
+}
+
+function readCover(file: string, value: unknown): PostCoverImage | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== "object") return fail(file, '"cover" must be an object (src, alt, width, height, credit)');
+  const c = value as Record<string, unknown>;
+  const src = typeof c.src === "string" ? c.src : "";
+  const alt = typeof c.alt === "string" ? c.alt.trim() : "";
+  const credit = typeof c.credit === "string" ? c.credit.trim() : "";
+  const width = Number(c.width);
+  const height = Number(c.height);
+  try {
+    checkLocalImage(src);
+  } catch (e) {
+    fail(file, `cover: ${(e as Error).message}`);
+  }
+  if (!alt) fail(file, "cover.alt is required (describe what the photo shows)");
+  if (!credit) fail(file, "cover.credit is required, e.g. \"Photo: Name / StockSnap (CC0)\"");
+  if (!(width > 0 && height > 0)) fail(file, "cover.width and cover.height must be the image's pixel size");
+  const creditUrl = typeof c.creditUrl === "string" && /^https:\/\//.test(c.creditUrl) ? c.creditUrl : undefined;
+  return { src, alt, width, height, credit, creditUrl };
 }
 
 function loadPost(file: string): Post {
@@ -162,8 +267,19 @@ function loadPost(file: string): Post {
 
   if (content.trim().length < 200) fail(file, "post body is empty or too short");
 
-  const words = plainText(content).split(/\s+/).filter(Boolean).length;
-  const { html, toc } = renderMarkdown(content);
+  const cover = readCover(file, data.cover);
+  /* Figure text is read too, so it counts; YAML keys don't. */
+  const prose = content.replace(/```viz([\s\S]*?)```/g, (_m, body: string) =>
+    body.replace(/^\s*-?\s*\{?\s*\w+:\s*/gm, " ").replace(/,\s*\w+:\s*/g, " "),
+  );
+  const words = plainText(prose).split(/\s+/).filter(Boolean).length;
+  let rendered: ReturnType<typeof renderMarkdown>;
+  try {
+    rendered = renderMarkdown(content);
+  } catch (e) {
+    return fail(file, (e as Error).message);
+  }
+  const { segments, toc } = rendered;
 
   return {
     slug,
@@ -176,7 +292,8 @@ function loadPost(file: string): Post {
     tags,
     readingMinutes: Math.max(1, Math.round(words / WORDS_PER_MINUTE)),
     draft,
-    html,
+    cover,
+    segments,
     toc,
   };
 }
