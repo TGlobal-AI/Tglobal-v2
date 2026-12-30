@@ -1,19 +1,33 @@
+"use client";
+
 import Image from "next/image";
+import { useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 
 import type { PostMeta } from "@/lib/blog";
+import { useMounted } from "@/lib/useMounted";
 
-/* Post cover: the post's photo when it has one, otherwise generated art.
+/* Post cover: the post's photo when it has one, otherwise generated art
+ * in the same language as the /work project-card covers (brand colour →
+ * ink gradient, soft bloom, raking top light, film grain, hairline
+ * inner frame).
  *
- * The generated cover is a "ledger of days": a 12 × 5 grid of cells on
- * warm paper (DESIGN.md §3.3 layered-paper texture) where a run of cells
- * is inked in the brand violet, like days done on a sprint board. The
- * run's length, start and the wash position come from a hash of the
- * slug, so every post gets a distinct cover that never changes between
- * builds, with zero work per post. Purely decorative (aria-hidden): the
- * title is always real text beside it. */
+ * Both kinds "breathe" past the reader like the /work covers: the inner
+ * layer scales 1.08 → 1.0 as the cover crosses the first half of the
+ * viewport, then holds. Mounted gate keeps SSR and first paint at the
+ * final scale. Purely decorative: the title is always real text nearby. */
 
-const COLS = 12;
-const ROWS = 5;
+/* Brand-family accents for generated covers, picked per slug so a post
+   always gets the same one. */
+const ACCENTS = ["#4B28FF", "#6B5CE7", "#8B5CF6", "#BD70F6"] as const;
+
+const GRAIN =
+  "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")";
+
+const SERIF = { fontFamily: "var(--font-instrument-serif), Georgia, serif" } as const;
+const MONO = { fontFamily: "var(--font-mono), 'JetBrains Mono', monospace" } as const;
+
+type CoverPost = Pick<PostMeta, "slug" | "tags" | "cover" | "accent">;
 
 function hash(text: string): number {
   let h = 2166136261;
@@ -24,78 +38,51 @@ function hash(text: string): number {
   return h >>> 0;
 }
 
-function GeneratedCover({ slug, label }: { slug: string; label: string }) {
-  const h = hash(slug);
-  const total = COLS * ROWS;
-  const start = h % 9;
-  const run = 14 + ((h >>> 4) % 22);
-  const washX = 20 + ((h >>> 9) % 60);
-  const washY = 15 + ((h >>> 14) % 50);
-  const cell = 30;
-  const gap = 8;
-  const w = COLS * cell + (COLS - 1) * gap;
-  const hgt = ROWS * cell + (ROWS - 1) * gap;
-  const ox = (600 - w) / 2;
-  const oy = 70;
-
+function GeneratedCover({ post }: { post: CoverPost }) {
+  const accent = ACCENTS[hash(post.slug) % ACCENTS.length];
+  const phrase = post.accent ?? post.tags[0] ?? "Notes";
   return (
-    <svg viewBox="0 0 600 375" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden focusable="false">
-      <defs>
-        <radialGradient id={`wash-${slug}`} cx={`${washX}%`} cy={`${washY}%`} r="70%">
-          <stop offset="0%" stopColor="#e7dffd" stopOpacity="0.95" />
-          <stop offset="60%" stopColor="#f4eef9" stopOpacity="0.5" />
-          <stop offset="100%" stopColor="#fbf8f1" stopOpacity="0" />
-        </radialGradient>
-        <pattern id={`dots-${slug}`} width="12" height="12" patternUnits="userSpaceOnUse">
-          <circle cx="1" cy="1" r="0.9" fill="#0e0a1e" fillOpacity="0.07" />
-        </pattern>
-      </defs>
-      <rect width="600" height="375" fill="#fbf8f1" />
-      <rect width="600" height="375" fill={`url(#wash-${slug})`} />
-      <rect width="600" height="375" fill={`url(#dots-${slug})`} />
-      {Array.from({ length: total }, (_, i) => {
-        const col = i % COLS;
-        const row = Math.floor(i / COLS);
-        const k = i - start;
-        const lit = k >= 0 && k < run;
-        const head = k === run - 1;
-        return (
-          <rect
-            key={i}
-            x={ox + col * (cell + gap)}
-            y={oy + row * (cell + gap)}
-            width={cell}
-            height={cell}
-            rx="7"
-            fill={lit ? "#4b28ff" : "#ffffff"}
-            fillOpacity={lit ? (head ? 1 : 0.18 + 0.7 * (k / run)) : 0.75}
-            stroke={lit ? "none" : "#e1e2e6"}
-          />
-        );
-      })}
-      <line x1={ox} y1={oy + hgt + 34} x2={ox + w} y2={oy + hgt + 34} stroke="#0e0a1e" strokeOpacity="0.12" />
-      <text
-        x={ox}
-        y={oy + hgt + 62}
-        fontFamily="ui-monospace, Menlo, monospace"
-        fontSize="13"
-        letterSpacing="2.4"
-        fill="#404040"
+    <div
+      className="absolute inset-0"
+      style={{ background: `linear-gradient(135deg, ${accent} 0%, #0E0A1E 58%, #03020B 100%)` }}
+    >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full"
+        style={{ background: accent, filter: "blur(110px)", opacity: 0.55 }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-2/3"
+        style={{
+          background:
+            "radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.04) 35%, transparent 70%)",
+        }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{ backgroundImage: GRAIN, backgroundSize: "240px 240px", opacity: 0.18, mixBlendMode: "overlay" }}
+      />
+      <p
+        aria-hidden
+        className="absolute left-5 top-5 text-[11px] uppercase tracking-[0.16em] text-white/65"
+        style={MONO}
       >
-        {label.toUpperCase()}
-      </text>
-      <text
-        x={ox + w}
-        y={oy + hgt + 62}
-        textAnchor="end"
-        fontFamily="ui-monospace, Menlo, monospace"
-        fontSize="13"
-        letterSpacing="2.4"
-        fill="#4b28ff"
-      >
-        {String(run).padStart(2, "0")} / {total}
-      </text>
-    </svg>
+        TGlobal · Blog
+      </p>
+      <div aria-hidden className="absolute inset-0 flex flex-col justify-end p-5 sm:p-7">
+        <p className="mb-2 text-[11px] uppercase tracking-[0.16em] text-white/65" style={MONO}>
+          {post.tags.join(" · ") || "Notes"}
+        </p>
+        <p
+          className="italic leading-[0.95] tracking-[-0.02em] text-white"
+          style={{ ...SERIF, fontSize: "clamp(34px, 5vw, 72px)", opacity: 0.95 }}
+        >
+          {phrase}
+        </p>
+      </div>
+    </div>
   );
 }
 
@@ -105,34 +92,53 @@ export default function PostCover({
   sizes = "(min-width: 1024px) 800px, 100vw",
   className = "",
   aspect = "aspect-[16/10]",
+  radius = "rounded-[20px]",
 }: {
-  post: Pick<PostMeta, "slug" | "tags" | "cover">;
+  post: CoverPost;
   preload?: boolean;
   sizes?: string;
   className?: string;
-  /** Tailwind aspect class, e.g. "aspect-[21/9]" for the featured post. */
+  /** Tailwind aspect class, e.g. "aspect-[21/9]" for a wide cover. */
   aspect?: string;
+  /** Tailwind radius class for the frame. */
+  radius?: string;
 }) {
+  const mounted = useMounted();
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [1.08, 1, 1]);
+
   return (
-    <div className={`relative ${aspect} overflow-hidden rounded-[20px] border border-border bg-paper ${className}`}>
-      {post.cover ? (
-        <Image
-          src={post.cover.src}
-          alt={post.cover.alt}
-          width={post.cover.width}
-          height={post.cover.height}
-          sizes={sizes}
-          preload={preload}
-          loading={preload ? "eager" : "lazy"}
-          fetchPriority={preload ? "high" : "auto"}
-          /* Self-hosted, pre-sized WebP (scripts/blog-image.mjs). Served
-             as-is: no runtime image optimisation needed on Cloudflare. */
-          unoptimized
-          className="h-full w-full object-cover"
-        />
-      ) : (
-        <GeneratedCover slug={post.slug} label={post.tags[0] ?? "TGlobal"} />
-      )}
+    <div ref={ref} className={`relative isolate overflow-hidden bg-foreground ${aspect} ${radius} ${className}`}>
+      <motion.div
+        className="absolute inset-0"
+        style={{ scale: mounted ? scale : 1, transformOrigin: "center", willChange: "transform" }}
+      >
+        {post.cover ? (
+          <Image
+            src={post.cover.src}
+            alt={post.cover.alt}
+            width={post.cover.width}
+            height={post.cover.height}
+            sizes={sizes}
+            preload={preload}
+            loading={preload ? "eager" : "lazy"}
+            fetchPriority={preload ? "high" : "auto"}
+            /* Self-hosted, pre-sized WebP (scripts/blog-image.mjs). Served
+               as-is: no runtime image optimisation needed on Cloudflare. */
+            unoptimized
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <GeneratedCover post={post} />
+        )}
+      </motion.div>
+      {/* Hairline inner frame, same as the /work covers. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-2 rounded-[14px] sm:inset-3"
+        style={{ boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.14)" }}
+      />
     </div>
   );
 }

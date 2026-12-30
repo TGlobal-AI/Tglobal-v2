@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight } from "lucide-react";
-
-import AccentTitle from "@/components/blog/AccentTitle";
+import BlogCTA from "@/components/blog/BlogCTA";
+import BlogHero from "@/components/blog/BlogHero";
 import BlogFigureView from "@/components/blog/figures/BlogFigureView";
+import PostCard from "@/components/blog/PostCard";
 import PostCover from "@/components/blog/PostCover";
+import PostToc from "@/components/blog/PostToc";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
-import { ScrollProgress } from "@/components/primitives";
+import { AnimateIn, ScrollProgress } from "@/components/primitives";
 import {
   BLOG_URL,
   formatPostDate,
@@ -32,6 +33,8 @@ import {
  */
 
 export const dynamicParams = false;
+
+const MONO = { fontFamily: "var(--font-mono), 'JetBrains Mono', monospace" } as const;
 
 /* Share image: every post uses the static /blog card. A per-post
    generated image would be a Node.js route under a dynamic segment,
@@ -130,82 +133,77 @@ export default async function BlogPostPage({ params }: PageProps) {
       <ScrollProgress />
       <Navbar theme="light" />
 
-      <main id="main-content" tabIndex={-1} className="relative isolate flex-1">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[640px]"
-          style={{
-            background:
-              "radial-gradient(ellipse 70% 60% at 50% 12%, rgba(189,112,246,0.16) 0%, rgba(75,40,255,0.05) 38%, transparent 72%), linear-gradient(180deg, #ffffff 0%, #faf6ff 60%, #ffffff 100%)",
-          }}
-        />
-
+      <main id="main-content" tabIndex={-1} className="relative isolate flex-1 bg-white">
         <article aria-labelledby="post-title">
-          <header className="mx-auto w-full max-w-[1280px] px-6 pt-28 pb-12 sm:px-10 sm:pt-32 sm:pb-16 lg:px-14 lg:pt-40">
-            <Link
-              href="/blog"
-              className="editorial-label text-foreground-mid transition-colors hover:text-primary focus-ring"
-            >
-              <span aria-hidden>←</span> All posts
-            </Link>
-            <h1 id="post-title" className="display-lg mt-8 max-w-[22ch]">
-              <AccentTitle title={post.title} accent={post.accent} />
-            </h1>
-            <p className="body-lg mt-6 max-w-[62ch]">{post.description}</p>
-            <p className="editorial-label mt-8 flex-wrap text-tertiary">
-              <time dateTime={post.date}>{formatPostDate(post.date)}</time>
-              <span aria-hidden>·</span>
-              <span>{post.readingMinutes} min read</span>
-              <span aria-hidden>·</span>
-              <span>{post.author}</span>
+          <BlogHero
+            id="post-title"
+            size="post"
+            title={post.title}
+            accent={post.accent}
+            eyebrow={
+              <>
+                <Link href="/blog" className="transition-colors hover:text-primary focus-ring">
+                  <span aria-hidden>←</span> All posts
+                </Link>
+                <span aria-hidden className="h-px w-8 bg-foreground-mid/40" />
+                <span>{post.tags[0] ?? "Notes"}</span>
+              </>
+            }
+          >
+            <p className="mt-7 max-w-[60ch] text-balance text-base leading-[1.55] text-foreground-mid sm:mt-9 sm:text-lg lg:text-xl">
+              {post.description}
             </p>
-          </header>
+            <ul
+              aria-label="About this post"
+              className="mt-8 flex list-none flex-wrap items-center justify-center gap-2 p-0 text-[11px] uppercase tracking-[0.14em] text-foreground-mid"
+              style={MONO}
+            >
+              <li className="rounded-full border border-border/70 bg-white/70 px-3 py-1.5 backdrop-blur">
+                <time dateTime={post.date}>{formatPostDate(post.date)}</time>
+              </li>
+              <li className="rounded-full border border-border/70 bg-white/70 px-3 py-1.5 backdrop-blur">
+                {post.readingMinutes} min read
+              </li>
+              <li className="rounded-full border border-border/70 bg-white/70 px-3 py-1.5 backdrop-blur">{post.author}</li>
+            </ul>
+          </BlogHero>
 
-          <div className="mx-auto w-full max-w-[1280px] px-6 pb-20 sm:px-10 sm:pb-28 lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-16 lg:px-14">
+          {/* Cover overlaps the hero's white fade, like a card set on the wash. */}
+          <AnimateIn y={32} duration={0.9} className="relative z-10 mx-auto -mt-28 w-full max-w-[1180px] px-6 sm:-mt-36 sm:px-10">
+            <figure className="m-0">
+              <div className="rounded-[32px] bg-white p-2 shadow-[0_30px_80px_-30px_rgba(75,40,255,0.35)] sm:p-3">
+                <PostCover
+                  post={post}
+                  preload
+                  radius="rounded-[24px]"
+                  aspect="aspect-[16/10] lg:aspect-[21/10]"
+                  sizes="(min-width: 1200px) 1140px, 100vw"
+                />
+              </div>
+              {post.cover ? (
+                <figcaption className="mt-3 text-center text-[11px] tracking-[0.06em] text-tertiary" style={MONO}>
+                  {post.cover.creditUrl ? (
+                    <a href={post.cover.creditUrl} target="_blank" rel="noopener noreferrer" className="hover:text-primary focus-ring">
+                      {post.cover.credit}
+                    </a>
+                  ) : (
+                    post.cover.credit
+                  )}
+                </figcaption>
+              ) : null}
+            </figure>
+          </AnimateIn>
+
+          <div className="mx-auto w-full max-w-[1180px] px-6 pb-16 pt-14 sm:px-10 sm:pt-20 lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-16">
             {post.toc.length >= 3 ? (
-              <aside
-                aria-label="On this page"
-                className="mb-12 border-y border-border py-6 lg:sticky lg:top-24 lg:mb-0 lg:self-start lg:border-0 lg:py-0"
-              >
-                <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-tertiary">
-                  On this page
-                </p>
-                <ol className="mt-4 list-none space-y-2 p-0">
-                  {post.toc.map((entry, idx) => (
-                    <li key={entry.id}>
-                      <a
-                        href={`#${entry.id}`}
-                        className="flex gap-2 text-[13.5px] leading-snug text-muted transition-colors hover:text-foreground focus-ring"
-                      >
-                        <span aria-hidden className="w-5 shrink-0 font-mono text-[11px] leading-[1.6] text-tertiary tabular-nums">
-                          {String(idx + 1).padStart(2, "0")}
-                        </span>
-                        {entry.text}
-                      </a>
-                    </li>
-                  ))}
-                </ol>
-              </aside>
+              <div className="mb-12 lg:sticky lg:top-28 lg:mb-0 lg:self-start">
+                <PostToc entries={post.toc} />
+              </div>
             ) : (
               <div aria-hidden className="hidden lg:block" />
             )}
 
             <div className="min-w-0">
-              <figure className="mb-12 max-w-[68ch]">
-                <PostCover post={post} preload sizes="(min-width: 1024px) 760px, 100vw" />
-                {post.cover ? (
-                  <figcaption className="mt-3 font-mono text-[11px] tracking-[0.06em] text-tertiary">
-                    {post.cover.creditUrl ? (
-                      <a href={post.cover.creditUrl} target="_blank" rel="noopener noreferrer" className="hover:text-primary focus-ring">
-                        {post.cover.credit}
-                      </a>
-                    ) : (
-                      post.cover.credit
-                    )}
-                  </figcaption>
-                ) : null}
-              </figure>
-
               {/* The body alternates Markdown HTML runs with ```viz
                   figures (see PostSegment in src/lib/blog.ts). */}
               {post.segments.map((segment, i) =>
@@ -216,67 +214,48 @@ export default async function BlogPostPage({ params }: PageProps) {
                     dangerouslySetInnerHTML={{ __html: segment.html }}
                   />
                 ) : (
-                  <div key={i} className="my-12 max-w-[68ch]">
+                  <div key={i} className="my-14 max-w-[76ch]">
                     <BlogFigureView figure={segment.figure} />
                   </div>
                 ),
               )}
 
               {post.tags.length > 0 ? (
-                <p className="mt-14 max-w-[68ch] border-t border-border pt-8 font-mono text-[12px] uppercase tracking-[0.14em] text-tertiary">
-                  {post.tags.join(" · ")}
-                </p>
+                <ul aria-label="Tags" className="mt-16 flex max-w-[68ch] list-none flex-wrap gap-2 border-t border-border/60 p-0 pt-8">
+                  {post.tags.map((tag) => (
+                    <li
+                      key={tag}
+                      className="inline-flex items-center gap-2 rounded-full border border-border/60 px-3 py-1 text-xs font-medium uppercase tracking-[0.06em] text-foreground/80"
+                    >
+                      <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-primary" />
+                      {tag}
+                    </li>
+                  ))}
+                </ul>
               ) : null}
-
-              <aside
-                aria-labelledby="post-cta"
-                className="mt-14 max-w-[68ch] rounded-[28px] p-px"
-                style={{
-                  background:
-                    "linear-gradient(135deg, rgba(75,40,255,0.32) 0%, rgba(197,186,255,0.45) 35%, rgba(244,225,252,0.55) 65%, rgba(75,40,255,0.10) 100%)",
-                }}
-              >
-                <div className="rounded-[27px] bg-white/90 p-7 sm:p-9">
-                  <h2 id="post-cta" className="text-[22px] font-medium leading-tight tracking-[-0.02em] text-foreground sm:text-[26px]">
-                    Have a build this applies to?
-                  </h2>
-                  <p className="body-md mt-3">
-                    Book a 30-minute call. You get a one-page sprint plan back within 48 hours: fixed cost, fixed deadline, fixed scope.
-                  </p>
-                  <a href="#book-a-call" className="pill pill-primary focus-ring mt-6 inline-flex">
-                    Book a call <ArrowUpRight aria-hidden className="h-4 w-4" />
-                  </a>
-                </div>
-              </aside>
             </div>
           </div>
         </article>
 
         {related.length > 0 ? (
-          <section aria-labelledby="related-title" className="border-t border-border bg-surface-alt">
-            <div className="mx-auto w-full max-w-[1280px] px-6 py-16 sm:px-10 sm:py-20 lg:px-14">
-              <h2 id="related-title" className="font-mono text-[12px] font-medium uppercase tracking-[0.16em] text-tertiary">
+          <section aria-labelledby="related-title" className="mx-auto w-full max-w-[1280px] px-6 pb-8 pt-8 sm:px-8 lg:px-14">
+            <div className="mb-8 flex items-center gap-4 sm:mb-10">
+              <h2 id="related-title" className="text-[11px] font-medium uppercase tracking-[0.22em] text-foreground-mid" style={MONO}>
                 Keep reading
               </h2>
-              <ul className="mt-8 grid list-none grid-cols-1 gap-10 p-0 md:grid-cols-2">
-                {related.map((r) => (
-                  <li key={r.slug}>
-                    <Link href={`/blog/${r.slug}`} className="group block focus-ring">
-                      <PostCover post={r} sizes="(min-width: 768px) 560px, 100vw" className="mb-5 transition-transform duration-300 group-hover:-translate-y-0.5" />
-                      <time dateTime={r.date} className="font-mono text-[12px] text-tertiary">
-                        {formatPostDate(r.date)}
-                      </time>
-                      <p className="mt-3 text-[22px] font-medium leading-tight tracking-[-0.02em] text-foreground transition-colors group-hover:text-primary">
-                        <AccentTitle title={r.title} accent={r.accent} />
-                      </p>
-                      <p className="body-sm mt-3">{r.description}</p>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <span aria-hidden className="h-px flex-1 bg-border" />
             </div>
+            <ul className="grid list-none grid-cols-1 gap-6 p-0 md:grid-cols-2">
+              {related.map((r, i) => (
+                <li key={r.slug}>
+                  <PostCard post={r} headingLevel="h3" delay={(i % 2) * 0.08} />
+                </li>
+              ))}
+            </ul>
           </section>
         ) : null}
+
+        <BlogCTA />
       </main>
 
       <Footer />
