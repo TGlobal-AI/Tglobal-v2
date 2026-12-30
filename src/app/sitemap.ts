@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 
+import { getAllPosts } from "@/lib/blog";
+
 /**
  * sitemap.xml — auto-generated from the route list below.
  *
@@ -56,6 +58,7 @@ const ROUTES: readonly RouteEntry[] = [
   { path: "/about",      priority: 0.8, changeFrequency: "monthly" },
   { path: "/work",       priority: 0.9, changeFrequency: "monthly" },
   { path: "/process",    priority: 0.7, changeFrequency: "monthly" },
+  { path: "/blog",       priority: 0.8, changeFrequency: "weekly" },
   { path: "/privacy",    priority: 0.3, changeFrequency: "yearly" },
   // Pending route build / launch — uncomment as each ships:
   // { path: "/services", priority: 0.8, changeFrequency: "monthly" },
@@ -80,10 +83,23 @@ export default function sitemap(): MetadataRoute.Sitemap {
      site might want per-page modification dates from a CMS. */
   const lastModified = new Date();
 
-  return ROUTES.map((entry) => ({
-    url: `${BASE_URL}${entry.path}`,
-    lastModified,
-    changeFrequency: entry.changeFrequency,
-    priority: entry.priority,
+  /* Blog posts are read from content/blog/posts at build time, so a
+     new post joins the sitemap on the deploy that publishes it. Each
+     carries its own `updated` date rather than the build time. */
+  const posts: MetadataRoute.Sitemap = getAllPosts().map((post) => ({
+    url: `${BASE_URL}/blog/${post.slug}`,
+    lastModified: new Date(`${post.updated}T00:00:00Z`),
+    changeFrequency: "yearly",
+    priority: 0.6,
   }));
+
+  return [
+    ...ROUTES.map((entry) => ({
+      url: `${BASE_URL}${entry.path}`,
+      lastModified,
+      changeFrequency: entry.changeFrequency,
+      priority: entry.priority,
+    })),
+    ...posts,
+  ];
 }

@@ -50,6 +50,7 @@ next-env.d.ts
 !/.claude/hooks/*.mjs
 !/.claude/agents/
 !/.claude/commands/
+!/.claude/skills/
 !/.claude/README.md
 !/.claude/INSTALL.md
 .agents

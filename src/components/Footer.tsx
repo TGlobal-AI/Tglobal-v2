@@ -146,6 +146,7 @@ const FOOTER_CONTENT = {
       { label: "Work", href: "/work" },
       { label: "Process", href: "/process" },
       { label: "About Us", href: "/about" },
+      { label: "Blog", href: "/blog" },
     ],
   ],
   supportLinks: [
