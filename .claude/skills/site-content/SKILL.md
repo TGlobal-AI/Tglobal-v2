@@ -20,7 +20,7 @@ banned list in `DESIGN.md` Part VIII–IX.
 | Case studies (/work) | `src/app/work/data.ts` (detail pages are noindex until client sign-off) |
 | Capabilities | `src/components/capabilities/data.ts` |
 | Footer links and text | `FOOTER_CONTENT` in `src/components/Footer.tsx` |
-| Navbar links | `NAV_LINKS` in `src/components/Navbar.tsx` (kept to six on purpose) |
+| Navbar links | `NAV_LINKS` in `src/components/Navbar.tsx` (seven links; re-measure 1024px before adding more) |
 | Privacy policy | `src/app/privacy/content.ts` (bump `POLICY_LAST_UPDATED`; legal review first) |
 | Site title, description, Organization schema | `src/app/layout.tsx` |
 | Per-page title/description | `metadata` export in each `src/app/<route>/page.tsx` or `layout.tsx` |

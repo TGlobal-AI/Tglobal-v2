@@ -112,13 +112,18 @@ interface NavLink {
 
    Order: homepage scroll order first (Problem → Capabilities),
    then the standalone routes in buyer-journey order: Work (proof)
-   → Process (method) → About Us (who). */
+   → Process (method) → About Us (who) → Blog (ongoing writing).
+
+   2026-12-30: Blog added at the owner's request, taking the bar back
+   to seven links. "Blog" is the shortest label on the bar; layout was
+   re-measured at 800/1024/1280/1440px when it went in. */
 const NAV_LINKS: readonly NavLink[] = [
   { label: "Problem", href: "/#problem" },
   { label: "Capabilities", href: "/#capabilities" },
   { label: "Work", href: "/work" },
   { label: "Process", href: "/process" },
   { label: "About Us", href: "/about" },
+  { label: "Blog", href: "/blog" },
   /* Contact Us opens the booking modal rather than routing anywhere —
      the interceptor in BookCallModal claims #book-a-call. It sits in
      the nav as well as the trailing pill because visitors look for the
