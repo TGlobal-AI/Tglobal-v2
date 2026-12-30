@@ -50,6 +50,21 @@ pillar, add it, then take it.
 - `accent`: one short phrase from the title (often the last 1–3 words).
 - `description`: 140–160 characters, plain, no clickbait.
 
+### Visuals (see "Photos" and "Motion figures" in content/blog/README.md)
+
+- **Cover photo:** `node scripts/blog-image.mjs search "<2–3 word query>" "<alternative>"`,
+  then open the contact sheet it prints with the Read tool and look at it.
+  Pick a photo that fits the post: objects, spaces or materials; no posed
+  people, no logos, no screens with readable data, nothing off-topic. Then
+  `node scripts/blog-image.mjs use <n> <slug>` and paste the printed `cover:`
+  block, writing a real `alt`. If nothing fits after two searches, omit
+  `cover`: the site draws generated cover art. Never use an image from
+  anywhere except this script.
+- **Optional inline photo:** at most one, same process with `--name <word>`.
+- **Motion figures:** add one to three ```viz blocks where a sequence,
+  a set of numbers or a handover reads faster as a diagram. Every value in a
+  figure follows the fact rules below. Quote any text containing a comma.
+
 ## 4. Check it before anything else
 
 Go through the post line by line:
@@ -88,7 +103,7 @@ contains the new post. Stop the server you started.
 ## 6. Publish
 
 ```bash
-git add content/blog
+git add content/blog public/blog
 git commit -m "blog: <post title>" -m "Co-Authored-By: Claude <noreply@anthropic.com>"
 git push origin HEAD:main
 ```

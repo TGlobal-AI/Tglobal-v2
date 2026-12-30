@@ -1638,3 +1638,36 @@ body {
   text-transform: uppercase;
   color: var(--color-tertiary);
 }
+
+/* ─── Blog figures (```viz blocks) and captioned images ──────────────
+   A figure is a sheet of paper laid on the page (DESIGN.md §3.3):
+   paper tone, 1px rule, no shadow. Motion lives in the components. */
+.blog-fig {
+  border: 1px solid var(--color-border);
+  border-radius: 22px;
+  background: var(--color-paper);
+  padding: clamp(18px, 2.4vw, 28px);
+}
+.blog-fig-title {
+  margin-bottom: 1.25rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-tertiary);
+}
+.blog-fig-caption {
+  margin-top: 1.25rem;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+.prose-blog figure.post-image img { border-radius: 20px; }
+.prose-blog figure.post-image figcaption {
+  margin-top: 0.6rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--color-tertiary);
+}

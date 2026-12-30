@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
 import AccentTitle from "@/components/blog/AccentTitle";
+import PostCover from "@/components/blog/PostCover";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import { BLOG_URL, formatPostDate, getAllPosts } from "@/lib/blog";
@@ -114,9 +115,20 @@ export default function BlogIndexPage() {
                 <li key={post.slug} className="border-t border-border last:border-b">
                   <Link
                     href={`/blog/${post.slug}`}
-                    className="group grid grid-cols-1 gap-4 py-10 focus-ring sm:py-12 lg:grid-cols-12 lg:gap-12"
+                    className="group grid grid-cols-1 gap-5 py-10 focus-ring sm:py-12 lg:grid-cols-12 lg:gap-x-12 lg:gap-y-8"
                   >
-                    <div className="flex flex-col gap-2 lg:col-span-3">
+                    {/* Newest post: wide cover across the row. Older posts:
+                        cover on the right, beside the text. */}
+                    <div className={idx === 0 ? "lg:col-span-12" : "lg:order-3 lg:col-span-4"}>
+                      <PostCover
+                        post={post}
+                        preload={idx === 0}
+                        aspect={idx === 0 ? "aspect-[16/10] lg:aspect-[21/8]" : "aspect-[16/10]"}
+                        sizes={idx === 0 ? "(min-width: 1280px) 1170px, 100vw" : "(min-width: 1024px) 380px, 100vw"}
+                        className="transition-transform duration-500 group-hover:-translate-y-1"
+                      />
+                    </div>
+                    <div className={`flex flex-col gap-2 ${idx === 0 ? "lg:col-span-3" : "lg:col-span-2"}`}>
                       <span className="editorial-label text-tertiary">
                         <span className="tabular-nums">{String(posts.length - idx).padStart(2, "0")}</span>
                         <time dateTime={post.date}>{formatPostDate(post.date)}</time>
@@ -125,7 +137,7 @@ export default function BlogIndexPage() {
                         {post.readingMinutes} min read
                       </span>
                     </div>
-                    <div className="lg:col-span-8">
+                    <div className={idx === 0 ? "lg:col-span-9" : "lg:col-span-6"}>
                       <h2
                         className={
                           idx === 0
@@ -136,18 +148,13 @@ export default function BlogIndexPage() {
                         <AccentTitle title={post.title} accent={post.accent} />
                       </h2>
                       <p className="body-md mt-4 max-w-[62ch]">{post.description}</p>
-                      {post.tags.length > 0 ? (
-                        <p className="mt-5 font-mono text-[12px] uppercase tracking-[0.14em] text-tertiary">
-                          {post.tags.join(" · ")}
-                        </p>
-                      ) : null}
+                      <p className="mt-5 flex items-center gap-3 font-mono text-[12px] uppercase tracking-[0.14em] text-tertiary">
+                        {post.tags.length > 0 ? <span>{post.tags.join(" · ")}</span> : null}
+                        <span className="inline-flex items-center gap-1 text-primary opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                          Read <ArrowUpRight aria-hidden className="h-3.5 w-3.5" />
+                        </span>
+                      </p>
                     </div>
-                    <span
-                      aria-hidden
-                      className="hidden h-12 w-12 items-center justify-center self-start justify-self-end rounded-full border border-border text-foreground transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-white lg:col-span-1 lg:flex"
-                    >
-                      <ArrowUpRight className="h-5 w-5" />
-                    </span>
                   </Link>
                 </li>
               ))}

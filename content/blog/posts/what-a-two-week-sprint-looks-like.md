@@ -7,17 +7,61 @@ author: TGlobal
 tags:
   - Process
   - Sprints
+cover:
+  src: /blog/what-a-two-week-sprint-looks-like/cover.webp
+  alt: "An open ring-bound planner with day tabs and a pair of dark-rimmed glasses on a white desk"
+  width: 960
+  height: 720
+  credit: "Photo: Jess Watters / StockSnap (CC0)"
+  creditUrl: https://stocksnap.io/photo/calendar-diary-3FOSIEZDTW
 ---
 
 A TGlobal sprint is ten working days. It starts with a one-page statement of work on Monday and ends with a live, reviewed release on the second Friday. Cost, deadline and scope are fixed before any code is written. Everything we build lands in your repository and your cloud from the first commit.
 
 This post walks through those ten days in order, so you know exactly what to expect before you book the first one.
 
+```viz
+type: stats
+title: The sprint in four numbers
+stats:
+  - value: "10"
+    label: working days from locked scope to live release
+  - value: "1 page"
+    label: statement of work, with risks named and priced
+  - value: "48 h"
+    label: to get any re-scope back on your desk
+  - value: "2 weeks"
+    label: of guardrails after launch, included
+```
+
 ## Before day one: the one-page scope
 
 Every sprint starts from a statement of work that fits on one page. It names three things: the goal, the constraint, and what "shipped" means for this sprint. It also carries a risk log, with each risk named and priced.
 
+![A small leather notebook, a pen and a binder clip on an otherwise empty white desk](/blog/what-a-two-week-sprint-looks-like/one-page-scope.webp "Photo: Kelly Jean / StockSnap (CC0)")
+
 Fixed cost, fixed deadline, fixed scope. If something new comes up mid-sprint, it becomes the next sprint. It never becomes a surprise invoice. Any re-scope lands back on your desk within 48 hours.
+
+```viz
+type: timeline
+title: Ten working days at a glance
+caption: Week one builds a vertical slice on staging. Week two hardens it and ships it behind a feature flag.
+groups:
+  - label: Week one
+    items:
+      - { label: Mon, text: Spec locks }
+      - { label: Tue, text: API and UI in parallel }
+      - { label: Wed, text: Tests green }
+      - { label: Thu, text: Scope hard stop }
+      - { label: Fri, text: Demo on staging }
+  - label: Week two
+    items:
+      - { label: Mon, text: Edge cases and telemetry }
+      - { label: Tue, text: Review and quality gates }
+      - { label: Wed, text: "Docs, runbook, bug bash" }
+      - { label: Thu, text: Flagged deploy }
+      - { label: Fri, text: Live and reviewed }
+```
 
 ## Week one: build the vertical slice
 
@@ -49,10 +93,19 @@ That split is the reason the calendar above holds. The first draft is cheap, so 
 
 At the end of the sprint, these are yours:
 
-- **The repository.** It lives in your organisation from the first commit, with CI green before the first demo.
-- **Architecture decision records.** Every tradeoff written down and dated, so the next engineer knows why things are the way they are.
-- **An observability dashboard.** Errors, latency and cost on one screen, with alerts wired to your phone, not ours.
-- **The runbook.** Deploy, rollback and on-call, documented well enough that your team can run it without us.
+```viz
+type: steps
+title: What changes hands
+steps:
+  - title: The repository
+    text: It lives in your organisation from the first commit, with CI green before the first demo.
+  - title: Architecture decision records
+    text: Every tradeoff written down and dated, so the next engineer knows why things are the way they are.
+  - title: An observability dashboard
+    text: Errors, latency and cost on one screen, with alerts wired to your phone, not ours.
+  - title: The runbook
+    text: Deploy, rollback and on-call, documented well enough that your team can run it without us.
+```
 
 After launch: Friday deploy, Sunday on-call, and two weeks of guardrails. Included, not billed.
 

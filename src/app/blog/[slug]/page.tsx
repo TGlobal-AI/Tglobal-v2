@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 
 import AccentTitle from "@/components/blog/AccentTitle";
+import BlogFigureView from "@/components/blog/figures/BlogFigureView";
+import PostCover from "@/components/blog/PostCover";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import { ScrollProgress } from "@/components/primitives";
@@ -189,7 +191,36 @@ export default async function BlogPostPage({ params }: PageProps) {
             )}
 
             <div className="min-w-0">
-              <div className="prose-blog max-w-[68ch]" dangerouslySetInnerHTML={{ __html: post.html }} />
+              <figure className="mb-12 max-w-[68ch]">
+                <PostCover post={post} preload sizes="(min-width: 1024px) 760px, 100vw" />
+                {post.cover ? (
+                  <figcaption className="mt-3 font-mono text-[11px] tracking-[0.06em] text-tertiary">
+                    {post.cover.creditUrl ? (
+                      <a href={post.cover.creditUrl} target="_blank" rel="noopener noreferrer" className="hover:text-primary focus-ring">
+                        {post.cover.credit}
+                      </a>
+                    ) : (
+                      post.cover.credit
+                    )}
+                  </figcaption>
+                ) : null}
+              </figure>
+
+              {/* The body alternates Markdown HTML runs with ```viz
+                  figures (see PostSegment in src/lib/blog.ts). */}
+              {post.segments.map((segment, i) =>
+                segment.kind === "html" ? (
+                  <div
+                    key={i}
+                    className="prose-blog max-w-[68ch]"
+                    dangerouslySetInnerHTML={{ __html: segment.html }}
+                  />
+                ) : (
+                  <div key={i} className="my-12 max-w-[68ch]">
+                    <BlogFigureView figure={segment.figure} />
+                  </div>
+                ),
+              )}
 
               {post.tags.length > 0 ? (
                 <p className="mt-14 max-w-[68ch] border-t border-border pt-8 font-mono text-[12px] uppercase tracking-[0.14em] text-tertiary">
@@ -231,6 +262,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                 {related.map((r) => (
                   <li key={r.slug}>
                     <Link href={`/blog/${r.slug}`} className="group block focus-ring">
+                      <PostCover post={r} sizes="(min-width: 768px) 560px, 100vw" className="mb-5 transition-transform duration-300 group-hover:-translate-y-0.5" />
                       <time dateTime={r.date} className="font-mono text-[12px] text-tertiary">
                         {formatPostDate(r.date)}
                       </time>

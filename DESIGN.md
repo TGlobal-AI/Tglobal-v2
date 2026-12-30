@@ -337,7 +337,15 @@ nuking so each primitive decides. The law per class of motion:
 light-flood, gallery-of-voices (home + /about + /work) · quarter-collapse
 detonation, light-as-time, dual-speed lanes, construction/assembly,
 object-dealing, live stamping (/process) · live document composition,
-calendar-promise (/contact-us).
+calendar-promise (/contact-us) · read-to-fill figures (/blog).
+
+*Amendment 2026-12-30 (/blog):* **read-to-fill figures.** In-post diagrams
+(timeline / steps / stats, authored as ```` ```viz ```` blocks, built in
+`src/components/blog/figures/`) fill as the reader scrolls through them:
+cells and steps rise from 34% to full ink and a rail draws in reading
+order. Scroll-scrubbed and deterministic (§4.1); all text is SSR DOM
+(§VIII.2); SSR, first paint and `prefers-reduced-motion` render the
+finished figure (§4.6). Reserved for /blog posts; no other page uses it.
 
 **Registered-pending candidates** — steal/twist provenance and full build
 specs in `docs/narrative-mechanics-lab.md`; each requires a page-naming
@@ -832,6 +840,15 @@ polite live region OUTSIDE the inputs (one region, not per-field).
 ---
 
 # PART IX · THE BANNED LIST (each with its "why")
+
+*Amendment 2026-12-30 (owner decision, /blog only):* **stock photography is
+permitted on blog posts** as covers and in-body images, under these
+conditions: CC0 or public-domain only, found via Openverse
+(`scripts/blog-image.mjs`, StockSnap + Rawpixel sources); self-hosted WebP
+≤ 1600px wide under `public/blog/<slug>/`; credited under the image; prefer
+objects, spaces and materials over posed people. Everywhere else on the
+site the ban below still applies. Posts without a photo get generated
+"ledger of days" cover art (`src/components/blog/PostCover.tsx`).
 
 **Identity slop** — *because these are the statistical average of every AI
 template and instantly read as unchosen:* Inter/Space Grotesk defaults ·

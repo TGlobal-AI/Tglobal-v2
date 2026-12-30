@@ -37,8 +37,85 @@ Plain Markdown (GitHub-flavoured: tables, lists, code fences, links).
 
 - Start with `##` headings. The page already renders the title as the only `<h1>`; a `#` in the body is demoted to `##`.
 - Three or more `##` headings produce an "On this page" contents list.
-- Images go in `public/blog/<slug>/` and are referenced as `/blog/<slug>/name.webp`, with real alt text. Text-only posts are fine.
 - External links open in a new tab automatically.
+
+## Photos
+
+Every post should have a cover. Use a public-domain photo when a good one
+exists; otherwise leave `cover` out and the site draws generated cover art
+for the post automatically.
+
+```bash
+node scripts/blog-image.mjs search "planner calendar" "desk notebook"
+# open the contact sheet it prints, pick a number
+node scripts/blog-image.mjs use 4 <post-slug>                        # → cover.webp
+node scripts/blog-image.mjs use 9 <post-slug> --name one-page-scope  # → inline photo
+```
+
+The script only offers CC0 / public-domain photos (StockSnap, Rawpixel via
+Openverse), resizes them to WebP under `public/blog/<slug>/`, and prints the
+exact frontmatter or Markdown to paste, credit included:
+
+```yaml
+cover:
+  src: /blog/<slug>/cover.webp
+  alt: "What the photo actually shows"
+  width: 960
+  height: 720
+  credit: "Photo: Name / StockSnap (CC0)"
+  creditUrl: https://stocksnap.io/photo/...
+```
+
+Inline photo (the quoted title becomes the caption, use it for the credit):
+
+```markdown
+![What the photo shows](/blog/<slug>/name.webp "Photo: Name / StockSnap (CC0)")
+```
+
+Rules (DESIGN.md §IX amendment): objects, spaces and materials over posed
+people; no photos of real clients, logos or screens with readable data;
+always credited. Never hotlink: the site only loads images from itself, and
+the build fails on a missing file or missing alt text.
+
+## Motion figures
+
+Turn a sequence, a set of numbers or a handover into a diagram that fills
+as the reader scrolls through it. Write a fenced block with the language
+`viz` and YAML inside; no code needed. Three types:
+
+````markdown
+```viz
+type: timeline            # grouped cells lit in order (days, phases)
+title: Ten working days at a glance
+caption: Optional one-line caption under the figure.
+groups:                   # 1–4 groups, 1–7 items each
+  - label: Week one
+    items:
+      - { label: Mon, text: Spec locks }
+      - { label: Wed, text: "Docs, runbook, bug bash" }   # quote text with commas
+```
+
+```viz
+type: steps               # numbered sequence, 2–8 steps
+title: What changes hands
+steps:
+  - title: The repository
+    text: Optional supporting sentence.
+```
+
+```viz
+type: stats               # 2–4 named numbers
+title: The sprint in four numbers
+stats:
+  - value: "48 h"
+    label: to get any re-scope back on your desk
+```
+````
+
+Use one to three figures per post, where they make the point faster than
+prose. Every number in a figure follows the same fact rules as the text. A
+malformed block (wrong type, missing field, unquoted comma that creates an
+extra key) fails the build with the exact problem.
 
 ## Voice and facts (from DESIGN.md Part VIII–IX)
 
