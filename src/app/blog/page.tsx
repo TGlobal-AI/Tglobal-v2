@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, Rss } from "lucide-react";
 
-import AccentTitle from "@/components/blog/AccentTitle";
-import PostCover from "@/components/blog/PostCover";
+import BlogCTA from "@/components/blog/BlogCTA";
+import BlogHero from "@/components/blog/BlogHero";
+import PostCard from "@/components/blog/PostCard";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
-import { BLOG_URL, formatPostDate, getAllPosts } from "@/lib/blog";
+import { BLOG_URL, getAllPosts } from "@/lib/blog";
 
 /**
  * /blog — index of posts, newest first.
@@ -15,8 +16,9 @@ import { BLOG_URL, formatPostDate, getAllPosts } from "@/lib/blog";
  * content/blog/posts at build time (see src/lib/blog.ts). A new post
  * appears here on the next deploy of `main`.
  *
- * Layout: the /privacy lavender wash (DESIGN.md §1.3) for the hero, then
- * an editorial list separated by rules, not cards (anti-card rule).
+ * Layout follows /work: the shared lavender MeshGradient hero, the
+ * newest post as a wide MagicCard, older posts in a two-up grid of the
+ * same cards, and the MeshGradient CTA bookend before the footer.
  * Every title, date and summary is SSR text (§VIII.2).
  */
 
@@ -71,96 +73,79 @@ export default function BlogIndexPage() {
     ],
   };
 
+  const [featured, ...rest] = posts;
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />
       <Navbar theme="light" />
 
-      <main id="main-content" tabIndex={-1} className="relative isolate flex-1">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[720px]"
-          style={{
-            background:
-              "radial-gradient(ellipse 70% 60% at 50% 12%, rgba(189,112,246,0.18) 0%, rgba(75,40,255,0.06) 38%, transparent 72%), linear-gradient(180deg, #ffffff 0%, #faf6ff 60%, #ffffff 100%)",
-          }}
-        />
-
-        <section
-          aria-labelledby="blog-title"
-          className="mx-auto w-full max-w-[1280px] px-6 pt-28 pb-14 sm:px-10 sm:pt-32 sm:pb-20 lg:px-14 lg:pt-40"
+      <main id="main-content" tabIndex={-1} className="relative isolate flex-1 bg-white">
+        <BlogHero
+          id="blog-title"
+          title="Notes from the build floor."
+          accent="build floor."
+          eyebrow={
+            <>
+              <span>TGlobal Blog</span>
+              <span aria-hidden className="h-px w-8 bg-foreground-mid/40" />
+              <span>Weekly</span>
+            </>
+          }
         >
-          <p className="eyebrow">Blog</p>
-          <h1 id="blog-title" className="display-xl mt-4 max-w-[14ch]">
-            <AccentTitle title="Notes from the build floor." accent="build floor." />
-          </h1>
-          <p className="body-lg mt-6 max-w-[60ch]">{DESCRIPTION}</p>
-          <p className="mt-6">
-            <a
-              href="/blog/rss.xml"
-              className="editorial-label text-foreground-mid transition-colors hover:text-primary focus-ring"
-            >
-              RSS feed <ArrowUpRight aria-hidden className="h-3.5 w-3.5" />
-            </a>
+          <p className="mt-7 max-w-[58ch] text-balance text-base leading-[1.55] text-foreground-mid sm:mt-9 sm:text-lg lg:text-xl">
+            {DESCRIPTION}
           </p>
-        </section>
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+            {featured ? (
+              <Link href={`/blog/${featured.slug}`} className="pill pill-primary focus-ring">
+                Read the latest <ArrowRight aria-hidden className="h-4 w-4" />
+              </Link>
+            ) : null}
+            <a href="/blog/rss.xml" className="pill pill-soft focus-ring">
+              <Rss aria-hidden className="h-4 w-4" /> RSS feed
+            </a>
+          </div>
+        </BlogHero>
 
-        <section aria-label="All posts" className="mx-auto w-full max-w-[1280px] px-6 pb-24 sm:px-10 sm:pb-32 lg:px-14">
-          {posts.length === 0 ? (
-            <p className="body-lg border-t border-border pt-10">The first post lands this week.</p>
+        <section aria-label="All posts" className="relative mx-auto w-full max-w-[1280px] px-6 pb-8 sm:px-8 lg:px-14">
+          {featured ? (
+            <>
+              <div className="mb-8 flex items-center gap-4 sm:mb-10">
+                <p
+                  className="text-[11px] font-medium uppercase tracking-[0.22em] text-foreground-mid"
+                  style={{ fontFamily: "var(--font-mono), 'JetBrains Mono', monospace" }}
+                >
+                  Latest
+                </p>
+                <span aria-hidden className="h-px flex-1 bg-border" />
+                <p
+                  className="text-[11px] font-medium uppercase tracking-[0.22em] text-tertiary tabular-nums"
+                  style={{ fontFamily: "var(--font-mono), 'JetBrains Mono', monospace" }}
+                >
+                  {posts.length} {posts.length === 1 ? "post" : "posts"}
+                </p>
+              </div>
+              <PostCard post={featured} featured preload />
+              {rest.length > 0 ? (
+                <ul className="mt-6 grid list-none grid-cols-1 gap-6 p-0 md:grid-cols-2">
+                  {rest.map((post, i) => (
+                    <li key={post.slug}>
+                      <PostCard post={post} delay={(i % 2) * 0.08} />
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </>
           ) : (
-            <ol className="list-none p-0">
-              {posts.map((post, idx) => (
-                <li key={post.slug} className="border-t border-border last:border-b">
-                  <Link
-                    href={`/blog/${post.slug}`}
-                    className="group grid grid-cols-1 gap-5 py-10 focus-ring sm:py-12 lg:grid-cols-12 lg:gap-x-12 lg:gap-y-8"
-                  >
-                    {/* Newest post: wide cover across the row. Older posts:
-                        cover on the right, beside the text. */}
-                    <div className={idx === 0 ? "lg:col-span-12" : "lg:order-3 lg:col-span-4"}>
-                      <PostCover
-                        post={post}
-                        preload={idx === 0}
-                        aspect={idx === 0 ? "aspect-[16/10] lg:aspect-[21/8]" : "aspect-[16/10]"}
-                        sizes={idx === 0 ? "(min-width: 1280px) 1170px, 100vw" : "(min-width: 1024px) 380px, 100vw"}
-                        className="transition-transform duration-500 group-hover:-translate-y-1"
-                      />
-                    </div>
-                    <div className={`flex flex-col gap-2 ${idx === 0 ? "lg:col-span-3" : "lg:col-span-2"}`}>
-                      <span className="editorial-label text-tertiary">
-                        <span className="tabular-nums">{String(posts.length - idx).padStart(2, "0")}</span>
-                        <time dateTime={post.date}>{formatPostDate(post.date)}</time>
-                      </span>
-                      <span className="font-mono text-[12px] text-tertiary">
-                        {post.readingMinutes} min read
-                      </span>
-                    </div>
-                    <div className={idx === 0 ? "lg:col-span-9" : "lg:col-span-6"}>
-                      <h2
-                        className={
-                          idx === 0
-                            ? "display-md transition-colors group-hover:text-primary"
-                            : "text-[24px] font-medium leading-[1.2] tracking-[-0.03em] text-foreground transition-colors group-hover:text-primary sm:text-[28px]"
-                        }
-                      >
-                        <AccentTitle title={post.title} accent={post.accent} />
-                      </h2>
-                      <p className="body-md mt-4 max-w-[62ch]">{post.description}</p>
-                      <p className="mt-5 flex items-center gap-3 font-mono text-[12px] uppercase tracking-[0.14em] text-tertiary">
-                        {post.tags.length > 0 ? <span>{post.tags.join(" · ")}</span> : null}
-                        <span className="inline-flex items-center gap-1 text-primary opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-                          Read <ArrowUpRight aria-hidden className="h-3.5 w-3.5" />
-                        </span>
-                      </p>
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ol>
+            <p className="body-lg rounded-[28px] border border-border/60 bg-surface-alt p-10 text-center">
+              The first post lands this week.
+            </p>
           )}
         </section>
+
+        <BlogCTA />
       </main>
 
       <Footer />
