@@ -31,6 +31,20 @@ import {
 
 export const dynamicParams = false;
 
+/* Share image: every post uses the static /blog card. A per-post
+   generated image would be a Node.js route under a dynamic segment,
+   which Cloudflare Pages (next-on-pages) refuses to build ("not
+   configured to run with the Edge Runtime"), and it can't move to the
+   Edge runtime because it reads post files from disk. Set explicitly
+   because a child route that defines `openGraph` without `images`
+   loses the inherited card. */
+const BLOG_OG_IMAGE = {
+  url: "/blog/opengraph-image",
+  width: 1200,
+  height: 630,
+  alt: "TGlobal Blog: notes from the build floor.",
+} as const;
+
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
@@ -64,11 +78,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       modifiedTime: post.updated,
       authors: [post.author],
       tags: [...post.tags],
+      images: [BLOG_OG_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
       title: post.title,
       description: post.description,
+      images: [BLOG_OG_IMAGE.url],
     },
   };
 }
@@ -91,7 +107,7 @@ export default async function BlogPostPage({ params }: PageProps) {
     datePublished: post.date,
     dateModified: post.updated,
     keywords: post.tags.join(", "),
-    image: `${url}/opengraph-image`,
+    image: `https://tglobal.in${BLOG_OG_IMAGE.url}`,
     author: { "@type": post.author === "TGlobal" ? "Organization" : "Person", name: post.author },
     publisher: { "@type": "Organization", name: "TGlobal", url: "https://tglobal.in" },
   };

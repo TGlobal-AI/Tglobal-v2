@@ -73,8 +73,14 @@ npm run build
 
 Both must pass. (`npm run lint` is not part of this gate: a post only
 touches Markdown, which eslint doesn't read, and `main` can carry lint
-findings in unrelated components. The build is what validates posts.) In the build output, confirm `/blog/<slug>` and
-`/blog/<slug>/opengraph-image` are listed as prerendered. Then run
+findings in unrelated components. The build is what validates posts.)
+
+In the build output, confirm `/blog/<slug>` is listed as prerendered (●).
+Never add code under `src/` in a weekly run: Cloudflare Pages builds with
+next-on-pages, which fails on any non-static Node.js route, and a
+Markdown-only change can't introduce one.
+
+Then run
 `npm run start` in the background, request `http://localhost:3000/blog/<slug>`,
 `/blog`, `/blog/rss.xml` and `/sitemap.xml`, and confirm each returns 200 and
 contains the new post. Stop the server you started.
