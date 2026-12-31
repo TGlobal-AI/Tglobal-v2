@@ -189,11 +189,17 @@ export default function ChatWidget() {
             aria-label="Ask TGlobal"
             {...panelMotion}
             transition={{ type: "spring", stiffness: 380, damping: 32 }}
-            style={{ transformOrigin: "bottom right" }}
-            className="fixed inset-x-2 bottom-2 top-16 z-[60] flex flex-col overflow-hidden rounded-[28px] border border-[#0e0a1e]/10 bg-white/[0.92] shadow-[0_32px_80px_-24px_rgba(14,10,30,0.45),0_0_0_1px_rgba(255,255,255,0.7)_inset] backdrop-blur-2xl backdrop-saturate-150 sm:inset-x-auto sm:bottom-24 sm:right-6 sm:top-auto sm:h-[min(620px,calc(100dvh-8rem))] sm:w-[400px]"
+            style={{
+              transformOrigin: "bottom right",
+              /* Brand gradient border: the white fill paints the padding box,
+                 the gradient shows only through the transparent border. */
+              background:
+                "linear-gradient(rgba(255,255,255,0.95), rgba(255,255,255,0.95)) padding-box, linear-gradient(135deg, #bd70f6 0%, #4b28ff 50%, #fc5038 100%) border-box",
+            }}
+            className="fixed inset-x-2 bottom-2 top-16 z-[60] flex flex-col overflow-hidden rounded-[28px] border-2 border-transparent shadow-[0_32px_80px_-24px_rgba(14,10,30,0.45),0_0_0_1px_rgba(255,255,255,0.7)_inset] backdrop-blur-2xl backdrop-saturate-150 sm:inset-x-auto sm:bottom-24 sm:right-6 sm:top-auto sm:h-[min(620px,calc(100dvh-8rem))] sm:w-[400px]"
           >
             {/* Header */}
-            <header className="flex items-center gap-3 border-b border-[#0e0a1e]/[0.08] bg-white px-4 py-3.5">
+            <header className="flex items-center gap-3 border-b border-[#bd70f6]/30 bg-white px-4 py-3.5">
               <span
                 aria-hidden
                 className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_8px_20px_-8px_rgba(75,40,255,0.7)]"
@@ -255,7 +261,7 @@ export default function ChatWidget() {
                         key={s}
                         type="button"
                         onClick={() => send(s)}
-                        className="lg-press rounded-full border border-[#4b28ff]/20 bg-white px-3.5 py-2 text-left text-[14px] text-foreground/85 shadow-[0_4px_12px_-8px_rgba(75,40,255,0.5)] transition-colors hover:border-[#4b28ff]/40 hover:bg-[#f1edff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="lg-press rounded-full border border-[#bd70f6]/45 bg-white px-3.5 py-2 text-left text-[14px] text-foreground/85 shadow-[0_4px_12px_-8px_rgba(75,40,255,0.5)] transition-colors hover:border-[#4b28ff]/40 hover:bg-[#f1edff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         {s}
                       </button>
@@ -270,7 +276,7 @@ export default function ChatWidget() {
                         "max-w-[85%] whitespace-pre-wrap break-words rounded-[20px] px-4 py-2.5 text-[15px] leading-relaxed",
                         t.role === "user"
                           ? "rounded-br-md text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_24px_-14px_rgba(75,40,255,0.9)]"
-                          : "rounded-bl-md border border-[#0e0a1e]/[0.08] bg-white text-foreground shadow-[0_6px_18px_-12px_rgba(14,10,30,0.35)]",
+                          : "rounded-bl-md border border-[#bd70f6]/35 bg-white text-foreground shadow-[0_6px_18px_-12px_rgba(75,40,255,0.45)]",
                       )}
                       style={t.role === "user" ? { background: "linear-gradient(140deg, #6a45ff, #4b28ff)" } : undefined}
                     >
@@ -296,13 +302,13 @@ export default function ChatWidget() {
 
             {/* Composer */}
             <form
-              className="border-t border-[#0e0a1e]/[0.08] bg-white px-3 pb-3 pt-2.5"
+              className="border-t border-[#bd70f6]/30 bg-white px-3 pb-3 pt-2.5"
               onSubmit={(e) => {
                 e.preventDefault();
                 send(draft);
               }}
             >
-              <div className="flex items-end gap-2 rounded-[22px] border border-[#0e0a1e]/[0.12] bg-[#f7f5ff] p-1.5 pl-4 transition-colors focus-within:border-[#4b28ff]/50 focus-within:bg-white focus-within:ring-2 focus-within:ring-primary/25">
+              <div className="flex items-end gap-2 rounded-[22px] border-[1.5px] border-[#bd70f6]/50 bg-[#f7f5ff] p-1.5 pl-4 transition-colors focus-within:border-[#4b28ff] focus-within:bg-white focus-within:ring-2 focus-within:ring-primary/25">
                 <label htmlFor="tg-chat-input" className="sr-only">
                   Your message
                 </label>
