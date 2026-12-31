@@ -110,7 +110,7 @@ function CornerDot() {
   return (
     <span
       aria-hidden
-      className="block h-[21px] w-[21px] rounded-full border border-[#dfe1e7] bg-white shadow-[0px_1px_2px_#0d0d120a,0px_1px_3px_#0d0d120d]"
+      className="block h-[21px] w-[21px] rounded-full border border-[#dfe1e7] lg shadow-[0px_1px_2px_#0d0d120a,0px_1px_3px_#0d0d120d]"
     />
   );
 }

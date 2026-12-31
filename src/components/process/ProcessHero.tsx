@@ -502,10 +502,10 @@ export default function ProcessHero() {
                     className="absolute rounded-md border border-dashed"
                     style={{ inset: "-0.07em -0.05em", borderColor: "rgba(75, 40, 255, 0.4)", opacity: 0 }}
                   >
-                    <i className="absolute h-[7px] w-[7px] rounded-[2px] border bg-white" style={{ left: -4, top: -4, borderColor: "rgba(75,40,255,0.6)" }} />
-                    <i className="absolute h-[7px] w-[7px] rounded-[2px] border bg-white" style={{ right: -4, top: -4, borderColor: "rgba(75,40,255,0.6)" }} />
-                    <i className="absolute h-[7px] w-[7px] rounded-[2px] border bg-white" style={{ left: -4, bottom: -4, borderColor: "rgba(75,40,255,0.6)" }} />
-                    <i className="absolute h-[7px] w-[7px] rounded-[2px] border bg-white" style={{ right: -4, bottom: -4, borderColor: "rgba(75,40,255,0.6)" }} />
+                    <i className="absolute h-[7px] w-[7px] rounded-[2px] border lg" style={{ left: -4, top: -4, borderColor: "rgba(75,40,255,0.6)" }} />
+                    <i className="absolute h-[7px] w-[7px] rounded-[2px] border lg" style={{ right: -4, top: -4, borderColor: "rgba(75,40,255,0.6)" }} />
+                    <i className="absolute h-[7px] w-[7px] rounded-[2px] border lg" style={{ left: -4, bottom: -4, borderColor: "rgba(75,40,255,0.6)" }} />
+                    <i className="absolute h-[7px] w-[7px] rounded-[2px] border lg" style={{ right: -4, bottom: -4, borderColor: "rgba(75,40,255,0.6)" }} />
                     {w.spec ? (
                       <span
                         className="absolute whitespace-nowrap text-[10px] font-normal tracking-[0.18em] not-italic"

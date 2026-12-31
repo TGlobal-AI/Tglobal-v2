@@ -9,7 +9,7 @@ import { ImageResponse } from "next/og";
  * brand silhouette stays consistent. Copy is /work-specific:
  *   • Headline: "Work that ships." — the live hero headline, with
  *     "ships." as the italic-serif accent (matches WorkHero).
- *   • Proof line: the page's "ten clients · nine industries · three
+ *   • Proof line: the page's "twelve clients · ten industries · three
  *     continents" claim so even a thumbnail preview carries the pitch.
  *
  * Satori constraints (same as root opengraph-image.tsx):
@@ -20,7 +20,7 @@ import { ImageResponse } from "next/og";
 export const runtime = "nodejs";
 
 export const alt =
-  "TGlobal: Work that ships. Ten clients, nine industries, three continents, every one shipped to production.";
+  "TGlobal: Work that ships. Twelve clients, ten industries, three continents, every one shipped to production.";
 export const size = { width: 1200, height: 630 } as const;
 export const contentType = "image/png";
 
@@ -176,7 +176,7 @@ export default function Image() {
               lineHeight: 1.35,
             }}
           >
-            Ten clients · nine industries · three continents
+            Twelve clients · ten industries · three continents
           </div>
           <div
             style={{

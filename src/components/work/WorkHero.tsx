@@ -43,7 +43,7 @@ if (typeof window !== "undefined") {
 
 const PHASE_TEXTS = [
   { plain: "Work that ", accent: "ships." },
-  { plain: "Nine Industries. ", accent: "One Team." },
+  { plain: "Ten Industries. ", accent: "One Team." },
 ] as const;
 
 /* Per-client disc colour. Drives the custom-cursor disc fill when
@@ -63,6 +63,8 @@ const CLIENT_COLORS: Record<string, string> = {
   "Radhey Fashion": "#E11D2A",
   "SunZero": "#FB923C",
   "RedPocket Mobile": "#EF4444",
+  "Roopshree": "#B8860B",
+  "Jensen Affairs": "#E0245E",
 };
 
 /* Visible canvas resolution. We pick a fixed render box so the
@@ -865,7 +867,7 @@ export default function WorkHero() {
           />
         </div>
 
-        {/* LAYER 3a — Left half "Nine Industries."
+        {/* LAYER 3a — Left half "Ten Industries."
             Starts ANCHORED TO CENTER (right-aligned, ends just left of
             viewport mid). During the split it slides leftward and scales
             down. Right-aligned text so the trailing period stays adjacent
@@ -894,7 +896,7 @@ export default function WorkHero() {
               fontSize: domFontSize > 0 ? `${domFontSize}px` : "clamp(48px, 7vw, 116px)",
             }}
           >
-            Nine Industries.
+            Ten Industries.
           </span>
         </div>
 
@@ -932,7 +934,7 @@ export default function WorkHero() {
         </div>
 
         {/* LAYER 3c — Center industry stack. The hero's headline,
-            transformed: 9 industry names in giant Albert Sans, stacked
+            transformed: 10 industry names in giant Albert Sans, stacked
             vertically. Has top + bottom linear-gradient fade masks so
             the list feathers into the mesh at the edges (some rows
             sit outside the visible window when there are more than fit).
@@ -1078,7 +1080,7 @@ export default function WorkHero() {
             outline is stable; the industries enumeration follows as
             supporting text. */}
         <h1 id="work-hero-heading" className="sr-only">
-          Work that ships. Nine industries. One team.
+          Work that ships. Ten industries. One team.
         </h1>
         <span className="sr-only">
           {INDUSTRIES.map((c) => `${c.label}: ${c.clients.join(", ")}.`).join(" ")}

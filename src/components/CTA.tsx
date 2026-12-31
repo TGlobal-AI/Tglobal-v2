@@ -433,7 +433,7 @@ export default function CTA() {
                 "linear-gradient(135deg, rgba(75,40,255,0.32) 0%, rgba(197,186,255,0.45) 35%, rgba(244,225,252,0.55) 65%, rgba(75,40,255,0.10) 100%)",
             }}
           >
-            <div className="relative rounded-[27px] bg-white p-6 shadow-[0_36px_90px_-32px_rgba(75,40,255,0.30),0_8px_24px_-12px_rgba(75,40,255,0.10)] sm:p-8">
+            <div className="relative rounded-[27px] lg p-6 shadow-[0_36px_90px_-32px_rgba(75,40,255,0.30),0_8px_24px_-12px_rgba(75,40,255,0.10)] sm:p-8">
               <AnimatePresence mode="wait" initial={false}>
                 {status === "success" ? (
                   <motion.div

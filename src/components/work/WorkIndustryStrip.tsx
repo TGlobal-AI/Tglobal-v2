@@ -39,12 +39,12 @@ export default function WorkIndustryStrip() {
       className="bg-background border-y border-border"
     >
       <div className="mx-auto w-full max-w-[1440px] px-6 sm:px-8 lg:px-14 xl:px-20 py-14 sm:py-20 lg:py-24">
-        {/* The hero phase-2 text ("Nine industries. One Team.") IS this
+        {/* The hero phase-2 text ("Ten industries. One Team.") IS this
             section's heading. We carry only an sr-only label here so
             assistive tech still announces the section landmark, and
             jump straight to the chip row + structured client list. */}
         <h2 id="industry-strip-heading" className="sr-only">
-          Nine industries served by TGlobal.
+          Ten industries served by TGlobal.
         </h2>
 
         <ul className="flex flex-wrap justify-center gap-x-3 gap-y-3 sm:gap-x-4 sm:gap-y-4 items-center">
@@ -60,7 +60,7 @@ export default function WorkIndustryStrip() {
                   className="inline-flex"
                 >
                   <span
-                    className="group inline-flex items-baseline gap-1 rounded-full border border-border bg-surface px-4 py-2 sm:px-5 sm:py-2.5 text-base sm:text-lg font-medium tracking-[-0.02em] text-foreground transition-colors duration-300 hover:bg-[color-mix(in_srgb,var(--chip-accent)_10%,transparent)] hover:border-[color-mix(in_srgb,var(--chip-accent)_45%,transparent)]"
+                    className="group inline-flex items-baseline gap-1 rounded-full border border-border lg px-4 py-2 sm:px-5 sm:py-2.5 text-base sm:text-lg font-medium tracking-[-0.02em] text-foreground transition-colors duration-300 hover:bg-[color-mix(in_srgb,var(--chip-accent)_10%,transparent)] hover:border-[color-mix(in_srgb,var(--chip-accent)_45%,transparent)]"
                     style={{
                       /* Per-industry accent — looked up from the first
                          client's case study. The hover state now lights

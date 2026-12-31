@@ -104,8 +104,16 @@ export default function WorkGrid({ studies }: WorkGridProps) {
          not a continuation. Featured's bottom is `py-16/20/24`;
          matching `pt-12/16/20` here gives the grid heading room to
          breathe without doubling the rhythm. */
-      className="bg-background pt-12 sm:pt-16 lg:pt-20 pb-20 sm:pb-28 lg:pb-32"
+      className="relative isolate overflow-hidden bg-background pt-12 sm:pt-16 lg:pt-20 pb-20 sm:pb-28 lg:pb-32"
     >
+      {/* Colour field behind the glass cards — without something to
+          refract, frosted glass over a flat page just reads as white. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute left-[-10%] top-[6%] h-[520px] w-[520px] rounded-full bg-[#bd70f6] opacity-25 blur-[140px]" />
+        <div className="absolute right-[-8%] top-[30%] h-[460px] w-[460px] rounded-full bg-[#4b28ff] opacity-[0.16] blur-[140px]" />
+        <div className="absolute left-[20%] top-[58%] h-[480px] w-[480px] rounded-full bg-[#fc5038] opacity-[0.14] blur-[150px]" />
+        <div className="absolute right-[10%] bottom-[2%] h-[420px] w-[420px] rounded-full bg-[#00a656] opacity-[0.12] blur-[140px]" />
+      </div>
       <div className="mx-auto w-full max-w-[1440px] px-6 sm:px-8 lg:px-14 xl:px-20">
         <div className="flex items-baseline justify-between gap-6 mb-6 sm:mb-8">
           <p
@@ -142,7 +150,9 @@ export default function WorkGrid({ studies }: WorkGridProps) {
                   /* Index = (rowIdx * 3) + colIdx + 2 puts the first grid
                      card at "N° 02" right after the featured (N° 01).
                      Padded later to 2 digits inside the cover panel. */
-                  index={rowIdx * 3 + colIdx + 2}
+                  index={
+                    rows.slice(0, rowIdx).reduce((n, r) => n + r.length, 0) + colIdx + 2
+                  }
                 />
               </div>
             )),

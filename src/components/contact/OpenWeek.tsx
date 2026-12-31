@@ -868,7 +868,7 @@ export default function OpenWeek({
 
         {/* Booked state */}
         {state.kind === "booked" && (
-          <div className="mt-8 flex items-center gap-3 rounded-lg border border-accent-green-deep bg-white p-4">
+          <div className="mt-8 flex items-center gap-3 rounded-lg border border-accent-green-deep lg p-4">
             <span className="process-seal inline-block rounded-[4px] border-[1.5px] border-accent-green-deep px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-green-deep">
               {OPEN_WEEK.bookedStampPrefix}
             </span>
@@ -878,7 +878,7 @@ export default function OpenWeek({
 
         {/* Race error state */}
         {state.kind === "race-error" && (
-          <div className="mt-8 flex items-center gap-3 rounded-lg border border-accent-warm bg-white p-4">
+          <div className="mt-8 flex items-center gap-3 rounded-lg border border-accent-warm lg p-4">
             <p className="font-mono text-sm text-foreground">
               {OPEN_WEEK.raceMessage}
             </p>

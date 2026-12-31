@@ -1767,3 +1767,197 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .blog-float { animation: none; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   LIQUID GLASS — iOS-style translucent material (2026 refresh)
+   Same fonts and brand colours; only the surfaces change.
+
+   .lg          light glass (default): frosted white tint, strong blur +
+                saturation, a bright specular top edge, a soft inner
+                glow and a hairline rim that catches violet/peach light.
+   .lg-dark     ink glass for dark sections and floating controls.
+   .lg-tint     brand-violet glass for primary moments.
+   .lg-sheen    adds the pointer-tracked specular highlight (set by
+                GlassPointer via --lg-x / --lg-y on hover).
+   .lg-press    springy press feedback for interactive glass.
+   Rim uses ::after only, so .lg can sit on elements that already use
+   ::before (e.g. .pill-primary's shimmer).
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  --lg-blur: 22px;
+  --lg-sat: 185%;
+  --lg-shadow: 0 1px 2px rgb(14 10 30 / 0.05), 0 22px 60px -28px rgb(75 40 255 / 0.32);
+  --lg-ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@layer components {
+.lg,
+.lg-dark,
+.lg-tint {
+  position: relative;
+  isolation: isolate;
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+}
+
+.lg {
+  background:
+    radial-gradient(140% 90% at var(--lg-x, 18%) var(--lg-y, -10%), rgb(255 255 255 / 0.55), transparent 55%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.66), rgb(255 255 255 / 0.36));
+  box-shadow:
+    inset 0 1px 0.5px rgb(255 255 255 / 0.95),
+    inset 0 -1px 1px rgb(255 255 255 / 0.3),
+    inset 0 0 22px rgb(255 255 255 / 0.22),
+    var(--lg-shadow);
+}
+
+.lg-dark {
+  color: #fff;
+  background:
+    radial-gradient(140% 90% at var(--lg-x, 18%) var(--lg-y, -10%), rgb(189 112 246 / 0.22), transparent 55%),
+    linear-gradient(180deg, rgb(26 18 51 / 0.72), rgb(14 10 30 / 0.58));
+  box-shadow:
+    inset 0 1px 0.5px rgb(255 255 255 / 0.28),
+    inset 0 -1px 1px rgb(255 255 255 / 0.08),
+    inset 0 0 22px rgb(189 112 246 / 0.12),
+    0 24px 60px -24px rgb(14 10 30 / 0.55);
+}
+
+.lg-tint {
+  color: #fff;
+  background:
+    radial-gradient(140% 90% at var(--lg-x, 18%) var(--lg-y, -10%), rgb(255 255 255 / 0.35), transparent 55%),
+    linear-gradient(180deg, rgb(107 92 231 / 0.92), rgb(75 40 255 / 0.88));
+  box-shadow:
+    inset 0 1px 0.5px rgb(255 255 255 / 0.6),
+    inset 0 -1px 1px rgb(255 255 255 / 0.15),
+    inset 0 0 18px rgb(255 255 255 / 0.12),
+    0 18px 44px -16px rgb(75 40 255 / 0.6);
+}
+
+/* Hairline rim: a gradient border drawn with a mask so it follows any
+   radius. Bright at the top-left like light catching a glass edge. */
+.lg::after,
+.lg-dark::after,
+.lg-tint::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.95) 0%,
+    rgb(255 255 255 / 0.25) 30%,
+    rgb(189 112 246 / 0.3) 55%,
+    rgb(255 255 255 / 0.12) 72%,
+    rgb(252 80 56 / 0.22) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.lg-dark::after {
+  background: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.45) 0%,
+    rgb(255 255 255 / 0.08) 35%,
+    rgb(189 112 246 / 0.35) 65%,
+    rgb(255 255 255 / 0.06) 100%
+  );
+}
+
+.lg-press {
+  transition:
+    transform 0.45s var(--lg-ease),
+    box-shadow 0.45s var(--lg-ease),
+    background 0.45s var(--lg-ease);
+}
+.lg-press:hover {
+  transform: translateY(-2px) scale(1.01);
+}
+.lg-press:active {
+  transform: scale(0.97);
+  transition-duration: 0.12s;
+}
+}
+
+/* Ambient light behind the whole site so glass always has colour to
+   bend. Fixed, behind everything, very soft. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -10vmax;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38vmax 30vmax at 12% 8%, rgb(189 112 246 / 0.16), transparent 70%),
+    radial-gradient(34vmax 28vmax at 92% 22%, rgb(75 40 255 / 0.1), transparent 70%),
+    radial-gradient(36vmax 30vmax at 70% 92%, rgb(252 80 56 / 0.08), transparent 70%),
+    radial-gradient(30vmax 26vmax at 8% 80%, rgb(216 228 243 / 0.5), transparent 70%);
+}
+
+/* Browsers without backdrop-filter get a solid, readable fallback. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .lg { background: rgb(255 255 255 / 0.94) !important; }
+  .lg-dark { background: rgb(14 10 30 / 0.95) !important; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .lg { background: rgb(255 255 255 / 0.96) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .lg-dark { background: rgb(14 10 30 / 0.97) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-press,
+  .lg-press:hover,
+  .lg-press:active { transform: none; }
+}
+
+/* Buttons pick up the material: soft/ghost become real glass and the
+   primary gets a glossy top highlight. */
+@layer components {
+  .pill-primary {
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 55%),
+      var(--color-primary);
+    box-shadow:
+      inset 0 1px 0.5px rgb(255 255 255 / 0.55),
+      inset 0 -2px 6px rgb(14 10 30 / 0.18),
+      0 12px 30px -12px rgb(75 40 255 / 0.6);
+  }
+  .pill-primary:hover {
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 55%),
+      var(--color-primary-dark);
+  }
+  .pill-soft {
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.38));
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    backdrop-filter: blur(18px) saturate(180%);
+    border: 1px solid rgb(255 255 255 / 0.75);
+    box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.95), 0 10px 30px -16px rgb(75 40 255 / 0.4);
+  }
+  .pill-soft:hover {
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.5));
+  }
+  .pill-ghost {
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.06));
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    backdrop-filter: blur(18px) saturate(180%);
+    border: 1px solid rgb(255 255 255 / 0.3);
+    box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.4);
+  }
+}
+
+/* Cards built on .card-base become light glass. */
+.card-base {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.42));
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  border-color: rgb(255 255 255 / 0.8);
+  box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.95), var(--lg-shadow);
+}
+
