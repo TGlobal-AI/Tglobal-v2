@@ -9,11 +9,10 @@ tags:
   - Sprints
 cover:
   src: /blog/what-a-two-week-sprint-looks-like/cover.webp
-  alt: "An open ring-bound planner with day tabs and a pair of dark-rimmed glasses on a white desk"
-  width: 960
-  height: 720
-  credit: "Photo: Jess Watters / StockSnap (CC0)"
-  creditUrl: https://stocksnap.io/photo/calendar-diary-3FOSIEZDTW
+  alt: "Frosted glass steps rising from left to right on a lavender surface, each one glowing a brighter violet, the last lit electric indigo"
+  width: 1344
+  height: 768
+  credit: "AI-generated image (FLUX.1 Krea)"
 ---
 
 A TGlobal sprint is ten working days. It starts with a one-page statement of work on Monday and ends with a live, reviewed release on the second Friday. Cost, deadline and scope are fixed before any code is written. Everything we build lands in your repository and your cloud from the first commit.
@@ -38,7 +37,7 @@ stats:
 
 Every sprint starts from a statement of work that fits on one page. It names three things: the goal, the constraint, and what "shipped" means for this sprint. It also carries a risk log, with each risk named and priced.
 
-![A small leather notebook, a pen and a binder clip on an otherwise empty white desk](/blog/what-a-two-week-sprint-looks-like/one-page-scope.webp "Photo: Kelly Jean / StockSnap (CC0)")
+![A single frosted glass sheet etched with a few violet plan lines, pinned at one corner, floating over a lilac surface](/blog/what-a-two-week-sprint-looks-like/one-page-scope.webp "AI-generated image (FLUX.1 Krea)")
 
 Fixed cost, fixed deadline, fixed scope. If something new comes up mid-sprint, it becomes the next sprint. It never becomes a surprise invoice. Any re-scope lands back on your desk within 48 hours.
 

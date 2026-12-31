@@ -39,11 +39,31 @@ Plain Markdown (GitHub-flavoured: tables, lists, code fences, links).
 - Three or more `##` headings produce an "On this page" contents list.
 - External links open in a new tab automatically.
 
+## AI images (default for covers)
+
+Every post should have a cover. The house style is AI-generated 3D art:
+frosted glass and matte shapes on a soft white-to-lilac studio background,
+lit with violet and electric indigo. One object or metaphor per image, lots
+of empty space, no text, no people, no screens. `scripts/blog-image.mjs`
+adds that style to every prompt, so describe only the subject:
+
+```bash
+node scripts/blog-image.mjs ai <post-slug> "Ten frosted glass steps rising left to right, each glowing brighter violet"
+node scripts/blog-image.mjs ai <post-slug> "A single glass sheet etched with plan lines, pinned at one corner" --name one-page-scope
+```
+
+It uses FLUX.1 Krea [dev] on a free public Hugging Face Space (outputs may
+be used commercially), saves a 1344×768 WebP under `public/blog/<slug>/`
+and prints the frontmatter or Markdown to paste, with the credit
+`AI-generated image (FLUX.1 Krea)`. Always open the saved file and look at
+it: if a shape is warped, letters crept in or it misses the point, run it
+again (a new seed is picked each run). If the free queue is busy, wait a
+few minutes and retry. If it still fails, use a photo (below) or leave
+`cover` out and the site draws generated cover art.
+
 ## Photos
 
-Every post should have a cover. Use a public-domain photo when a good one
-exists; otherwise leave `cover` out and the site draws generated cover art
-for the post automatically.
+A public-domain photo is the fallback when an AI image won't do.
 
 ```bash
 node scripts/blog-image.mjs search "planner calendar" "desk notebook"

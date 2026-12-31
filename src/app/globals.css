@@ -1757,3 +1757,13 @@ body {
   letter-spacing: 0.06em;
   color: var(--color-tertiary);
 }
+
+/* Blog header art: a slow float, off for reduced motion. */
+@keyframes blog-float {
+  0%, 100% { transform: translateY(0) rotate(-0.4deg); }
+  50% { transform: translateY(-10px) rotate(0.4deg); }
+}
+.blog-float { animation: blog-float 7s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .blog-float { animation: none; }
+}

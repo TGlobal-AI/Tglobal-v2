@@ -12,8 +12,16 @@
  *     (metadata stripped) and prints the frontmatter / Markdown to paste,
  *     including the credit line.
  *
+ *   node scripts/blog-image.mjs ai <post-slug> "<prompt>" [--name cover] [--seed 123]
+ *     Generates a 16:9 image with FLUX.1 Krea [dev] on the public Hugging
+ *     Face Space (no key needed), saves public/blog/<slug>/<name>.webp and
+ *     prints the frontmatter / Markdown to paste. Open the saved file and
+ *     look at it; run again (new seed) if it is off. House style is in
+ *     content/blog/README.md ("AI images").
+ *
  * Only CC0 and public-domain-mark images are offered: free for
  * commercial use with no attribution required. We credit anyway.
+ * FLUX.1 [dev] licence: outputs may be used commercially.
  * DESIGN.md §IX amendment (2026-12-30) covers stock photos on /blog. */
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -143,12 +151,71 @@ async function saveImage(args) {
   console.log(`![DESCRIBE WHAT THE PHOTO SHOWS](${src} "${credit}")`);
 }
 
+/* House style appended to every AI prompt so covers read as one set. */
+const AI_STYLE =
+  "Editorial 3D render, premium tech brand aesthetic, soft white to lilac gradient studio background, " +
+  "violet and electric indigo glow accents, frosted glass and matte materials, softbox lighting, gentle reflections, " +
+  "minimal composition with negative space, shallow depth of field. No text, no letters, no logos, no people, no screens.";
+const AI_SPACE = "https://mcp-tools-flux-1-krea-dev.hf.space/gradio_api";
+
+async function aiImage(args) {
+  const [slug, prompt, ...rest] = args;
+  const opt = (flag) => {
+    const i = rest.indexOf(flag);
+    return i >= 0 ? rest[i + 1] : undefined;
+  };
+  const name = opt("--name") ?? "cover";
+  const seed = opt("--seed");
+  if (!slug || !prompt) throw new Error('usage: ai <post-slug> "<prompt>" [--name cover] [--seed 123]');
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error("slug must be kebab-case, matching the post file name");
+  if (!/^[a-z0-9-]+$/.test(name)) throw new Error("--name must be lowercase letters, digits and dashes");
+
+  const fullPrompt = `${prompt.trim().replace(/\.?$/, ".")} ${AI_STYLE}`;
+  const start = await fetch(`${AI_SPACE}/call/infer`, {
+    method: "POST",
+    headers: { ...UA, "Content-Type": "application/json" },
+    body: JSON.stringify({ data: [fullPrompt, seed ? Number(seed) : 0, !seed, 1344, 768, 4.5, 28] }),
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!start.ok) throw new Error(`Image service refused the request: ${start.status}`);
+  const { event_id: eventId } = await start.json();
+  const stream = await fetch(`${AI_SPACE}/call/infer/${eventId}`, { headers: UA, signal: AbortSignal.timeout(300_000) });
+  const text = await stream.text();
+  const last = text.split("\n").filter((l) => l.startsWith("data:")).pop();
+  let url;
+  try {
+    const data = JSON.parse(last.slice(5));
+    url = Array.isArray(data) ? data[0]?.url : undefined;
+  } catch {
+    /* fall through to the error below */
+  }
+  if (!url) throw new Error(`Generation failed (the free GPU queue may be busy; retry in a few minutes): ${text.slice(-300)}`);
+
+  const dir = join(ROOT, "public", "blog", slug);
+  mkdirSync(dir, { recursive: true });
+  const out = join(dir, `${name}.webp`);
+  const info = await sharp(await fetchBuffer(url), { failOn: "error" })
+    .resize({ width: MAX_WIDTH, withoutEnlargement: true })
+    .webp({ quality: 80 })
+    .toFile(out);
+
+  const src = `/blog/${slug}/${name}.webp`;
+  const credit = "AI-generated image (FLUX.1 Krea)";
+  console.log(`Saved ${src}  ${info.width}×${info.height}  ${(info.size / 1024).toFixed(0)} KB`);
+  console.log(`Open ${out} and look at it before using it.\n`);
+  console.log("As the cover, add to the frontmatter:\n");
+  console.log(`cover:\n  src: ${src}\n  alt: "DESCRIBE WHAT THE IMAGE SHOWS"\n  width: ${info.width}\n  height: ${info.height}\n  credit: "${credit}"\n`);
+  console.log("Or inline in the post body:\n");
+  console.log(`![DESCRIBE WHAT THE IMAGE SHOWS](${src} "${credit}")`);
+}
+
 const [cmd, ...args] = process.argv.slice(2);
 try {
   if (cmd === "search") await search(args);
   else if (cmd === "use") await saveImage(args);
+  else if (cmd === "ai") await aiImage(args);
   else {
-    console.log('Usage:\n  node scripts/blog-image.mjs search "query" ["query" ...]\n  node scripts/blog-image.mjs use <number> <post-slug> [--name cover]');
+    console.log('Usage:\n  node scripts/blog-image.mjs search "query" ["query" ...]\n  node scripts/blog-image.mjs use <number> <post-slug> [--name cover]\n  node scripts/blog-image.mjs ai <post-slug> "<prompt>" [--name cover] [--seed 123]');
     process.exitCode = cmd ? 1 : 0;
   }
 } catch (e) {

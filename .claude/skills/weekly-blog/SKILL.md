@@ -52,15 +52,20 @@ pillar, add it, then take it.
 
 ### Visuals (see "Photos" and "Motion figures" in content/blog/README.md)
 
-- **Cover photo:** `node scripts/blog-image.mjs search "<2–3 word query>" "<alternative>"`,
-  then open the contact sheet it prints with the Read tool and look at it.
-  Pick a photo that fits the post: objects, spaces or materials; no posed
-  people, no logos, no screens with readable data, nothing off-topic. Then
-  `node scripts/blog-image.mjs use <n> <slug>` and paste the printed `cover:`
-  block, writing a real `alt`. If nothing fits after two searches, omit
+- **Cover image (AI, default):** `node scripts/blog-image.mjs ai <slug> "<subject>"`
+  with one clear object or metaphor for the post (the script adds the house
+  style; see "AI images" in content/blog/README.md). Open the saved file with
+  the Read tool and look at it. Reject it and run again if letters or text
+  appear, shapes are warped, or it doesn't fit the post. Paste the printed
+  `cover:` block and write a real `alt` describing what the image shows.
+  If generation fails twice, fall back to a photo:
+  `node scripts/blog-image.mjs search "<2–3 word query>" "<alternative>"`,
+  open the contact sheet, pick one that fits (objects, spaces or materials;
+  no posed people, no logos, no screens with readable data), then
+  `node scripts/blog-image.mjs use <n> <slug>`. If nothing fits, omit
   `cover`: the site draws generated cover art. Never use an image from
   anywhere except this script.
-- **Optional inline photo:** at most one, same process with `--name <word>`.
+- **Optional inline image:** at most one, same process with `--name <word>`.
 - **Motion figures:** add one to three ```viz blocks where a sequence,
   a set of numbers or a handover reads faster as a diagram. Every value in a
   figure follows the fact rules below. Quote any text containing a comma.
