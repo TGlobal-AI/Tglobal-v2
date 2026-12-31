@@ -36,7 +36,7 @@ export default function PostToc({ entries }: { entries: readonly TocEntry[] }) {
   }, [entries]);
 
   return (
-    <nav aria-label="On this page" className="rounded-[24px] border border-border/60 bg-white/80 p-5 backdrop-blur">
+    <nav aria-label="On this page" className="rounded-[20px] border border-border/60 bg-white/80 p-5 backdrop-blur">
       <p
         className="text-[11px] font-medium uppercase tracking-[0.18em] text-tertiary"
         style={{ fontFamily: "var(--font-mono), 'JetBrains Mono', monospace" }}

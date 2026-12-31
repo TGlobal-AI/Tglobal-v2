@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import AboutCard from "@/components/blog/AboutCard";
+import AccentTitle from "@/components/blog/AccentTitle";
 import BlogCTA from "@/components/blog/BlogCTA";
-import BlogHero from "@/components/blog/BlogHero";
 import BlogFigureView from "@/components/blog/figures/BlogFigureView";
-import PostCard from "@/components/blog/PostCard";
 import PostCover from "@/components/blog/PostCover";
+import PostRow from "@/components/blog/PostRow";
 import PostToc from "@/components/blog/PostToc";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
@@ -134,54 +135,39 @@ export default async function BlogPostPage({ params }: PageProps) {
       <Navbar theme="light" />
 
       <main id="main-content" tabIndex={-1} className="relative isolate flex-1 bg-white">
-        <article aria-labelledby="post-title">
-          <BlogHero
-            id="post-title"
-            size="post"
-            title={post.title}
-            accent={post.accent}
-            eyebrow={
-              <>
-                <Link href="/blog" className="transition-colors hover:text-primary focus-ring">
-                  <span aria-hidden>←</span> All posts
-                </Link>
-                <span aria-hidden className="h-px w-8 bg-foreground-mid/40" />
-                <span>{post.tags[0] ?? "Notes"}</span>
-              </>
-            }
-          >
-            <p className="mt-7 max-w-[60ch] text-balance text-base leading-[1.55] text-foreground-mid sm:mt-9 sm:text-lg lg:text-xl">
-              {post.description}
+        <article aria-labelledby="post-title" className="mx-auto w-full max-w-[1120px] px-6 pb-16 pt-32 sm:px-10 sm:pt-40 lg:pt-44">
+          {/* Header: plain editorial stack, left-aligned like the index. */}
+          <AnimateIn as="div" y={20} className="max-w-[880px]">
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] tracking-[0.04em] text-tertiary" style={MONO}>
+              <Link href="/blog" className="text-foreground-mid transition-colors hover:text-primary focus-ring">
+                <span aria-hidden>←</span> All posts
+              </Link>
+              <span aria-hidden className="text-border">/</span>
+              <time dateTime={post.date}>{formatPostDate(post.date)}</time>
+              <span aria-hidden className="text-border">/</span>
+              <span>{post.readingMinutes} min read</span>
+              <span aria-hidden className="text-border">/</span>
+              <span>{post.author}</span>
             </p>
-            <ul
-              aria-label="About this post"
-              className="mt-8 flex list-none flex-wrap items-center justify-center gap-2 p-0 text-[11px] uppercase tracking-[0.14em] text-foreground-mid"
-              style={MONO}
+            <h1
+              id="post-title"
+              className="mt-5 text-balance text-[clamp(34px,5vw,56px)] font-semibold leading-[1.05] tracking-[-0.04em] text-foreground"
             >
-              <li className="rounded-full border border-border/70 bg-white/70 px-3 py-1.5 backdrop-blur">
-                <time dateTime={post.date}>{formatPostDate(post.date)}</time>
-              </li>
-              <li className="rounded-full border border-border/70 bg-white/70 px-3 py-1.5 backdrop-blur">
-                {post.readingMinutes} min read
-              </li>
-              <li className="rounded-full border border-border/70 bg-white/70 px-3 py-1.5 backdrop-blur">{post.author}</li>
-            </ul>
-          </BlogHero>
+              <AccentTitle title={post.title} accent={post.accent} accentClassName="text-[#6b5ce7]" />
+            </h1>
+            <p className="mt-5 max-w-[64ch] text-lg leading-[1.6] text-foreground-mid sm:text-xl">{post.description}</p>
+          </AnimateIn>
 
-          {/* Cover overlaps the hero's white fade, like a card set on the wash. */}
-          <AnimateIn y={32} duration={0.9} className="relative z-10 mx-auto -mt-28 w-full max-w-[1180px] px-6 sm:-mt-36 sm:px-10">
+          <AnimateIn as="div" y={28} delay={0.08} className="mt-10 sm:mt-12">
             <figure className="m-0">
-              <div className="rounded-[32px] bg-white p-2 shadow-[0_30px_80px_-30px_rgba(75,40,255,0.35)] sm:p-3">
-                <PostCover
-                  post={post}
-                  preload
-                  radius="rounded-[24px]"
-                  aspect="aspect-[16/10] lg:aspect-[21/10]"
-                  sizes="(min-width: 1200px) 1140px, 100vw"
-                />
-              </div>
+              <PostCover
+                post={post}
+                preload
+                aspect="aspect-[16/9]"
+                sizes="(min-width: 1120px) 1040px, 100vw"
+              />
               {post.cover ? (
-                <figcaption className="mt-3 text-center text-[11px] tracking-[0.06em] text-tertiary" style={MONO}>
+                <figcaption className="mt-3 text-[11px] tracking-[0.06em] text-tertiary" style={MONO}>
                   {post.cover.creditUrl ? (
                     <a href={post.cover.creditUrl} target="_blank" rel="noopener noreferrer" className="hover:text-primary focus-ring">
                       {post.cover.credit}
@@ -194,15 +180,8 @@ export default async function BlogPostPage({ params }: PageProps) {
             </figure>
           </AnimateIn>
 
-          <div className="mx-auto w-full max-w-[1180px] px-6 pb-16 pt-14 sm:px-10 sm:pt-20 lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-16">
-            {post.toc.length >= 3 ? (
-              <div className="mb-12 lg:sticky lg:top-28 lg:mb-0 lg:self-start">
-                <PostToc entries={post.toc} />
-              </div>
-            ) : (
-              <div aria-hidden className="hidden lg:block" />
-            )}
-
+          {/* Body left, sticky About + contents card right (stacks below on phones). */}
+          <div className="mt-14 sm:mt-16 lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-16 xl:gap-20">
             <div className="min-w-0">
               {/* The body alternates Markdown HTML runs with ```viz
                   figures (see PostSegment in src/lib/blog.ts). */}
@@ -214,14 +193,14 @@ export default async function BlogPostPage({ params }: PageProps) {
                     dangerouslySetInnerHTML={{ __html: segment.html }}
                   />
                 ) : (
-                  <div key={i} className="my-14 max-w-[76ch]">
+                  <div key={i} className="my-14">
                     <BlogFigureView figure={segment.figure} />
                   </div>
                 ),
               )}
 
               {post.tags.length > 0 ? (
-                <ul aria-label="Tags" className="mt-16 flex max-w-[68ch] list-none flex-wrap gap-2 border-t border-border/60 p-0 pt-8">
+                <ul aria-label="Tags" className="mt-16 flex list-none flex-wrap gap-2 border-t border-border/60 p-0 pt-8">
                   {post.tags.map((tag) => (
                     <li
                       key={tag}
@@ -234,21 +213,30 @@ export default async function BlogPostPage({ params }: PageProps) {
                 </ul>
               ) : null}
             </div>
+
+            <div className="mt-14 flex flex-col gap-6 lg:sticky lg:top-28 lg:mt-0 lg:self-start">
+              <AboutCard />
+              {post.toc.length >= 3 ? (
+                <div className="hidden lg:block">
+                  <PostToc entries={post.toc} />
+                </div>
+              ) : null}
+            </div>
           </div>
         </article>
 
         {related.length > 0 ? (
-          <section aria-labelledby="related-title" className="mx-auto w-full max-w-[1280px] px-6 pb-8 pt-8 sm:px-8 lg:px-14">
-            <div className="mb-8 flex items-center gap-4 sm:mb-10">
-              <h2 id="related-title" className="text-[11px] font-medium uppercase tracking-[0.22em] text-foreground-mid" style={MONO}>
-                Keep reading
-              </h2>
-              <span aria-hidden className="h-px flex-1 bg-border" />
-            </div>
-            <ul className="grid list-none grid-cols-1 gap-6 p-0 md:grid-cols-2">
-              {related.map((r, i) => (
+          <section aria-labelledby="related-title" className="mx-auto w-full max-w-[1120px] px-6 pb-24 pt-8 sm:px-10">
+            <h2
+              id="related-title"
+              className="mb-10 border-t border-border/60 pt-12 text-[clamp(28px,3vw,40px)] font-semibold tracking-[-0.035em] text-foreground"
+            >
+              More from the <em className="font-normal italic text-[#6b5ce7]" style={{ fontFamily: "var(--font-instrument-serif), Georgia, serif" }}>blog</em>
+            </h2>
+            <ul className="flex list-none flex-col gap-12 p-0">
+              {related.map((r) => (
                 <li key={r.slug}>
-                  <PostCard post={r} headingLevel="h3" delay={(i % 2) * 0.08} />
+                  <PostRow post={r} headingLevel="h3" />
                 </li>
               ))}
             </ul>

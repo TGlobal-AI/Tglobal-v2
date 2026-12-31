@@ -1565,7 +1565,7 @@ body {
 .prose-blog > * + * { margin-top: 1.4em; }
 .prose-blog h2 {
   margin-top: 2.6em;
-  font-size: clamp(26px, 2.6vw, 36px);
+  font-size: clamp(24px, 2.2vw, 30px);
   line-height: 1.15;
   letter-spacing: -0.035em;
   font-weight: 500;
