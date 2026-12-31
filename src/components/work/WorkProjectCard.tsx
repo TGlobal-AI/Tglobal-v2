@@ -2,12 +2,13 @@
 
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { Clock } from "lucide-react";
+import { ArrowUpRight, Clock, Lock } from "lucide-react";
 
 import { AnimateIn, MagicCard, NumberTicker } from "@/components/primitives";
 import { cn } from "@/lib/cn";
 import { useMounted } from "@/lib/useMounted";
 import type { CaseStudy } from "@/app/work/data";
+import { BomFlowMockup, VideoCover } from "./WorkCardMedia";
 
 interface WorkProjectCardProps {
   study: CaseStudy;
@@ -67,9 +68,7 @@ export default function WorkProjectCard({
                card breathes instead of stacking tight. The previous
                density was a result of TWO duplications eating
                vertical space — see notes below. */
-            "h-full rounded-[24px] bg-surface-alt p-6 sm:p-7 lg:p-9 flex flex-col gap-6 sm:gap-7 transition-transform duration-500",
-            "border border-border/60",
-            "hover:border-transparent",
+            "lg h-full rounded-[28px] p-5 sm:p-6 lg:p-7 flex flex-col gap-6 sm:gap-7 transition-transform duration-500",
           )}
         >
           {/* Cover panel — the client name + region + year live
@@ -79,7 +78,13 @@ export default function WorkProjectCard({
               outcome line, which is what readers actually want. The
               h3 lives inside the cover via aria-labelledby so we
               keep the semantic heading without rendering it twice. */}
-          <CardCover study={study} accent={accent} variant={variant} index={index} />
+          {study.video ? (
+            <VideoCover study={study} index={index} variant={variant} />
+          ) : study.mockup === "bom-flow" ? (
+            <BomFlowMockup study={study} index={index} variant={variant} />
+          ) : (
+            <CardCover study={study} accent={accent} variant={variant} index={index} />
+          )}
 
           {/* Industry label — single chip, replaces the old
               industry · region · year tag row. Region and year are
@@ -166,13 +171,35 @@ export default function WorkProjectCard({
               {/* "Soon" affordance — sits where the clickable
                   ArrowUpRight badge used to. items-end keeps it
                   pinned to the hero stat's baseline. */}
-              <span
-                className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.14em] text-muted shrink-0 pb-1"
-                style={{ fontFamily: "var(--font-mono), 'JetBrains Mono', monospace" }}
-              >
-                <Clock aria-hidden className="h-3.5 w-3.5" />
-                Soon
-              </span>
+              {study.liveUrl ? (
+                <a
+                  href={study.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="lg-press inline-flex shrink-0 items-center gap-1.5 rounded-full bg-foreground px-3.5 py-2 text-[11px] font-mono uppercase tracking-[0.14em] text-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  style={{ fontFamily: "var(--font-mono), 'JetBrains Mono', monospace" }}
+                  aria-label={`Visit ${study.client} live site (opens in a new tab)`}
+                >
+                  Visit site
+                  <ArrowUpRight aria-hidden className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </a>
+              ) : study.mockup ? (
+                <span
+                  className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.14em] text-muted shrink-0 pb-1"
+                  style={{ fontFamily: "var(--font-mono), 'JetBrains Mono', monospace" }}
+                >
+                  <Lock aria-hidden className="h-3.5 w-3.5" />
+                  Private tool
+                </span>
+              ) : (
+                <span
+                  className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.14em] text-muted shrink-0 pb-1"
+                  style={{ fontFamily: "var(--font-mono), 'JetBrains Mono', monospace" }}
+                >
+                  <Clock aria-hidden className="h-3.5 w-3.5" />
+                  Soon
+                </span>
+              )}
             </div>
 
             {/* Secondary stat — cardStats[1] demoted to a quiet

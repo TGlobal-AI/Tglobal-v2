@@ -157,7 +157,8 @@ function FaqRow({ index, question, answer, isOpen, onToggle }: FaqRowProps) {
       /* `border-t` on every row gives the editorial-divider look the
        * design calls for. Last row needs a border-bottom so it
        * doesn't dangle visually after the final answer collapses. */
-      className="border-t border-border/70 last:border-b"
+      /* Liquid Glass: each question is its own frosted card. */
+      className="lg mb-3 rounded-[24px] px-5 sm:px-7"
     >
       <h3>
         <button
@@ -166,7 +167,7 @@ function FaqRow({ index, question, answer, isOpen, onToggle }: FaqRowProps) {
           onClick={onToggle}
           aria-expanded={isOpen}
           aria-controls={panelId}
-          className="group flex w-full items-center justify-between gap-6 py-6 text-left transition-colors duration-200 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-4 focus-visible:ring-offset-white sm:py-7"
+          className="group flex w-full items-center justify-between gap-6 py-6 text-left transition-colors duration-200 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent sm:py-6"
         >
           <span
             className={`text-[16px] font-semibold tracking-[-0.005em] transition-colors duration-200 sm:text-[17px] ${

@@ -181,7 +181,7 @@ function ScrollbarDecor({
         }}
       />
       <span
-        className="absolute left-0 top-0 block rounded-full border border-solid border-[#DFE1E7] bg-white"
+        className="absolute left-0 top-0 block rounded-full border border-solid border-[#DFE1E7] lg"
         style={{
           width: 21,
           height: 21,

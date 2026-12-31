@@ -1,11 +1,13 @@
 /**
  * Case study data — single source of truth for /work and /work/[slug].
  *
- * Phase 1 ships 10 entries:
+ * 12 entries:
  *   • 1 featured marquee project (MedCollect)
+ *   • 4 live Jaipur / media projects with motion previews
+ *     (JIJIBAI, Jensen Affairs, Turpai, Roopshree)
  *   • 5 grid projects with full real copy
- *   • 4 grid projects with restrained placeholder copy
- *     (Turpai, JIJIBAI, Radhey Fashion, RedPocket — boss to fill in)
+ *   • 2 grid projects with restrained placeholder copy
+ *     (Radhey Fashion, RedPocket — boss to fill in)
  *
  * Industry / region / year / statA / statB / tagline are new fields
  * required by the /work index sections (industry strip, grid cards,
@@ -75,6 +77,14 @@ export interface CaseStudy {
   readonly testimonial?: CaseStudyTestimonial;
   /** Optional cover image path (relative to /public). */
   readonly cover?: string;
+  /** Public site the client runs on, linked from the card. */
+  readonly liveUrl?: string;
+  /** Short muted screen recording of the public site (relative to
+      /public). Plays in the card cover while it is on screen. */
+  readonly video?: { readonly src: string; readonly poster: string };
+  /** Code-drawn product motion for work with no public site to record
+      (no real customer data is ever shown). */
+  readonly mockup?: "bom-flow";
 }
 
 /* ─── Project entries ────────────────────────────────────────────── */
@@ -117,6 +127,78 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
       { value: "90%+", label: "First-pass yield" },
       { value: "60%", label: "Cut in billing overhead" },
     ],
+  },
+  /* ─── Jaipur retail group + Jensen Affairs (live, with motion previews) ─── */
+  {
+    slug: "jijibai",
+    client: "JIJIBAI",
+    industry: "Retail",
+    region: "INDIA",
+    year: 2026,
+    outcome:
+      "Online store for a Jaipur kurta label, plus the POS, inventory and purchasing back office that runs its shops.",
+    stackCompact: ["React", "Node.js", "MongoDB", "TanStack Query", "Recharts"],
+    cardStats: [
+      { value: "POS", label: "billing with barcodes and receipts" },
+      { value: "3 brands", label: "one shared back office" },
+    ],
+    accentColor: "#00a656",
+    status: "Live",
+    liveUrl: "https://jijibai.com",
+    video: { src: "/work/jijibai/preview.mp4", poster: "/work/jijibai/poster.webp" },
+  },
+  {
+    slug: "jensen-affairs",
+    client: "Jensen Affairs",
+    industry: "Media",
+    region: "INDIA",
+    year: 2026,
+    outcome:
+      "A tongue-in-cheek dating parody built with JIJI BAI: an affair-risk calculator, a quiz and hint emails, in 3D.",
+    stackCompact: ["Next.js", "three.js", "GSAP", "Cloudflare"],
+    cardStats: [
+      { value: "3D", label: "three.js scenes, scroll-driven" },
+      { value: "Quiz", label: "risk calculator + hint emails" },
+    ],
+    accentColor: "#bd70f6",
+    status: "Live",
+    liveUrl: "https://jensenaffairs.com",
+    video: { src: "/work/jensen-affairs/preview.mp4", poster: "/work/jensen-affairs/poster.webp" },
+  },
+  {
+    slug: "turpai",
+    client: "Turpai",
+    industry: "Textile",
+    region: "INDIA",
+    year: 2026,
+    outcome:
+      "Brand site and wholesale back office for a Jaipur kurti maker: catalog, orders, buyer calls and Tally invoicing.",
+    stackCompact: ["HTML/CSS", "React", "Node.js", "MongoDB", "Tally"],
+    cardStats: [
+      { value: "B2B", label: "wholesale orders and catalog" },
+      { value: "Tally", label: "invoicing hand-off" },
+    ],
+    accentColor: "#fc5038",
+    status: "Live",
+    liveUrl: "https://turpaijaipur.com",
+    video: { src: "/work/turpai/preview.mp4", poster: "/work/turpai/poster.webp" },
+  },
+  {
+    slug: "roopshree",
+    client: "Roopshree",
+    industry: "Manufacturing",
+    region: "INDIA",
+    year: 2026,
+    outcome:
+      "Production back office for a garment maker: raw materials, bills of materials and stock that consumes itself as orders are made.",
+    stackCompact: ["React", "Node.js", "MongoDB", "Zod", "Recharts"],
+    cardStats: [
+      { value: "BOM", label: "bills of materials per design" },
+      { value: "Auto", label: "raw-material consumption" },
+    ],
+    accentColor: "#4b28ff",
+    status: "Live",
+    mockup: "bom-flow",
   },
   {
     slug: "skyline",
@@ -270,36 +352,6 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
   },
   /* ─── Placeholder entries (real copy pending boss sign-off) ──── */
   {
-    slug: "turpai",
-    client: "Turpai",
-    industry: "E-commerce",
-    region: "INDIA",
-    year: 2026,
-    outcome: "Storefront and ops stack for a fast-growing Indian apparel brand.",
-    stackCompact: ["Shopify", "React", "Node.js"],
-    cardStats: [
-      { value: "Live", label: "production rollout" },
-      { value: "Mobile-first", label: "checkout flow" },
-    ],
-    accentColor: "#bd70f6",
-    status: "In production",
-  },
-  {
-    slug: "jijibai",
-    client: "JIJIBAI",
-    industry: "Retail",
-    region: "INDIA",
-    year: 2026,
-    outcome: "Retail commerce and inventory stack for a heritage Indian brand.",
-    stackCompact: ["React", "Node.js", "Postgres"],
-    cardStats: [
-      { value: "Live", label: "store + admin" },
-      { value: "Multi-SKU", label: "inventory engine" },
-    ],
-    accentColor: "#00a656",
-    status: "In production",
-  },
-  {
     slug: "radhey-fashion",
     client: "Radhey Fashion",
     industry: "Textile",
@@ -335,7 +387,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
    Drives the "what we've shipped" connector strip. Order is the chip
    order from boss's WhatsApp instruction — Healthcare first, Telecom
    last. The `count` field surfaces as a superscript when > 1 (e.g.
-   E-commerce shows "x2" — DellStore + Turpai). */
+   Textile shows "x2" — Turpai + Radhey Fashion). */
 export interface IndustryChip {
   readonly label: string;
   readonly count: number;
@@ -344,14 +396,15 @@ export interface IndustryChip {
 
 export const INDUSTRIES: readonly IndustryChip[] = [
   { label: "Healthcare", count: 1, clients: ["MedCollect"] },
-  { label: "Manufacturing", count: 1, clients: ["Skyline"] },
+  { label: "Manufacturing", count: 2, clients: ["Skyline", "Roopshree"] },
   { label: "PropTech", count: 1, clients: ["Aliste"] },
   { label: "AI EdTech", count: 1, clients: ["Jumbl"] },
-  { label: "E-commerce", count: 2, clients: ["DellStore", "Turpai"] },
+  { label: "E-commerce", count: 1, clients: ["DellStore"] },
   { label: "Retail", count: 1, clients: ["JIJIBAI"] },
-  { label: "Textile", count: 1, clients: ["Radhey Fashion"] },
+  { label: "Textile", count: 2, clients: ["Turpai", "Radhey Fashion"] },
   { label: "CleanTech", count: 1, clients: ["SunZero"] },
   { label: "Telecom", count: 1, clients: ["RedPocket Mobile"] },
+  { label: "Media", count: 1, clients: ["Jensen Affairs"] },
 ] as const;
 
 /* ─── Metrics strip ──────────────────────────────────────────────

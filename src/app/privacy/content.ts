@@ -62,7 +62,7 @@ export const POLICY_VERSION = "1.1";
 export const TLDR: string[] = [
   "We collect the details you submit through the contact form and limited website analytics used to improve the site.",
   "We use that information to reply to your inquiry. We don't sell it, rent it, or hand it to advertisers.",
-  "Behind the scenes, Web3Forms delivers form submissions, our hosting provider serves the site, and Google Analytics 4 and Cloudflare Web Analytics help us understand site usage.",
+  "Behind the scenes, Web3Forms delivers form submissions, Anthropic's Claude answers the site chat assistant, our hosting provider serves the site, and Google Analytics 4 and Cloudflare Web Analytics help us understand site usage.",
   "You can ask us to access, correct, or delete your data at any time. Email <a href=\"mailto:growth@tglobal.in\">growth@tglobal.in</a> and we'll respond within 30 days.",
 ];
 
@@ -152,6 +152,7 @@ export const SECTIONS: PolicySection[] = [
           "<strong>Our hosting provider</strong>: serves the site and routes the form submission. They process the data only as needed to operate the site (load balancing, TLS termination, anti-abuse).",
           "<strong>Google Analytics 4</strong>: measures website visits and interactions. We do not enable Google signals or advertising personalization without first confirming the required privacy and consent controls.",
           "<strong>Cloudflare Web Analytics</strong>: provides aggregated website usage and performance measurement when enabled.",
+          "<strong>Anthropic</strong> (anthropic.com): powers the \"Ask TGlobal\" chat assistant. The messages you type there are sent to Anthropic's Claude API to generate a reply; we don't store the conversation on our servers (it stays in your browser tab until you close it). Please don't share personal or confidential details in the chat. Anthropic's privacy policy: <a href=\"https://www.anthropic.com/legal/privacy\" target=\"_blank\" rel=\"noopener noreferrer\">anthropic.com/legal/privacy</a>.",
         ],
       },
       {

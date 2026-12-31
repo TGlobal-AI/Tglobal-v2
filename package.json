@@ -16,6 +16,7 @@
     "optimize:svg": "svgo --multipass --config svgo.config.mjs -f public/how-it-works -f public/services"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@gsap/react": "^2.1.2",
     "@paper-design/shaders-react": "^0.0.76",
     "clsx": "^2.1.1",

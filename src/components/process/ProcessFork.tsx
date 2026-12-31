@@ -394,7 +394,7 @@ export default function ProcessFork() {
                 >
                   <span
                     aria-hidden
-                    className="h-1.5 w-1.5 rounded-full bg-white"
+                    className="h-1.5 w-1.5 rounded-full lg"
                   />
                   {FORK.laneRightExit}
                 </motion.p>

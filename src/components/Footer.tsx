@@ -598,14 +598,14 @@ function GiantWordmark({ text }: { text: string }) {
    ──────────────────────────────────────────────────────────── */
 export default function Footer() {
   return (
-    <footer className="relative w-full bg-white">
+    <footer className="relative w-full">
       {/*
         ── ROUNDED CARD ──
         Full viewport width (no max-width) — curved top corners always touch
         the viewport edges, no matter how wide the screen is. Height auto on
         mobile/tablet (content-driven), locked to Figma's 685px on desktop.
       */}
-      <div className="relative w-full overflow-hidden rounded-t-[32px] bg-[linear-gradient(180deg,#FAF9F8_0%,#FFFFFF_100%)] lg:h-[685px] lg:rounded-t-[48px]">
+      <div className="lg relative w-full overflow-hidden rounded-t-[32px] lg:h-[685px] lg:rounded-t-[48px]">
         <GlowBackground />
 
         {/*

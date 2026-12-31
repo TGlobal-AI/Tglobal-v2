@@ -241,7 +241,7 @@ export default function CountryPicker({
           tabIndex={-1}
           onKeyDown={handleListKey}
           data-lenis-prevent
-          className="absolute left-0 top-full z-30 mt-2 max-h-[280px] w-[280px] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-white py-1.5 shadow-[0_18px_46px_-18px_rgba(15,15,30,0.28),0_4px_14px_-6px_rgba(15,15,30,0.10)] outline-none"
+          className="absolute left-0 top-full z-30 mt-2 max-h-[280px] w-[280px] overflow-y-auto overscroll-contain rounded-2xl border border-border lg py-1.5 shadow-[0_18px_46px_-18px_rgba(15,15,30,0.28),0_4px_14px_-6px_rgba(15,15,30,0.10)] outline-none"
         >
           {COUNTRIES.map((c) => {
             const isSelected = c.iso2 === value;

@@ -15,6 +15,8 @@ import "lenis/dist/lenis.css";
 import "./globals.css";
 import BookCallModal from "@/components/booking/BookCallModal";
 import RouteProgress from "@/components/primitives/RouteProgress";
+import GlassPointer from "@/components/primitives/GlassPointer";
+import ChatWidget from "@/components/chat/ChatWidget";
 
 const albertSans = Albert_Sans({
   variable: "--font-albert-sans",
@@ -303,6 +305,10 @@ export default function RootLayout({
                 devices and under prefers-reduced-motion, so mounting
                 it globally is safe. */}
             <CustomCursor />
+            {/* Liquid Glass: pointer-tracked highlight on .lg surfaces. */}
+            <GlassPointer />
+            {/* Site assistant: glass launcher + panel, streams from /api/chat */}
+            <ChatWidget />
             {/* PageTransition wraps every route in a fade+y-shift on
                 navigation. `initial={false}` inside the component
                 prevents an unwanted enter animation on first paint. */}

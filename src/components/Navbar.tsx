@@ -175,6 +175,14 @@ const THEME_TOKENS = {
 
 export default function Navbar({ theme = "light" }: NavbarProps = {}) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  /* Liquid Glass capsule tightens once the page scrolls. */
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const burgerRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
   const wasOpenRef = useRef(false);
@@ -244,14 +252,24 @@ export default function Navbar({ theme = "light" }: NavbarProps = {}) {
          the per-theme CSS variables. The variables cascade to .nav-link
          (via globals.css), to LogoMark (via inherited `color`), and to
          the burger button (via the inline var() lookup). */
-      className="absolute inset-x-0 top-0 z-50 w-full bg-transparent"
+      className="fixed inset-x-0 top-0 z-50 w-full bg-transparent px-3 pt-3 sm:px-5 sm:pt-4"
       style={{
-        animation: "header-slide 0.6s cubic-bezier(0.22,1,0.36,1) both",
+        /* `backwards`, not `both`: a held transform after the entrance
+           stops the glass capsule's backdrop blur in Chrome. */
+        animation: "header-slide 0.6s cubic-bezier(0.22,1,0.36,1) backwards",
         color: "var(--nav-fg)",
         ...themeStyle,
       }}
     >
-      <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between px-6 py-5 sm:px-8 lg:px-14 xl:px-20">
+      {/* Floating Liquid Glass capsule (iOS-style). Dark pages get ink
+          glass so white text keeps its contrast. */}
+      <div
+        className={`${theme === "dark" ? "lg-dark" : "lg"} mx-auto flex w-full items-center justify-between rounded-full transition-[max-width,padding,box-shadow] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+          scrolled
+            ? "max-w-[1180px] py-1.5 pl-4 pr-1.5 sm:pl-5"
+            : "max-w-[1320px] py-2 pl-5 pr-2 sm:pl-6"
+        }`}
+      >
         {/* Logo — always routes to home (/), not the in-page anchor.
             Convention: clicking the logo always takes you to the
             homepage of the site, regardless of which page you're on.
@@ -262,19 +280,19 @@ export default function Navbar({ theme = "light" }: NavbarProps = {}) {
           ariaLabel="TGlobal home"
           className="focus-ring inline-flex items-center transition-transform duration-300 hover:-translate-y-[1px]"
         >
-          <LogoMark size={40} />
+          <LogoMark size={scrolled ? 32 : 36} />
         </NavLink>
 
         {/* Desktop nav — Figma spec: gap 24px between items */}
         <nav
           aria-label="Primary"
-          className="hidden items-center gap-6 md:flex"
+          className="hidden items-center gap-1 md:flex lg:gap-2"
         >
           {NAV_LINKS.map((link) => (
             <NavLink
               key={link.href}
               href={link.href}
-              className={`nav-link ${theme === "dark" ? "!text-white" : ""}`}
+              className={`nav-link rounded-full px-2.5 py-1.5 text-[17px] transition-colors hover:bg-white/40 lg:px-3 lg:text-[18px] ${theme === "dark" ? "!text-white hover:bg-white/10" : ""}`}
               ariaCurrent={isCurrent(link.href)}
             >
               {link.label}
@@ -287,7 +305,7 @@ export default function Navbar({ theme = "light" }: NavbarProps = {}) {
             variant. */}
         <NavLink
           href="#book-a-call"
-          className="pill pill-primary focus-ring hidden md:inline-flex"
+          className="pill pill-primary focus-ring hidden !h-11 !text-[18px] md:inline-flex"
         >
           Start Building
         </NavLink>
@@ -344,14 +362,14 @@ export default function Navbar({ theme = "light" }: NavbarProps = {}) {
             : "max-height 280ms cubic-bezier(0.32, 0.72, 0, 1), opacity 200ms cubic-bezier(0.32, 0.72, 0, 1)",
         }}
       >
-        <div className="border-t border-border/60 bg-white/95 px-6 py-6 backdrop-blur-md">
+        <div className={`${theme === "dark" ? "lg-dark" : "lg"} mx-auto mt-2 max-w-[1320px] rounded-[28px] px-6 py-5`}>
           <nav aria-label="Mobile" className="flex flex-col gap-1">
             {NAV_LINKS.map((link) => (
               <NavLink
                 key={link.href}
                 href={link.href}
                 onClick={closeMobile}
-                className="py-3 text-lg font-medium tracking-[-0.02em] text-foreground"
+                className={`rounded-2xl px-3 py-3 text-lg font-medium tracking-[-0.02em] transition-colors ${theme === "dark" ? "text-white hover:bg-white/10" : "text-foreground hover:bg-white/50"}`}
               >
                 {link.label}
               </NavLink>

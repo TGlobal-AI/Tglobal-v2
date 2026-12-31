@@ -68,7 +68,7 @@ export default function WorkFeatured({ study }: { study: CaseStudy }) {
               as="article"
               glowColor={`${accent}33`}
               radius={520}
-              className="h-full rounded-[26px] bg-surface-alt p-6 sm:p-8 lg:p-10"
+              className="h-full rounded-[26px] lg p-6 sm:p-8 lg:p-10"
             >
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-stretch">
                 {/* ─── LEFT — product mock panel ─────────────────── */}

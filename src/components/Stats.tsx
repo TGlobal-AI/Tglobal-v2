@@ -33,7 +33,7 @@ export default function Stats() {
         Results that speak
       </h2>
       <div className="mx-auto w-full max-w-[1440px] px-6 sm:px-8 lg:px-20">
-        <div className="rounded-[32px] bg-white p-3">
+        <div className="rounded-[32px] lg p-3">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-[390px_minmax(0,1fr)_377px] lg:grid-rows-[auto_auto_auto] min-[1456px]:grid-rows-[auto_auto_98px]">
             {/* +270% — col 1, spans all 3 rows on desktop */}
             <EfficiencyCard className="lg:col-start-1 lg:row-start-1 lg:row-span-3" />
@@ -368,7 +368,7 @@ function WorldwideCard({ className = "" }: { className?: string }) {
             {FLAGS.map((flag) => (
               <span
                 key={flag.src}
-                className="relative inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-white ring-2 ring-[#fffbf4]"
+                className="relative inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-full lg ring-2 ring-[#fffbf4]"
               >
                 <img
                   src={flag.src}

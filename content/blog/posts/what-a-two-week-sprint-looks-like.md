@@ -23,11 +23,11 @@ This post walks through those ten days in order, so you know exactly what to exp
 type: stats
 title: The sprint in four numbers
 stats:
-  - value: "10"
-    label: working days from locked scope to live release
+  - value: "10 days"
+    label: of work, from locked scope to live release
   - value: "1 page"
     label: statement of work, with risks named and priced
-  - value: "48 h"
+  - value: "48 hours"
     label: to get any re-scope back on your desk
   - value: "2 weeks"
     label: of guardrails after launch, included

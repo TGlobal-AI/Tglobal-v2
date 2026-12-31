@@ -130,7 +130,7 @@ export default function WorkCTA() {
         </ScrubScale>
 
         <p className="mt-7 max-w-[60ch] text-balance text-base leading-[1.55] text-foreground-mid sm:mt-10 sm:text-lg lg:text-xl">
-          You scrolled through ten engagements. End of the loop, start of
+          You scrolled through twelve engagements. End of the loop, start of
           yours. Send a one-paragraph problem statement and a plan comes
           back inside 48 hours.
         </p>
