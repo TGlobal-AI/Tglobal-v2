@@ -194,7 +194,9 @@ function renderMarkdown(markdown: string): { segments: PostSegment[]; toc: TocEn
         if (token.lang?.trim() === "viz") {
           const data = matter(`---\n${token.text}\n---\n`).data;
           try {
-            figures.push(toFigure(data));
+            const figure = toFigure(data);
+            if (figure.type === "visual") checkLocalImage(figure.image);
+            figures.push(figure);
           } catch (e) {
             throw new Error(`viz block ${figures.length + 1}: ${(e as Error).message}`);
           }

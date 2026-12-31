@@ -27,7 +27,45 @@ const GRAIN =
 const SERIF = { fontFamily: "var(--font-instrument-serif), Georgia, serif" } as const;
 const MONO = { fontFamily: "var(--font-mono), 'JetBrains Mono', monospace" } as const;
 
-type CoverPost = Pick<PostMeta, "slug" | "tags" | "cover" | "accent">;
+type CoverPost = Pick<PostMeta, "slug" | "tags" | "cover" | "accent"> & { readonly title?: string };
+
+/* Poster overlay: brand chip top-left, topic + headline on a frosted
+   panel bottom-left, sized to the frame with container units so it
+   reads the same on a small card and a full-width hero. Decorative
+   (aria-hidden): the real heading is always next to it. */
+function PosterOverlay({ post }: { post: CoverPost }) {
+  if (!post.title) return null;
+  const at = post.accent ? post.title.indexOf(post.accent) : -1;
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between p-[4cqw]">
+      <span
+        className="inline-flex w-fit items-center gap-[1cqw] rounded-full bg-white/85 px-[2.2cqw] py-[1cqw] text-[max(10px,1.6cqw)] font-semibold uppercase tracking-[0.14em] text-foreground shadow-sm backdrop-blur"
+        style={MONO}
+      >
+        <span className="h-[max(5px,0.9cqw)] w-[max(5px,0.9cqw)] rounded-full bg-primary" />
+        TGlobal · Blog
+      </span>
+      <div className="w-[min(78%,640px)] rounded-[max(12px,2.4cqw)] border border-white/80 bg-white/78 p-[3cqw] shadow-[0_20px_60px_-30px_rgba(14,10,30,0.45)] backdrop-blur-xl">
+        <p className="text-[max(9px,1.5cqw)] uppercase tracking-[0.16em] text-primary" style={MONO}>
+          {post.tags.slice(0, 2).join(" · ") || "Notes"}
+        </p>
+        <p className="mt-[1.2cqw] text-[max(15px,4.4cqw)] font-semibold leading-[1.05] tracking-[-0.035em] text-foreground">
+          {at < 0 ? (
+            post.title
+          ) : (
+            <>
+              {post.title.slice(0, at)}
+              <em className="font-normal italic text-[#6b5ce7]" style={SERIF}>
+                {post.accent}
+              </em>
+              {post.title.slice(at + (post.accent?.length ?? 0))}
+            </>
+          )}
+        </p>
+      </div>
+    </div>
+  );
+}
 
 function hash(text: string): number {
   let h = 2166136261;
@@ -93,6 +131,7 @@ export default function PostCover({
   className = "",
   aspect = "aspect-[16/10]",
   radius = "rounded-[20px]",
+  poster = false,
 }: {
   post: CoverPost;
   preload?: boolean;
@@ -102,6 +141,8 @@ export default function PostCover({
   aspect?: string;
   /** Tailwind radius class for the frame. */
   radius?: string;
+  /** Set the headline on the art (needs post.title). */
+  poster?: boolean;
 }) {
   const mounted = useMounted();
   const ref = useRef<HTMLDivElement>(null);
@@ -109,7 +150,7 @@ export default function PostCover({
   const scale = useTransform(scrollYProgress, [0, 0.5, 1], [1.08, 1, 1]);
 
   return (
-    <div ref={ref} className={`relative isolate overflow-hidden bg-foreground ${aspect} ${radius} ${className}`}>
+    <div ref={ref} className={`@container relative isolate overflow-hidden bg-foreground ${aspect} ${radius} ${className}`}>
       <motion.div
         className="absolute inset-0"
         style={{ scale: mounted ? scale : 1, transformOrigin: "center", willChange: "transform" }}
@@ -133,6 +174,7 @@ export default function PostCover({
           <GeneratedCover post={post} />
         )}
       </motion.div>
+      {poster && post.cover ? <PosterOverlay post={post} /> : null}
       {/* Hairline inner frame, same as the /work covers. */}
       <div
         aria-hidden
