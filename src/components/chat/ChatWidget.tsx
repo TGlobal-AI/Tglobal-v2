@@ -190,10 +190,10 @@ export default function ChatWidget() {
             {...panelMotion}
             transition={{ type: "spring", stiffness: 380, damping: 32 }}
             style={{ transformOrigin: "bottom right" }}
-            className="lg fixed inset-x-2 bottom-2 top-16 z-[60] flex flex-col overflow-hidden rounded-[28px] sm:inset-x-auto sm:bottom-24 sm:right-6 sm:top-auto sm:h-[min(620px,calc(100dvh-8rem))] sm:w-[400px]"
+            className="fixed inset-x-2 bottom-2 top-16 z-[60] flex flex-col overflow-hidden rounded-[28px] border border-[#0e0a1e]/10 bg-white/[0.92] shadow-[0_32px_80px_-24px_rgba(14,10,30,0.45),0_0_0_1px_rgba(255,255,255,0.7)_inset] backdrop-blur-2xl backdrop-saturate-150 sm:inset-x-auto sm:bottom-24 sm:right-6 sm:top-auto sm:h-[min(620px,calc(100dvh-8rem))] sm:w-[400px]"
           >
             {/* Header */}
-            <header className="flex items-center gap-3 border-b border-white/50 px-4 py-3.5">
+            <header className="flex items-center gap-3 border-b border-[#0e0a1e]/[0.08] bg-white px-4 py-3.5">
               <span
                 aria-hidden
                 className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_8px_20px_-8px_rgba(75,40,255,0.7)]"
@@ -212,7 +212,7 @@ export default function ChatWidget() {
                 <button
                   type="button"
                   onClick={reset}
-                  className="grid h-9 w-9 place-items-center rounded-full text-muted transition-colors hover:bg-white/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="grid h-9 w-9 place-items-center rounded-full text-muted transition-colors hover:bg-[#f1edff] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   aria-label="Start a new conversation"
                 >
                   <RotateCcw className="h-4 w-4" />
@@ -224,7 +224,7 @@ export default function ChatWidget() {
                   setOpen(false);
                   launcherRef.current?.focus();
                 }}
-                className="grid h-9 w-9 place-items-center rounded-full text-muted transition-colors hover:bg-white/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="grid h-9 w-9 place-items-center rounded-full text-muted transition-colors hover:bg-[#f1edff] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 aria-label="Close chat"
               >
                 <X className="h-5 w-5" />
@@ -235,7 +235,7 @@ export default function ChatWidget() {
             <div
               ref={listRef}
               data-lenis-prevent
-              className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4"
+              className="flex-1 space-y-3 overflow-y-auto overscroll-contain bg-[#f7f5ff] px-4 py-4"
               aria-live="polite"
               aria-busy={busy}
             >
@@ -255,7 +255,7 @@ export default function ChatWidget() {
                         key={s}
                         type="button"
                         onClick={() => send(s)}
-                        className="lg-press rounded-full border border-white/70 bg-white/55 px-3.5 py-2 text-left text-[14px] text-foreground/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] transition-colors hover:bg-white/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="lg-press rounded-full border border-[#4b28ff]/20 bg-white px-3.5 py-2 text-left text-[14px] text-foreground/85 shadow-[0_4px_12px_-8px_rgba(75,40,255,0.5)] transition-colors hover:border-[#4b28ff]/40 hover:bg-[#f1edff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         {s}
                       </button>
@@ -270,7 +270,7 @@ export default function ChatWidget() {
                         "max-w-[85%] whitespace-pre-wrap break-words rounded-[20px] px-4 py-2.5 text-[15px] leading-relaxed",
                         t.role === "user"
                           ? "rounded-br-md text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_24px_-14px_rgba(75,40,255,0.9)]"
-                          : "rounded-bl-md border border-white/70 bg-white/65 text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]",
+                          : "rounded-bl-md border border-[#0e0a1e]/[0.08] bg-white text-foreground shadow-[0_6px_18px_-12px_rgba(14,10,30,0.35)]",
                       )}
                       style={t.role === "user" ? { background: "linear-gradient(140deg, #6a45ff, #4b28ff)" } : undefined}
                     >
@@ -296,13 +296,13 @@ export default function ChatWidget() {
 
             {/* Composer */}
             <form
-              className="border-t border-white/50 px-3 pb-3 pt-2.5"
+              className="border-t border-[#0e0a1e]/[0.08] bg-white px-3 pb-3 pt-2.5"
               onSubmit={(e) => {
                 e.preventDefault();
                 send(draft);
               }}
             >
-              <div className="flex items-end gap-2 rounded-[22px] border border-white/80 bg-white/70 p-1.5 pl-4 shadow-[inset_0_1px_2px_rgba(14,10,30,0.06)] focus-within:ring-2 focus-within:ring-primary/40">
+              <div className="flex items-end gap-2 rounded-[22px] border border-[#0e0a1e]/[0.12] bg-[#f7f5ff] p-1.5 pl-4 transition-colors focus-within:border-[#4b28ff]/50 focus-within:bg-white focus-within:ring-2 focus-within:ring-primary/25">
                 <label htmlFor="tg-chat-input" className="sr-only">
                   Your message
                 </label>
