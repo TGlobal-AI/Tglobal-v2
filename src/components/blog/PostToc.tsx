@@ -7,7 +7,7 @@ import type { TocEntry } from "@/lib/blog";
 /**
  * PostToc — sticky "On this page" card. The section being read is
  * marked with a violet bar and full ink, tracked with one
- * IntersectionObserver over the post's h2/h3 anchors. Before hydration
+ * scroll listener over the post's h2/h3 anchors. Before hydration
  * (and with JS off) it is a plain list of links.
  */
 export default function PostToc({ entries }: { entries: readonly TocEntry[] }) {
@@ -20,19 +20,28 @@ export default function PostToc({ entries }: { entries: readonly TocEntry[] }) {
     if (headings.length === 0) return;
 
     /* A heading counts as "current" once it passes the upper third of
-       the viewport; the last one past that line wins. */
-    const io = new IntersectionObserver(
-      () => {
-        let current: string | null = null;
-        for (const h of headings) {
-          if (h.getBoundingClientRect().top < window.innerHeight * 0.35) current = h.id;
-        }
-        setActive(current);
-      },
-      { rootMargin: "0px 0px -65% 0px", threshold: [0, 1] },
-    );
-    headings.forEach((h) => io.observe(h));
-    return () => io.disconnect();
+       the viewport; the last one past that line wins. Recomputed on
+       scroll (one rAF per frame) so jumps and fast scrolls stay right. */
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      let current: string | null = null;
+      for (const h of headings) {
+        if (h.getBoundingClientRect().top < window.innerHeight * 0.35) current = h.id;
+      }
+      setActive(current);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, [entries]);
 
   return (

@@ -13,15 +13,16 @@
  *     including the credit line.
  *
  *   node scripts/blog-image.mjs ai <post-slug> "<prompt>" [--name cover] [--seed 123]
- *     Generates a 16:9 image with FLUX.1 Krea [dev] on the public Hugging
- *     Face Space (no key needed), saves public/blog/<slug>/<name>.webp and
+ *     Generates a 16:9 image on free public Hugging Face Spaces (FLUX.1
+ *     Krea, then FLUX.1 schnell, then Qwen-Image; no key needed), saves public/blog/<slug>/<name>.webp and
  *     prints the frontmatter / Markdown to paste. Open the saved file and
  *     look at it; run again (new seed) if it is off. House style is in
  *     content/blog/README.md ("AI images").
  *
  * Only CC0 and public-domain-mark images are offered: free for
  * commercial use with no attribution required. We credit anyway.
- * FLUX.1 [dev] licence: outputs may be used commercially.
+ * Model licences: FLUX.1 [dev] outputs may be used commercially;
+ * FLUX.1 schnell and Qwen-Image are Apache-2.0.
  * DESIGN.md §IX amendment (2026-12-30) covers stock photos on /blog. */
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -156,7 +157,55 @@ const AI_STYLE =
   "Editorial 3D render, premium tech brand aesthetic, soft white to lilac gradient studio background, " +
   "violet and electric indigo glow accents, frosted glass and matte materials, softbox lighting, gentle reflections, " +
   "minimal composition with negative space, shallow depth of field. No text, no letters, no logos, no people, no screens.";
-const AI_SPACE = "https://mcp-tools-flux-1-krea-dev.hf.space/gradio_api";
+/* Free public Hugging Face Spaces, tried in order. Each has a daily
+   free-GPU allowance; when one is spent (or busy) the next one runs.
+   All three models allow commercial use of their outputs. */
+const AI_MODELS = [
+  {
+    name: "FLUX.1 Krea",
+    base: "https://mcp-tools-flux-1-krea-dev.hf.space/gradio_api",
+    endpoint: "infer",
+    data: (prompt, seed) => [prompt, seed ?? 0, seed === undefined, 1344, 768, 4.5, 28],
+  },
+  {
+    name: "FLUX.1 schnell",
+    base: "https://evalstate-flux1-schnell.hf.space/gradio_api",
+    endpoint: "infer",
+    data: (prompt, seed) => [prompt, seed ?? 0, seed === undefined, 1344, 768, 4],
+  },
+  {
+    name: "Qwen-Image",
+    base: "https://mcp-tools-qwen-image-fast.hf.space/gradio_api",
+    endpoint: "generate_image",
+    data: (prompt, seed) => [prompt, seed ?? 0, seed === undefined, "16:9", 1.0, 8],
+  },
+];
+
+async function runModel(model, prompt, seed) {
+  const start = await fetch(`${model.base}/call/${model.endpoint}`, {
+    method: "POST",
+    headers: { ...UA, "Content-Type": "application/json" },
+    body: JSON.stringify({ data: model.data(prompt, seed) }),
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!start.ok) throw new Error(`refused (${start.status})`);
+  const { event_id: eventId } = await start.json();
+  const stream = await fetch(`${model.base}/call/${model.endpoint}/${eventId}`, {
+    headers: UA,
+    signal: AbortSignal.timeout(300_000),
+  });
+  const text = await stream.text();
+  const last = text.split("\n").filter((l) => l.startsWith("data:")).pop() ?? "";
+  try {
+    const data = JSON.parse(last.slice(5));
+    const first = Array.isArray(data) ? data[0] : undefined;
+    const url = typeof first === "string" ? undefined : first?.url;
+    if (url) return url;
+  } catch {
+    /* fall through */
+  }
+  throw new Error("no image (free GPU allowance spent or queue busy)");
+}
 
 async function aiImage(args) {
   const [slug, prompt, ...rest] = args;
@@ -165,31 +214,24 @@ async function aiImage(args) {
     return i >= 0 ? rest[i + 1] : undefined;
   };
   const name = opt("--name") ?? "cover";
-  const seed = opt("--seed");
+  const seed = opt("--seed") !== undefined ? Number(opt("--seed")) : undefined;
   if (!slug || !prompt) throw new Error('usage: ai <post-slug> "<prompt>" [--name cover] [--seed 123]');
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error("slug must be kebab-case, matching the post file name");
   if (!/^[a-z0-9-]+$/.test(name)) throw new Error("--name must be lowercase letters, digits and dashes");
 
   const fullPrompt = `${prompt.trim().replace(/\.?$/, ".")} ${AI_STYLE}`;
-  const start = await fetch(`${AI_SPACE}/call/infer`, {
-    method: "POST",
-    headers: { ...UA, "Content-Type": "application/json" },
-    body: JSON.stringify({ data: [fullPrompt, seed ? Number(seed) : 0, !seed, 1344, 768, 4.5, 28] }),
-    signal: AbortSignal.timeout(30_000),
-  });
-  if (!start.ok) throw new Error(`Image service refused the request: ${start.status}`);
-  const { event_id: eventId } = await start.json();
-  const stream = await fetch(`${AI_SPACE}/call/infer/${eventId}`, { headers: UA, signal: AbortSignal.timeout(300_000) });
-  const text = await stream.text();
-  const last = text.split("\n").filter((l) => l.startsWith("data:")).pop();
   let url;
-  try {
-    const data = JSON.parse(last.slice(5));
-    url = Array.isArray(data) ? data[0]?.url : undefined;
-  } catch {
-    /* fall through to the error below */
+  let used;
+  for (const model of AI_MODELS) {
+    try {
+      url = await runModel(model, fullPrompt, seed);
+      used = model.name;
+      break;
+    } catch (e) {
+      console.error(`${model.name}: ${e.message}; trying the next model`);
+    }
   }
-  if (!url) throw new Error(`Generation failed (the free GPU queue may be busy; retry in a few minutes): ${text.slice(-300)}`);
+  if (!url) throw new Error("All image models are busy or out of free GPU time. Retry later, or use a photo (search/use).");
 
   const dir = join(ROOT, "public", "blog", slug);
   mkdirSync(dir, { recursive: true });
@@ -200,7 +242,7 @@ async function aiImage(args) {
     .toFile(out);
 
   const src = `/blog/${slug}/${name}.webp`;
-  const credit = "AI-generated image (FLUX.1 Krea)";
+  const credit = `AI-generated image (${used})`;
   console.log(`Saved ${src}  ${info.width}×${info.height}  ${(info.size / 1024).toFixed(0)} KB`);
   console.log(`Open ${out} and look at it before using it.\n`);
   console.log("As the cover, add to the frontmatter:\n");

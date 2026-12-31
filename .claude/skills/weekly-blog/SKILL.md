@@ -66,9 +66,15 @@ pillar, add it, then take it.
   `cover`: the site draws generated cover art. Never use an image from
   anywhere except this script.
 - **Optional inline image:** at most one, same process with `--name <word>`.
-- **Motion figures:** add one to three ```viz blocks where a sequence,
-  a set of numbers or a handover reads faster as a diagram. Every value in a
-  figure follows the fact rules below. Quote any text containing a comma.
+- **Figures (make it visual):** the post must not read as a wall of text.
+  Give most `##` sections a ```viz figure: one `stats` or `timeline`, two to
+  five `visual` section posters (each with its own AI image made with
+  `node scripts/blog-image.mjs ai <slug> "<subject>" --name <section>`, then
+  opened and checked), and a `compare` or `steps` figure where it fits.
+  Points stay under ten words and only repeat what the text says. Every value
+  follows the fact rules below. Quote any text containing a comma or colon.
+  If image generation is out of free GPU time, retry later in the run; if it
+  still fails, use `stats`/`steps`/`compare` figures instead of `visual`.
 
 ## 4. Check it before anything else
 

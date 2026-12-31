@@ -7,8 +7,9 @@ import { AnimateIn, NumberTicker } from "@/components/primitives";
 
 import type { BlogFigure, StatsFigure, StepsFigure, TimelineFigure } from "@/lib/blogFigures";
 import { threshold, useReadProgress } from "./useReadProgress";
+import { Compare, Visual } from "./VisualFigures";
 
-/* The three ```viz figure types a post can use (see src/lib/blogFigures.ts).
+/* The ```viz figure types a post can use (see src/lib/blogFigures.ts).
  * Every word is DOM text rendered on the server (DESIGN.md §VIII.2); the
  * motion only changes emphasis, never creates content. */
 
@@ -231,5 +232,9 @@ export default function BlogFigureView({ figure }: { figure: BlogFigure }) {
       return <Steps figure={figure} />;
     case "stats":
       return <Stats figure={figure} />;
+    case "visual":
+      return <Visual figure={figure} />;
+    case "compare":
+      return <Compare figure={figure} />;
   }
 }

@@ -217,7 +217,7 @@ export default async function BlogPostPage({ params }: PageProps) {
           <AnimateIn as="div" y={28} delay={0.08} className="mx-auto w-full max-w-[1180px] px-6 sm:px-10">
             <figure className="m-0">
               <div className="rounded-[30px] border border-white bg-white p-1.5 shadow-[0_40px_90px_-45px_rgba(75,40,255,0.55)] sm:p-2">
-                <PostCover post={post} preload radius="rounded-[24px]" aspect="aspect-[16/9]" sizes="(min-width: 1180px) 1120px, 100vw" />
+                <PostCover post={post} preload poster radius="rounded-[24px]" aspect="aspect-[16/9]" sizes="(min-width: 1180px) 1120px, 100vw" />
               </div>
               {post.cover ? (
                 <figcaption className="mt-3 text-center text-[11px] tracking-[0.06em] text-tertiary" style={MONO}>

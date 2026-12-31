@@ -65,12 +65,13 @@ function FeaturedCard({ post }: { post: BrowserPost }) {
           <PostCover
             post={post}
             preload
+            poster
             radius="rounded-none"
             aspect="aspect-[16/9] lg:aspect-auto lg:h-full lg:min-h-[420px]"
             className="transition-transform duration-700 ease-out group-hover:scale-[1.02]"
             sizes="(min-width: 1024px) 700px, 100vw"
           />
-          <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground shadow-sm backdrop-blur">
+          <span className="absolute right-4 top-4 z-20 inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground shadow-sm backdrop-blur">
             <span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
             Latest
           </span>
@@ -103,6 +104,7 @@ export function PostGridCard({ post, headingLevel = "h3" }: { post: BrowserPost;
       >
         <PostCover
           post={post}
+          poster
           radius="rounded-none"
           aspect="aspect-[16/9]"
           sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"

@@ -101,7 +101,7 @@ the build fails on a missing file or missing alt text.
 
 Turn a sequence, a set of numbers or a handover into a diagram that fills
 as the reader scrolls through it. Write a fenced block with the language
-`viz` and YAML inside; no code needed. Three types:
+`viz` and YAML inside; no code needed. Five types:
 
 ````markdown
 ```viz
@@ -130,10 +130,37 @@ stats:
   - value: "48 h"
     label: to get any re-scope back on your desk
 ```
+
+```viz
+type: visual              # section poster: AI art + title + 1–5 key points
+eyebrow: Week one         # optional small label
+title: From empty branch to a working slice
+image: /blog/<slug>/week-one.webp   # make it with: node scripts/blog-image.mjs ai <slug> "..." --name week-one
+alt: What the image shows
+points:
+  - "Mon: the spec turns into tickets and branches"
+  - "Fri: five-minute demo on staging"
+caption: AI-generated image
+```
+
+```viz
+type: compare             # two columns, e.g. what AI does vs what people do
+title: Who does what
+columns:                  # exactly 2 columns, 1–6 items each
+  - label: AI drafts
+    items:
+      - The first draft of most of the code
+  - label: Senior engineers decide
+    items:
+      - "Review, test and sign every merge"
+```
 ````
 
-Use one to three figures per post, where they make the point faster than
-prose. Every number in a figure follows the same fact rules as the text. A
+Posts should read visually: give most `##` sections a figure, and use a
+`visual` (with its own AI image) for the sections a reader would skim
+for. A good post has one stats or timeline figure, two to five visuals and,
+where it fits, a compare or steps figure. Keep points short (under ten
+words each) and only say what the text around them says. Every number in a figure follows the same fact rules as the text. A
 malformed block (wrong type, missing field, unquoted comma that creates an
 extra key) fails the build with the exact problem.
 

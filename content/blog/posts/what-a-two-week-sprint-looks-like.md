@@ -37,7 +37,19 @@ stats:
 
 Every sprint starts from a statement of work that fits on one page. It names three things: the goal, the constraint, and what "shipped" means for this sprint. It also carries a risk log, with each risk named and priced.
 
-![A single frosted glass sheet etched with a few violet plan lines, pinned at one corner, floating over a lilac surface](/blog/what-a-two-week-sprint-looks-like/one-page-scope.webp "AI-generated image (FLUX.1 Krea)")
+```viz
+type: visual
+eyebrow: Before day one
+title: One page. Everything agreed.
+image: /blog/what-a-two-week-sprint-looks-like/one-page-scope.webp
+alt: A single frosted glass sheet etched with violet plan lines, pinned at one corner, floating over a lilac surface
+points:
+  - "The goal: what this sprint is for"
+  - "The constraint: what it has to fit inside"
+  - "What \"shipped\" means, in plain words"
+  - A risk log, each risk named and priced
+caption: AI-generated image (FLUX.1 Krea)
+```
 
 Fixed cost, fixed deadline, fixed scope. If something new comes up mid-sprint, it becomes the next sprint. It never becomes a surprise invoice. Any re-scope lands back on your desk within 48 hours.
 
@@ -64,27 +76,60 @@ groups:
 
 ## Week one: build the vertical slice
 
-The first week goes from an empty branch to a working slice running on staging.
+The first week goes from an empty branch to a working slice running on staging. Progress is posted every day, asynchronously, so you never need a status meeting to know where things stand.
 
-- **Monday: spec locks.** The spec turns into tickets and branches. Nothing in the scope moves after this.
-- **Tuesday: parallel push.** API and UI work run side by side, so neither waits on the other.
-- **Wednesday: tests green.** The day's progress is posted asynchronously, so you never need a status meeting to know where things stand.
-- **Thursday: hard stop on scope.** Anything that won't make the sprint is either locked in or explicitly moved to the next one.
-- **Friday: demo.** The slice runs on staging and we record a five-minute demo with real data. It is sent before you ask for it.
+```viz
+type: visual
+eyebrow: Week one
+title: From empty branch to a working slice
+image: /blog/what-a-two-week-sprint-looks-like/week-one.webp
+alt: A single glowing violet glass column slicing down through five stacked frosted layers
+points:
+  - "Mon: the spec turns into tickets and branches; scope stops moving"
+  - "Tue: API and UI built side by side, neither waits"
+  - "Wed: tests green"
+  - "Thu: hard stop on scope; extras move to the next sprint"
+  - "Fri: five-minute demo on staging with real data, sent before you ask"
+caption: AI-generated image
+```
 
 ## Week two: harden it and ship it
 
 The second week takes that slice from "works on staging" to "safe in production".
 
-- **Monday:** edge cases, performance work, and telemetry hooks.
-- **Tuesday:** code review, test coverage, and quality gates locked.
-- **Wednesday:** documentation written, the runbook updated, and a bug bash.
-- **Thursday:** deploy, behind a feature flag that controls the ramp.
-- **Friday:** live, reviewed, and ready for the next sprint.
+```viz
+type: visual
+eyebrow: Week two
+title: From "works on staging" to "safe in production"
+image: /blog/what-a-two-week-sprint-looks-like/week-two.webp
+alt: A polished glass cube under a glowing transparent violet dome, with a small glass switch turned on beside it
+points:
+  - "Mon: edge cases, performance work and telemetry hooks"
+  - "Tue: code review, test coverage, quality gates locked"
+  - "Wed: docs written, runbook updated, bug bash"
+  - "Thu: deploy behind a feature flag that controls the ramp"
+  - "Fri: live, reviewed, ready for the next sprint"
+caption: AI-generated image
+```
 
 ## Where AI fits, and where it doesn't
 
 AI writes the first draft of most of the code. Senior engineers review, test and sign every merge. Nothing reaches production without a green pipeline and a human name on the review.
+
+```viz
+type: compare
+title: Who does what
+columns:
+  - label: AI drafts
+    items:
+      - The first draft of most of the code
+      - "Cheap first drafts, so the calendar holds"
+  - label: Senior engineers decide
+    items:
+      - "Review, test and sign every merge"
+      - Nothing ships without a green pipeline
+      - A human name on every review
+```
 
 That split is the reason the calendar above holds. The first draft is cheap, so the expensive time goes on review, testing and production safety.
 
@@ -112,6 +157,33 @@ After launch: Friday deploy, Sunday on-call, and two weeks of guardrails. Includ
 
 You can. Give two weeks' notice between sprints and there is no cancellation penalty. You keep everything listed above, and because it lives in your accounts from day one, there is nothing to hand back.
 
+```viz
+type: visual
+eyebrow: No lock-in
+title: Stop whenever you want
+image: /blog/what-a-two-week-sprint-looks-like/stop.webp
+alt: A two-tier frosted glass podium with a glass sphere, a small cube and a thin glowing ring on a lilac background
+points:
+  - "Two weeks' notice between sprints"
+  - No cancellation penalty
+  - "You keep everything: it is already in your accounts"
+caption: AI-generated image
+```
+
 ## Next step
 
 Send us three things: the goal, the constraint, and what "shipped" means to you. You'll get a fixed-cost, two-week sprint plan back within 48 hours.
+
+```viz
+type: visual
+eyebrow: Next step
+title: Three answers, one plan in 48 hours
+image: /blog/what-a-two-week-sprint-looks-like/next-step.webp
+alt: Three floating frosted glass cards joined by a thin violet line of light that leads to a glowing indigo sphere
+points:
+  - Your goal
+  - Your constraint
+  - "What \"shipped\" means to you"
+  - "Back within 48 hours: a fixed-cost, two-week sprint plan"
+caption: AI-generated image
+```

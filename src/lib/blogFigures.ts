@@ -43,9 +43,29 @@ export interface StatsFigure {
   readonly stats: readonly { readonly value: string; readonly label: string }[];
 }
 
-export type BlogFigure = TimelineFigure | StepsFigure | StatsFigure;
+/** A section poster: AI art with the section's key points set on it. */
+export interface VisualFigure {
+  readonly type: "visual";
+  readonly title: string;
+  readonly caption?: string;
+  readonly eyebrow?: string;
+  /** Self-hosted image under /public, e.g. /blog/<slug>/week-one.webp. */
+  readonly image: string;
+  readonly alt: string;
+  readonly points: readonly string[];
+}
 
-export const FIGURE_TYPES = ["timeline", "steps", "stats"] as const;
+/** Two columns side by side, e.g. what AI does vs what people do. */
+export interface CompareFigure {
+  readonly type: "compare";
+  readonly title?: string;
+  readonly caption?: string;
+  readonly columns: readonly { readonly label: string; readonly items: readonly string[] }[];
+}
+
+export type BlogFigure = TimelineFigure | StepsFigure | StatsFigure | VisualFigure | CompareFigure;
+
+export const FIGURE_TYPES = ["timeline", "steps", "stats", "visual", "compare"] as const;
 
 type Raw = Record<string, unknown>;
 
@@ -82,7 +102,11 @@ function list(v: unknown, where: string, min: number, max: number): Raw[] {
 export function toFigure(raw: unknown): BlogFigure {
   if (!raw || typeof raw !== "object") throw new Error("viz block is empty");
   const r = raw as Raw;
-  only(r, ["type", "title", "caption", "groups", "steps", "stats"], "viz block");
+  only(
+    r,
+    ["type", "title", "caption", "groups", "steps", "stats", "eyebrow", "image", "alt", "points", "columns"],
+    "viz block",
+  );
   const title = optStr(r.title, "title");
   const caption = optStr(r.caption, "caption");
 
@@ -122,6 +146,36 @@ export function toFigure(raw: unknown): BlogFigure {
           value: str(s.value, `stats[${i}].value`),
           label: str(s.label, `stats[${i}].label`),
         })),
+      };
+    case "visual": {
+      if (!Array.isArray(r.points) || r.points.length < 1 || r.points.length > 5) {
+        throw new Error("points must be a list of 1–5 short lines");
+      }
+      return {
+        type: "visual",
+        title: str(r.title, "title"),
+        caption,
+        eyebrow: optStr(r.eyebrow, "eyebrow"),
+        image: str(r.image, "image"),
+        alt: str(r.alt, "alt"),
+        points: r.points.map((p, i) => str(p, `points[${i}]`)),
+      };
+    }
+    case "compare":
+      return {
+        type: "compare",
+        title,
+        caption,
+        columns: list(r.columns, "columns", 2, 2).map((c, ci) => {
+          only(c, ["label", "items"], `columns[${ci}]`);
+          if (!Array.isArray(c.items) || c.items.length < 1 || c.items.length > 6) {
+            throw new Error(`columns[${ci}].items must be a list of 1–6 lines`);
+          }
+          return {
+            label: str(c.label, `columns[${ci}].label`),
+            items: c.items.map((it, ii) => str(it, `columns[${ci}].items[${ii}]`)),
+          };
+        }),
       };
     default:
       throw new Error(`type must be one of: ${FIGURE_TYPES.join(", ")}`);
