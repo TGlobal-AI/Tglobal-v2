@@ -1,26 +1,28 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { MotionConfig } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { cn } from "@/lib/cn";
+import { BuildVisual, IdeaVisual, LaunchVisual } from "./HowVisuals";
 
 
 const STEPS = [
   {
     title: "Define Your Idea",
     body: "Start with intent, not complexity. Describe what you want to build (from features to workflows) and Tglobal translates it into a structured product blueprint.",
-    img: "/how-it-works/illust-1.svg",
+    Visual: IdeaVisual,
   },
   {
     title: "Our team + AI Builds the System",
     body: "Tglobal generates architecture, code, and core logic in one continuous flow, eliminating manual setup and reducing development time drastically.",
-    img: "/how-it-works/illust-2.svg",
+    Visual: BuildVisual,
   },
   {
     title: "Launch and Evolve",
     body: "Deploy instantly and iterate continuously. Your product adapts, improves, and scales with AI-driven updates.",
-    img: "/how-it-works/illust-3.svg",
+    Visual: LaunchVisual,
   },
 ] as const;
 
@@ -76,23 +78,22 @@ export default function HowGlass() {
           </p>
         </div>
 
-        <ol className="mt-10 grid gap-4 sm:gap-5 md:grid-cols-3">
-          {STEPS.map((s, i) => (
-            <li key={s.title} className="gm gm-lift flex flex-col overflow-hidden rounded-[32px]">
-              <div className="relative grid aspect-[4/3] place-items-center bg-white/35 p-6">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={s.img} alt="" className="max-h-full w-auto" />
-                <span className="gl absolute left-4 top-4 grid h-10 w-10 place-items-center rounded-full text-[15px] font-semibold text-foreground">
-                  {i + 1}
-                </span>
-              </div>
-              <div className="p-6 pt-5">
-                <h3 className="text-[21px] font-medium leading-tight tracking-[-0.02em] text-foreground">{s.title}</h3>
-                <p className="mt-2 text-[15px] leading-snug text-foreground/65">{s.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <MotionConfig reducedMotion="user">
+          <ol className="mt-10 grid gap-4 sm:gap-5 lg:grid-cols-3">
+            {STEPS.map((s, i) => (
+              <li key={s.title} className="gm gm-lift flex flex-col overflow-hidden rounded-[32px]">
+                <div className="m-2 mb-0 flex min-h-[250px] items-center rounded-[26px] bg-[linear-gradient(160deg,rgba(255,255,255,0.55),rgba(236,231,255,0.55))] px-5 py-6">
+                  <s.Visual />
+                </div>
+                <div className="p-6 pt-5">
+                  <p className="text-[13px] font-semibold text-primary">Step {i + 1}</p>
+                  <h3 className="mt-1 text-[21px] font-medium leading-tight tracking-[-0.02em] text-foreground">{s.title}</h3>
+                  <p className="mt-2 text-[15px] leading-snug text-foreground/65">{s.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </MotionConfig>
 
         <div className="mt-20 grid gap-6 lg:grid-cols-2 lg:items-end">
           <h2 className="text-[clamp(34px,4.6vw,64px)] font-medium leading-[0.98] tracking-[-0.04em] text-foreground">

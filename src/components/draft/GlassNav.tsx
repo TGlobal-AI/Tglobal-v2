@@ -46,12 +46,13 @@ export default function GlassNav() {
   return (
     <>
       <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3 sm:pt-4">
-        <motion.nav
+        {/* No framer "layout" here: its scale transforms smear the glass
+            and its shadow on iOS Safari, leaving a ghost pill under the bar. */}
+        <nav
           aria-label="Main"
-          layout
-          transition={{ type: "spring", stiffness: 420, damping: 36 }}
           className={cn(
-            "gl pointer-events-auto flex items-center rounded-full",
+            "gl pointer-events-auto flex items-center rounded-full transition-[padding,gap] duration-300",
+            "shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.95),inset_0_0_16px_rgba(255,255,255,0.25),0_10px_30px_-14px_rgba(14,10,30,0.22)]",
             compact ? "gap-2 py-1.5 pl-3 pr-1.5" : "gap-4 py-2 pl-5 pr-2",
           )}
         >
@@ -92,7 +93,7 @@ export default function GlassNav() {
           >
             Start Building
           </Link>
-        </motion.nav>
+        </nav>
       </header>
 
       {/* Phone tab bar */}

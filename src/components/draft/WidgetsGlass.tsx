@@ -14,12 +14,21 @@ const FLAGS = [
   { src: "/flags/8.svg", alt: "Bangladesh" },
 ] as const;
 
+/* The tools we build with, drawn like app icons on a home screen.
+   Logos are self-hosted (CSP); the two /integrations files carry their
+   own round plate, so they are scaled up to clip it. */
 const TOOLS = [
-  { src: "/integrations/1.svg", alt: "Google" },
-  { src: "/integrations/2.svg", alt: "Figma" },
-  { src: "/integrations/3.svg", alt: "AWS" },
+  { src: "/tools/claude.svg", name: "Claude" },
+  { src: "/tools/cursor.svg", name: "Cursor" },
+  { src: "/tools/githubcopilot.svg", name: "Copilot" },
+  { src: "/tools/googlegemini.svg", name: "Gemini" },
+  { src: "/tools/n8n.svg", name: "n8n" },
+  { src: "/integrations/2.svg", name: "Figma", plate: true },
+  { src: "/tools/linear.svg", name: "Linear" },
+  { src: "/tools/supabase.svg", name: "Supabase" },
+  { src: "/tools/vercel.svg", name: "Vercel" },
+  { src: "/integrations/3.svg", name: "AWS", plate: true },
 ] as const;
-
 
 function Big({ children, tone }: { children: React.ReactNode; tone: string }) {
   return (
@@ -64,20 +73,23 @@ export default function WidgetsGlass() {
 
         {/* medium */}
         <article className="gm gm-lift col-span-2 flex flex-col justify-between gap-6 rounded-[32px] p-6 sm:p-7">
-          <div className="flex items-center gap-2">
-            {TOOLS.map((t, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                key={t.alt}
-                src={t.src}
-                alt={t.alt}
-                width={56}
-                height={56}
-                className="h-14 w-14 rounded-[18px] shadow-[0_10px_24px_-14px_rgba(14,10,30,0.5)]"
-                style={{ transform: `rotate(${(i - 1) * 6}deg)` }}
-              />
+          <ul className="grid grid-cols-5 gap-x-2 gap-y-4">
+            {TOOLS.map((t) => (
+              <li key={t.name} className="flex flex-col items-center gap-1.5">
+                <span className="grid h-12 w-12 place-items-center overflow-hidden rounded-[14px] bg-white shadow-[inset_0_0_0_1px_rgba(14,10,30,0.06),0_8px_18px_-12px_rgba(14,10,30,0.45)] sm:h-14 sm:w-14 sm:rounded-[16px]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={t.src}
+                    alt=""
+                    width={28}
+                    height={28}
+                    className={"plate" in t ? "h-full w-full scale-[1.35]" : "h-6 w-6 sm:h-7 sm:w-7"}
+                  />
+                </span>
+                <span className="text-[11px] font-medium text-foreground/70 sm:text-[12px]">{t.name}</span>
+              </li>
             ))}
-          </div>
+          </ul>
           <div>
             <h3 className="text-[clamp(22px,2.2vw,30px)] font-medium leading-tight tracking-[-0.02em] text-foreground">
               Seamless Workflow Integration
