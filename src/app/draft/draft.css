@@ -319,6 +319,90 @@
     z-index: -1;
   }
 
+  /* ── Extruded 3D numbers: stacked solid shadows in a darker shade ── */
+  .num-3d {
+    text-shadow:
+      0 1px 0 var(--d1),
+      0 2px 0 var(--d1),
+      0 3px 0 var(--d2),
+      0 4px 0 var(--d2),
+      0 5px 0 var(--d2),
+      0 8px 10px rgba(14, 10, 30, 0.18),
+      0 16px 28px rgba(14, 10, 30, 0.14);
+  }
+
+  /* ── Brand slab: glossy, raised card in primary ─────────────────── */
+  .gw-slab-tint {
+    color: #fff;
+    background: linear-gradient(170deg, #9a85ff 0%, #6a4bff 40%, #4b28ff 100%);
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.7),
+      inset 0 -8px 20px rgba(30, 8, 140, 0.45),
+      0 9px 0 #3215c4,
+      0 10px 0 rgba(20, 6, 90, 0.35),
+      0 40px 70px -24px rgba(75, 40, 255, 0.75);
+  }
+  .gw-slab-tint::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 48%;
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0));
+    pointer-events: none;
+  }
+  .gw-slab-tint::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 30%;
+    left: 0;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    transform: translateX(-160%) skewX(-16deg);
+    animation: btn-shine 6s ease-in-out infinite 1s;
+    pointer-events: none;
+  }
+
+  /* raised white tile (app icons, logos) */
+  .gw-tile {
+    background: linear-gradient(180deg, #ffffff, #f4f3fb);
+    box-shadow:
+      inset 0 1px 0 #fff,
+      inset 0 0 0 1px rgba(14, 10, 30, 0.05),
+      0 4px 0 rgba(176, 168, 232, 0.6),
+      0 14px 24px -12px rgba(20, 10, 70, 0.45);
+  }
+
+  /* ── Logo marquee ───────────────────────────────────────────── */
+  .gw-marquee {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .gw-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: gw-marquee var(--dur, 48s) linear infinite;
+  }
+  .gw-marquee-track.is-reverse { animation-direction: reverse; }
+  .gw-marquee:hover .gw-marquee-track { animation-play-state: paused; }
+  @keyframes gw-marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* marching dashes for "stitched" tool links */
+  .gw-march { animation: gw-march 1.4s linear infinite; }
+  @keyframes gw-march { to { stroke-dashoffset: -12; } }
+
+  /* stalled progress: stripes that keep moving while the bar doesn't */
+  .gw-stall {
+    background-image: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.35) 0 8px, transparent 8px 16px);
+    background-size: 22.6px 22.6px;
+    animation: gw-stall 1s linear infinite;
+  }
+  @keyframes gw-stall { to { background-position: 22.6px 0; } }
+
   .gw-scroll-snap {
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
@@ -329,7 +413,8 @@
 /* Accessibility fallbacks */
 @media (prefers-reduced-motion: reduce) {
   .gw-blob, .gw-hero-sweep, .btn-3d::after { animation: none; }
-  .gw-hero-sweep, .btn-3d::after { display: none; }
+  .gw-hero-sweep, .btn-3d::after, .gw-slab-tint::after { display: none; }
+  .gw-marquee-track, .gw-march, .gw-stall { animation: none; }
   .gl-press, .gm-lift { transition: none; }
   .gl-press:hover, .gm-lift:hover { transform: none; }
 }

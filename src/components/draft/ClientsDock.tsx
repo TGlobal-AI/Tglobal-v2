@@ -1,83 +1,106 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
-
+/* Clients as two rows of big raised glass tiles gliding in opposite
+   directions on a slightly tipped stage. Pauses on hover; on reduced
+   motion it becomes a still grid. Logos come from /brands/trim: the
+   originals trimmed of their big transparent margins. */
 const BRANDS = [
-  { name: "Skyline Elevators", src: "/brands/skyline.webp" },
-  { name: "MedCollect", src: "/brands/medcollect.webp" },
-  { name: "Odd Pieces", src: "/brands/odd-pieces.webp" },
-  { name: "RedPocket Mobile", src: "/brands/red-pocket.webp" },
-  { name: "Dell Technologies", src: "/brands/dell.webp" },
-  { name: "Aliste Technologies", src: "/brands/aliste.webp" },
-  { name: "Jumbl", src: "/brands/jumbl.webp" },
-  { name: "JIJIBAI", src: "/brands/jijibai.webp" },
-  { name: "Turpai", src: "/brands/turpai.webp" },
-  { name: "Radhey Fashions", src: "/brands/radhe-fashion.webp" },
-  { name: "AST (All Stop Trading)", src: "/brands/ast.webp" },
-  { name: "Ackermans", src: "/brands/ackermans.webp" },
-  { name: "Foot Locker", src: "/brands/foot-locker.webp" },
-  { name: "PUMA", src: "/brands/puma.webp" },
+  { name: "Skyline Elevators", src: "/brands/trim/skyline.webp" },
+  { name: "MedCollect", src: "/brands/trim/medcollect.webp", dim: true },
+  { name: "Odd Pieces", src: "/brands/trim/odd-pieces.webp", dim: true },
+  { name: "RedPocket Mobile", src: "/brands/trim/red-pocket.webp", dim: true },
+  { name: "Dell Technologies", src: "/brands/trim/dell.webp", dim: true },
+  { name: "Aliste Technologies", src: "/brands/trim/aliste.webp" },
+  { name: "Jumbl", src: "/brands/trim/jumbl.webp" },
+  { name: "JIJIBAI", src: "/brands/trim/jijibai.webp" },
+  { name: "Turpai", src: "/brands/trim/turpai.webp" },
+  { name: "Radhey Fashions", src: "/brands/trim/radhe-fashion.webp" },
+  { name: "AST (All Stop Trading)", src: "/brands/trim/ast.webp" },
+  { name: "Ackermans", src: "/brands/trim/ackermans.webp" },
+  { name: "Foot Locker", src: "/brands/trim/foot-locker.webp" },
+  { name: "PUMA", src: "/brands/trim/puma.webp" },
 ] as const;
 
-const BASE = 64;
-const PEAK = 104;
+type Brand = (typeof BRANDS)[number];
 
-function Tile({ mouseX, name, src, still }: { mouseX: MotionValue<number>; name: string; src: string; still: boolean }) {
-  const ref = useRef<HTMLLIElement>(null);
-  const dist = useTransform(mouseX, (x) => {
-    const r = ref.current?.getBoundingClientRect();
-    return r ? x - (r.left + r.width / 2) : Infinity;
-  });
-  const target = useTransform(dist, [-180, 0, 180], [BASE, PEAK, BASE], { clamp: true });
-  const size = useSpring(target, { stiffness: 380, damping: 26, mass: 0.2 });
+const ROW_A = BRANDS.slice(0, 7);
+const ROW_B = BRANDS.slice(7);
 
+function LogoTile({ b, hidden = false }: { b: Brand; hidden?: boolean }) {
   return (
-    <motion.li
-      ref={ref}
-      style={still ? { width: BASE, height: BASE } : { width: size, height: size }}
-      className="group relative shrink-0"
+    <li
+      aria-hidden={hidden || undefined}
+      className="gw-tile group relative mx-2.5 grid h-[96px] w-[190px] shrink-0 place-items-center overflow-hidden rounded-[26px] transition-transform duration-300 hover:-translate-y-1.5 hover:scale-[1.04] sm:mx-3 sm:h-[120px] sm:w-[240px]"
     >
-      <span className="block h-full w-full overflow-hidden rounded-[24%] bg-white shadow-[inset_0_1px_0_#fff,0_10px_20px_-12px_rgba(14,10,30,0.5)] ring-1 ring-black/5">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt={name} className="h-full w-full object-contain p-[12%]" loading="lazy" />
-      </span>
-      {/* label bubble, like the Dock's */}
-      <span className="gl pointer-events-none absolute -top-10 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1 text-[12px] font-medium text-foreground opacity-0 transition-opacity group-hover:opacity-100 sm:block">
-        {name}
-      </span>
-    </motion.li>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={b.src}
+        alt={hidden ? "" : b.name}
+        loading="lazy"
+        className={`max-h-[52%] max-w-[76%] object-contain ${"dim" in b ? "[filter:brightness(0.35)_contrast(1.4)]" : ""}`}
+      />
+      <span aria-hidden className="pointer-events-none absolute inset-x-3 top-1 h-1/3 rounded-[20px] bg-gradient-to-b from-white/80 to-white/0" />
+    </li>
+  );
+}
+
+function Row({ items, reverse, dur }: { items: readonly Brand[]; reverse?: boolean; dur: string }) {
+  return (
+    <div className="gw-marquee overflow-hidden py-4">
+      <ul
+        aria-label="Selected clients"
+        className={`gw-marquee-track ${reverse ? "is-reverse" : ""}`}
+        style={{ ["--dur" as string]: dur }}
+      >
+        {items.map((b) => (
+          <LogoTile key={b.name} b={b} />
+        ))}
+        {/* second copy for a seamless loop */}
+        {items.map((b) => (
+          <LogoTile key={`${b.name}-copy`} b={b} hidden />
+        ))}
+      </ul>
+    </div>
   );
 }
 
 export default function ClientsDock() {
-  const mouseX = useMotionValue(Infinity);
-  const reduce = !!useReducedMotion();
+  const reduce = useReducedMotion();
 
   return (
-    <section aria-labelledby="clients-h" className="relative z-10 mx-auto w-full max-w-[1320px] px-5 py-16 sm:px-8 lg:py-24">
-      <p className="text-center text-[15px] font-semibold text-primary">
-        Our work
-      </p>
-      <h2 id="clients-h" className="mt-3 text-center text-[clamp(34px,4.6vw,64px)] font-medium leading-[0.98] tracking-[-0.04em] text-foreground">
-        A few satisfied clients
-      </h2>
-
-      <div className="mt-14 flex justify-center">
-        <div className="gw-scroll-snap max-w-full overflow-x-auto pt-14">
-          <ul
-            aria-label="Selected clients"
-            onMouseMove={(e) => mouseX.set(e.clientX)}
-            onMouseLeave={() => mouseX.set(Infinity)}
-            className="gl mx-auto flex h-[92px] w-max items-end gap-3 rounded-[30px] px-4 pb-3.5"
-          >
-            {BRANDS.map((b) => (
-              <Tile key={b.name} mouseX={mouseX} name={b.name} src={b.src} still={reduce} />
-            ))}
-          </ul>
-        </div>
+    <section aria-labelledby="clients-h" className="relative z-10 w-full py-16 lg:py-24">
+      <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
+        <p className="text-center text-[15px] font-semibold text-primary">Our work</p>
+        <h2
+          id="clients-h"
+          className="mt-3 text-center text-[clamp(34px,4.6vw,64px)] font-medium leading-[0.98] tracking-[-0.04em] text-foreground"
+        >
+          A few satisfied clients
+        </h2>
       </div>
+
+      {reduce ? (
+        <ul aria-label="Selected clients" className="mx-auto mt-12 flex max-w-[1320px] flex-wrap justify-center gap-y-5 px-5">
+          {BRANDS.map((b) => (
+            <LogoTile key={b.name} b={b} />
+          ))}
+        </ul>
+      ) : (
+        <motion.div
+          className="mt-12 [perspective:1400px]"
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <div className="[transform:rotateX(14deg)] [transform-style:preserve-3d]">
+            <Row items={ROW_A} dur="46s" />
+            <Row items={ROW_B} dur="52s" reverse />
+          </div>
+        </motion.div>
+      )}
     </section>
   );
 }
