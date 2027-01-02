@@ -87,11 +87,11 @@ export default function GlassNav() {
           <Link
             href="#book-a-call"
             className={cn(
-              "gl-tint gl-press hidden items-center rounded-full font-medium sm:inline-flex",
+              "btn-3d hidden sm:inline-flex",
               compact ? "h-10 px-4 text-[15px]" : "h-11 px-5 text-[16px]",
             )}
           >
-            Start Building
+            <span>Start Building</span>
           </Link>
         </nav>
       </header>
