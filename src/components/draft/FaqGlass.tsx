@@ -6,8 +6,6 @@ import { ChevronRight } from "lucide-react";
 
 import { FAQ_ITEMS } from "@/components/faq-data";
 
-const MONO = { fontFamily: "var(--font-mono), 'JetBrains Mono', monospace" } as const;
-const SERIF = { fontFamily: "var(--font-instrument-serif), serif" } as const;
 
 /* FAQ as an iOS Settings "inset grouped" list: one frosted group,
    hairline separators, a chevron that turns as the row opens. */
@@ -17,16 +15,11 @@ export default function FaqGlass() {
   return (
     <section id="faq" className="relative z-10 mx-auto grid w-full max-w-[1320px] scroll-mt-28 gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:py-24">
       <div>
-        <p className="text-[13px] font-medium uppercase tracking-[0.18em] text-foreground/55" style={MONO}>
-          Frequently Asked
+        <p className="text-[15px] font-semibold text-primary">
+          Frequently asked
         </p>
         <h2 className="mt-3 text-[clamp(36px,4.6vw,64px)] font-medium leading-[1] tracking-[-0.04em] text-foreground">
-          Questions buyers ask{" "}
-          <em className="not-italic">
-            <span className="italic text-primary" style={SERIF}>
-              before a call.
-            </span>
-          </em>
+          Questions buyers ask before a call.
         </h2>
       </div>
 

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 
-import Footer from "@/components/Footer";
 import CapabilitiesGlass from "@/components/draft/CapabilitiesGlass";
 import ClientsDock from "@/components/draft/ClientsDock";
 import ClosingSheet from "@/components/draft/ClosingSheet";
 import FaqGlass from "@/components/draft/FaqGlass";
+import GlassFooter from "@/components/draft/GlassFooter";
 import GlassDefs from "@/components/draft/GlassDefs";
 import GlassNav from "@/components/draft/GlassNav";
 import HeroGlass from "@/components/draft/HeroGlass";
@@ -40,7 +40,7 @@ export default function GlassHomeDraft() {
       </main>
       {/* Bottom padding on phones so the floating tab bar never covers the footer. */}
       <div className="relative z-10 pb-24 sm:pb-0">
-        <Footer />
+        <GlassFooter />
       </div>
     </>
   );

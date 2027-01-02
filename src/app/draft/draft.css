@@ -3,8 +3,7 @@
    Two tiers, after Apple's HIG:
      • .gl-*  Liquid Glass: floating controls & navigation (sparingly)
      • .gm-*  standard materials: frosted content surfaces
-   The hero lens refracts for real in Chromium (SVG filter via
-   html.gl-refract); everything else is blur, saturation and light.
+   Everything is blur, saturation and light; no decoration for its own sake.
    ═══════════════════════════════════════════════════════════════ */
 
 @layer components {
@@ -110,29 +109,6 @@
     z-index: -1;
   }
 
-  /* Chromium: the hero lens really refracts (magnifies, with a fringe) */
-  html.gl-refract .gl-lens {
-    backdrop-filter: url(#gl-lens) saturate(150%);
-  }
-
-  /* ── The hero lens: clear glass bubble that magnifies ─────── */
-  .gl-lens {
-    position: absolute;
-    border-radius: 9999px;
-    -webkit-backdrop-filter: saturate(150%);
-    backdrop-filter: saturate(150%);
-    background:
-      radial-gradient(circle at 32% 22%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 22%),
-      radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0) 62%, rgba(255, 255, 255, 0.18) 100%);
-    box-shadow:
-      inset 0 2px 2px rgba(255, 255, 255, 0.95),
-      inset 0 -6px 14px rgba(255, 255, 255, 0.45),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.6),
-      inset 6px 0 10px -6px rgba(255, 80, 80, 0.5),
-      inset -6px 0 10px -6px rgba(60, 120, 255, 0.55),
-      0 18px 40px -16px rgba(14, 10, 30, 0.45);
-  }
-
   /* ── Standard material (content layer) ─────────────────────── */
   .gm {
     position: relative;
@@ -188,7 +164,6 @@
     backdrop-filter: none !important;
   }
   .gl-tint { background: #4b28ff !important; backdrop-filter: none !important; }
-  .gl-lens { display: none; }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .gl, .gl-clear, .gm { background: rgba(255, 255, 255, 0.94); }

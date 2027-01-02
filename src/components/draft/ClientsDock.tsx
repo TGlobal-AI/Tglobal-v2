@@ -3,7 +3,6 @@
 import { useRef } from "react";
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from "framer-motion";
 
-const MONO = { fontFamily: "var(--font-mono), 'JetBrains Mono', monospace" } as const;
 
 const BRANDS = [
   { name: "Skyline Elevators", src: "/brands/skyline.webp" },
@@ -58,8 +57,8 @@ export default function ClientsDock() {
 
   return (
     <section aria-labelledby="clients-h" className="relative z-10 mx-auto w-full max-w-[1320px] px-5 py-16 sm:px-8 lg:py-24">
-      <p className="text-center text-[13px] font-medium uppercase tracking-[0.18em] text-foreground/55" style={MONO}>
-        Our Work
+      <p className="text-center text-[15px] font-semibold text-primary">
+        Our work
       </p>
       <h2 id="clients-h" className="mt-3 text-center text-[clamp(34px,4.6vw,64px)] font-medium leading-[0.98] tracking-[-0.04em] text-foreground">
         A few satisfied clients

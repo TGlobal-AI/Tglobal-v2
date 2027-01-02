@@ -20,7 +20,6 @@ import {
 
 import { cn } from "@/lib/cn";
 
-const MONO = { fontFamily: "var(--font-mono), 'JetBrains Mono', monospace" } as const;
 
 const APPS: readonly { name: string; short: string; blurb: string; Icon: LucideIcon; c: [string, string] }[] = [
   { name: "Workforce Management", short: "Workforce", blurb: "Manage employees, attendance, productivity and operational workflows through centralized platforms.", Icon: Users, c: ["#7a5cf0", "#4b28ff"] },
@@ -43,8 +42,8 @@ export default function CapabilitiesGlass() {
 
   return (
     <section id="capabilities" className="relative z-10 mx-auto w-full max-w-[1320px] scroll-mt-28 px-5 py-16 sm:px-8 lg:py-24">
-      <p className="text-[13px] font-medium uppercase tracking-[0.18em] text-foreground/55" style={MONO}>
-        Our Capabilities
+      <p className="text-[15px] font-semibold text-primary">
+        Our capabilities
       </p>
       <p className="mt-3 text-[clamp(17px,1.4vw,20px)] text-foreground/65">We don&apos;t wire six tools together.</p>
       <h2 className="mt-1 text-[clamp(38px,5.4vw,76px)] font-medium leading-[0.98] tracking-[-0.04em] text-foreground">
@@ -100,7 +99,7 @@ export default function CapabilitiesGlass() {
               >
                 <app.Icon aria-hidden className="h-7 w-7" strokeWidth={1.9} />
               </span>
-              <p className="mt-5 text-[12px] font-medium uppercase tracking-[0.16em] text-foreground/50" style={MONO}>
+              <p className="mt-5 text-[12px] font-medium text-foreground/50">
                 {String(sel + 1).padStart(2, "0")} / 12
               </p>
               <h3 className="mt-1 text-[clamp(24px,2.4vw,32px)] font-medium leading-tight tracking-[-0.02em] text-foreground">

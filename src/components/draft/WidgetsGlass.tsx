@@ -20,13 +20,12 @@ const TOOLS = [
   { src: "/integrations/3.svg", alt: "AWS" },
 ] as const;
 
-const MONO = { fontFamily: "var(--font-mono), 'JetBrains Mono', monospace" } as const;
 
 function Big({ children, tone }: { children: React.ReactNode; tone: string }) {
   return (
     <p
-      className="bg-clip-text text-[40px] font-medium sm:text-[clamp(52px,6vw,84px)] leading-none tracking-[-0.05em] text-transparent"
-      style={{ backgroundImage: tone }}
+      className="text-[40px] font-medium leading-none tracking-[-0.05em] sm:text-[clamp(52px,6vw,84px)]"
+      style={{ color: tone }}
     >
       {children}
     </p>
@@ -36,14 +35,14 @@ function Big({ children, tone }: { children: React.ReactNode; tone: string }) {
 export default function WidgetsGlass() {
   return (
     <section aria-labelledby="results" className="relative z-10 mx-auto w-full max-w-[1320px] px-5 py-16 sm:px-8 lg:py-24">
-      <h2 id="results" className="mb-6 text-[13px] font-medium uppercase tracking-[0.18em] text-foreground/55" style={MONO}>
+      <h2 id="results" className="mb-6 text-[15px] font-semibold text-primary">
         Results that speak
       </h2>
 
       <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
         {/* small */}
         <article className="gm gm-lift flex aspect-square flex-col justify-between rounded-[32px] p-5 sm:p-6">
-          <Big tone="linear-gradient(135deg,#4b28ff,#bd70f6)">+270%</Big>
+          <Big tone="#4b28ff">+270%</Big>
           <div>
             <h3 className="text-[17px] font-semibold text-foreground">Increase in efficiency</h3>
             <p className="mt-1 hidden text-[14px] leading-snug text-foreground/65 sm:block">
@@ -54,7 +53,7 @@ export default function WidgetsGlass() {
 
         {/* small */}
         <article className="gm gm-lift flex aspect-square flex-col justify-between rounded-[32px] p-5 sm:p-6">
-          <Big tone="linear-gradient(135deg,#fc5038,#ff9a7a)">4X</Big>
+          <Big tone="#fc5038">4X</Big>
           <div>
             <h3 className="text-[17px] font-semibold text-foreground">Faster Development Time</h3>
             <p className="mt-1 hidden text-[14px] leading-snug text-foreground/65 sm:block">
@@ -92,7 +91,7 @@ export default function WidgetsGlass() {
         {/* small */}
         <article className="gm gm-lift flex aspect-square flex-col justify-between rounded-[32px] p-5 sm:p-6">
           <div>
-            <Big tone="linear-gradient(135deg,#00a656,#5fd39a)">98%</Big>
+            <Big tone="#00a656">98%</Big>
             <span className="mt-3 flex gap-0.5 text-[#f5b400]" aria-label="Five stars">
               {Array.from({ length: 5 }).map((_, i) => (
                 <Star key={i} aria-hidden className="h-4 w-4 fill-current" />

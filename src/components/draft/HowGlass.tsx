@@ -5,7 +5,6 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 
-const MONO = { fontFamily: "var(--font-mono), 'JetBrains Mono', monospace" } as const;
 
 const STEPS = [
   {
@@ -65,8 +64,8 @@ export default function HowGlass() {
   return (
     <section id="how" className="relative z-10 scroll-mt-28 py-16 lg:py-24">
       <div className="mx-auto w-full max-w-[1320px] px-5 sm:px-8">
-        <p className="text-[13px] font-medium uppercase tracking-[0.18em] text-foreground/55" style={MONO}>
-          How TGlobal Works
+        <p className="text-[15px] font-semibold text-primary">
+          How TGlobal works
         </p>
         <div className="mt-3 grid gap-6 lg:grid-cols-2 lg:items-end">
           <h2 className="text-[clamp(38px,5.4vw,76px)] font-medium leading-[0.98] tracking-[-0.04em] text-foreground">
@@ -120,10 +119,7 @@ export default function HowGlass() {
             <div className="relative grid aspect-[5/3] place-items-center p-5" style={{ background: `linear-gradient(160deg, ${s.c}26, ${s.c}0d)` }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`/services/illust-${i + 1}.svg`} alt="" className="max-h-full w-auto" />
-              <span
-                className="gl absolute left-4 top-4 rounded-full px-3 py-1 text-[12px] font-medium uppercase tracking-[0.14em] text-foreground/75"
-                style={MONO}
-              >
+              <span className="gl absolute left-4 top-4 rounded-full px-3 py-1 text-[13px] font-medium text-foreground/75">
                 Step {i + 1}
               </span>
             </div>

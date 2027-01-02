@@ -1,6 +1,5 @@
 import { AngularLogo, AwsLogo, BlankLogo, ChatGptLogo, GoogleLogo, NodeJsLogo } from "@/components/problem/brand-logos";
 
-const MONO = { fontFamily: "var(--font-mono), 'JetBrains Mono', monospace" } as const;
 
 /* Problem section: frosted content cards, with the answer card
    ("Enters TGlobal") in brand-tinted glass so it reads as the way out. */
@@ -9,8 +8,8 @@ export default function ProblemGlass() {
     <section id="problem" className="relative z-10 mx-auto w-full max-w-[1320px] scroll-mt-28 px-5 py-16 sm:px-8 lg:py-24">
       <div className="grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-end">
         <div>
-          <p className="text-[13px] font-medium uppercase tracking-[0.18em] text-foreground/55" style={MONO}>
-            Problem with Development Currently
+          <p className="text-[15px] font-semibold text-primary">
+            Problem with development currently
           </p>
           <h2 className="mt-3 text-[clamp(38px,5.4vw,76px)] font-medium leading-[0.98] tracking-[-0.04em] text-foreground">
             Building Software Is Still Too Slow
