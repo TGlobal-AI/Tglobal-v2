@@ -78,13 +78,15 @@ export default function SprintActivity() {
           py.set(0.5);
         }}
         style={reduce ? undefined : { rotateX: rx, rotateY: ry, transformStyle: "preserve-3d" }}
-        className="relative isolate overflow-hidden rounded-[34px] bg-[linear-gradient(180deg,rgba(255,255,255,0.82),rgba(246,244,255,0.7))] p-5 text-foreground shadow-[inset_0_1px_0_#fff,inset_0_0_0_1px_rgba(255,255,255,0.8),0_1px_2px_rgba(14,10,30,0.06),0_40px_80px_-34px_rgba(14,10,30,0.4)] backdrop-blur-[24px] backdrop-saturate-150 sm:p-6"
+        className="relative isolate overflow-hidden rounded-[34px] bg-[linear-gradient(160deg,rgba(216,232,255,0.9)_0%,rgba(236,240,255,0.82)_45%,rgba(238,230,255,0.8)_100%)] p-5 text-foreground shadow-[inset_0_1px_0_#fff,inset_0_0_0_1px_rgba(255,255,255,0.8),0_1px_2px_rgba(14,10,30,0.06),0_40px_80px_-34px_rgba(14,10,30,0.4)] backdrop-blur-[24px] backdrop-saturate-150 sm:p-6"
       >
         {/* same dot grid and reeded lines as the hero backdrop, plus
             light that follows the pointer */}
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-          <div className="gw-hero-dots opacity-70" />
-          <div className="gw-hero-reeds [background-size:58px_100%,58px_100%]" />
+          <div className="absolute -left-16 -top-16 h-56 w-56 rounded-full bg-[#5b8cff] opacity-35 blur-[60px]" />
+          <div className="absolute -bottom-20 -right-10 h-52 w-52 rounded-full bg-[#7ab8ff] opacity-30 blur-[60px]" />
+          <div className="gw-hero-dots opacity-80" />
+          <div className="gw-hero-reeds is-blue [background-size:58px_100%,58px_100%]" />
         </div>
         <motion.div aria-hidden className="pointer-events-none absolute inset-0 -z-10" style={{ background: sheen }} />
 
