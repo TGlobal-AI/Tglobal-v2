@@ -1,8 +1,23 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useAnimationFrame, useInView, useReducedMotion } from "framer-motion";
+import {
+  CreditCard,
+  Database,
+  KeyRound,
+  Layers,
+  Mail,
+  Search,
+  Server,
+  Smartphone,
+  TriangleAlert,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 
 import { AngularLogo, AwsLogo, ChatGptLogo, GoogleLogo, NodeJsLogo } from "@/components/problem/brand-logos";
+import LogoMark from "@/components/primitives/LogoMark";
 import { CountUp, Tilt } from "./Tilt3D";
 
 /* Problem section: frosted cards that each act out their problem
@@ -91,94 +106,255 @@ function StalledBar() {
   );
 }
 
-/* a system that keeps growing nodes and tangling its links */
-const NODES = [
-  { x: 50, y: 14 },
-  { x: 24, y: 46 },
-  { x: 50, y: 46 },
-  { x: 76, y: 46 },
-  { x: 12, y: 82 },
-  { x: 34, y: 82 },
-  { x: 56, y: 82 },
-  { x: 78, y: 82 },
-  { x: 92, y: 66 },
+/* Scaling: a live service map. It starts as a tidy app, then keeps
+   growing services and cross-wired dependencies until warnings pop up,
+   and loops. Coordinates live in a 160x100 box that matches the stage's
+   aspect ratio, so the SVG links and the HTML tiles line up exactly. */
+type Svc = { x: number; y: number; Icon: LucideIcon; c: string };
+const SVCS: readonly Svc[] = [
+  { x: 80, y: 14, Icon: Smartphone, c: "#4b28ff" },
+  { x: 80, y: 50, Icon: Server, c: "#4b28ff" },
+  { x: 30, y: 50, Icon: KeyRound, c: "#d8893e" },
+  { x: 36, y: 86, Icon: Database, c: "#2a9097" },
+  { x: 130, y: 50, Icon: CreditCard, c: "#00a656" },
+  { x: 80, y: 86, Icon: Layers, c: "#7a5cf0" },
+  { x: 24, y: 14, Icon: Search, c: "#4b7dd0" },
+  { x: 136, y: 14, Icon: Mail, c: "#e26a78" },
+  { x: 124, y: 86, Icon: Zap, c: "#dc8a12" },
+];
+const CORE = 4; // services 0..3 are there from the start
+const CLEAN = [
+  [0, 1], [1, 2], [1, 3], [1, 4], [1, 5], [5, 8], [0, 6], [0, 7],
 ] as const;
-const EDGES = [
-  [0, 1, false],
-  [0, 2, false],
-  [0, 3, false],
-  [1, 4, false],
-  [1, 5, false],
-  [2, 6, false],
-  [3, 7, false],
-  [3, 8, false],
-  [5, 7, true],
-  [4, 6, true],
-  [8, 1, true],
-  [6, 3, true],
+/* cross-wired links, each bowed through a control point */
+const MESSY = [
+  { a: 6, b: 3, cx: 4, cy: 52 },
+  { a: 7, b: 5, cx: 112, cy: 40 },
+  { a: 4, b: 2, cx: 80, cy: 70 },
+  { a: 8, b: 2, cx: 70, cy: 106 },
+  { a: 3, b: 4, cx: 96, cy: 64 },
 ] as const;
+const EXTRA = SVCS.length - CORE;
+const LAST = EXTRA + MESSY.length + 3; // hold a few ticks, then start over
 
-function Sprawl() {
+function ServiceMap() {
   const reduce = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { amount: 0.5 });
+  const [step, setStep] = useState(0);
+
+  useEffect(() => {
+    if (reduce || !inView) return;
+    const id = window.setInterval(() => setStep((s) => (s >= LAST ? 0 : s + 1)), 850);
+    return () => window.clearInterval(id);
+  }, [reduce, inView]);
+
+  const s = reduce ? LAST : step;
+  const nodes = CORE + Math.min(s, EXTRA);
+  const messy = Math.max(0, Math.min(s - EXTRA, MESSY.length));
+  const clean = CLEAN.filter(([a, b]) => a < nodes && b < nodes);
+  const warn = new Set<number>(MESSY.slice(0, messy).flatMap((m) => [m.a, m.b]));
+  const links = clean.length + messy;
+
   return (
-    <svg aria-hidden viewBox="0 0 100 100" className="mx-auto h-32 w-full max-w-[260px] overflow-visible">
-      {EDGES.map(([a, b, messy], i) => (
-        <motion.line
-          key={i}
-          x1={NODES[a].x}
-          y1={NODES[a].y}
-          x2={NODES[b].x}
-          y2={NODES[b].y}
-          stroke={messy ? "rgba(252,80,56,0.6)" : "rgba(75,40,255,0.4)"}
-          strokeWidth="1.2"
-          strokeDasharray={messy ? "2 2" : undefined}
-          initial={reduce ? false : { pathLength: 0, opacity: 0 }}
-          whileInView={{ pathLength: 1, opacity: 1 }}
-          viewport={{ once: true, amount: 0.6 }}
-          transition={{ delay: 0.3 + i * 0.22, duration: 0.6, ease }}
-        />
-      ))}
-      {NODES.map((n, i) => (
-        <motion.rect
-          key={i}
-          x={n.x - 5}
-          y={n.y - 4}
-          width="10"
-          height="8"
-          rx="2.5"
-          fill="#fff"
-          stroke="rgba(75,40,255,0.5)"
-          strokeWidth="1"
-          style={{ filter: "drop-shadow(0 2px 2px rgba(20,10,70,0.25))", transformBox: "fill-box", transformOrigin: "center" }}
-          initial={reduce ? false : { scale: 0, opacity: 0 }}
-          whileInView={{ scale: 1, opacity: 1 }}
-          viewport={{ once: true, amount: 0.6 }}
-          transition={{ type: "spring", stiffness: 380, damping: 16, delay: 0.1 + i * 0.2 }}
-        />
-      ))}
-    </svg>
+    <div ref={ref} aria-hidden>
+      <div className="mb-3 flex items-center gap-2 text-[12px] font-medium">
+        <span className="rounded-full bg-white/70 px-2.5 py-1 text-foreground/70 shadow-[inset_0_0_0_1px_rgba(14,10,30,0.06)]">
+          Services <span className="tabular-nums text-foreground">{nodes}</span>
+        </span>
+        <span className="rounded-full bg-white/70 px-2.5 py-1 text-foreground/70 shadow-[inset_0_0_0_1px_rgba(14,10,30,0.06)]">
+          Links <span className="tabular-nums text-foreground">{links}</span>
+        </span>
+        <AnimatePresence>
+          {messy > 0 && (
+            <motion.span
+              key="warn"
+              initial={{ opacity: 0, scale: 0.6 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.6 }}
+              className="inline-flex items-center gap-1 rounded-full bg-[#fc5038] px-2.5 py-1 text-white shadow-[0_6px_14px_-6px_rgba(252,80,56,0.9)]"
+            >
+              <TriangleAlert className="h-3 w-3" strokeWidth={2.4} />
+              <span className="tabular-nums">{messy}</span>
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </div>
+
+      <div className="relative mx-auto aspect-[16/10] w-full max-w-[360px]">
+        <svg viewBox="0 0 160 100" className="absolute inset-0 h-full w-full overflow-visible">
+          {clean.map(([a, b]) => {
+            const d = `M${SVCS[a].x} ${SVCS[a].y}L${SVCS[b].x} ${SVCS[b].y}`;
+            return (
+              <g key={`${a}-${b}`}>
+                <motion.path
+                  d={d}
+                  stroke="rgba(75,40,255,0.38)"
+                  strokeWidth="1.3"
+                  fill="none"
+                  initial={reduce ? false : { pathLength: 0 }}
+                  animate={{ pathLength: 1 }}
+                  transition={{ duration: 0.5, ease }}
+                />
+                {!reduce && (
+                  <circle r="1.7" fill="#4b28ff">
+                    <animateMotion dur={`${1.6 + ((a + b) % 3) * 0.4}s`} repeatCount="indefinite" path={d} />
+                  </circle>
+                )}
+              </g>
+            );
+          })}
+          {MESSY.slice(0, messy).map((m) => (
+            <motion.path
+              key={`m${m.a}-${m.b}`}
+              d={`M${SVCS[m.a].x} ${SVCS[m.a].y}Q${m.cx} ${m.cy} ${SVCS[m.b].x} ${SVCS[m.b].y}`}
+              stroke="rgba(252,80,56,0.75)"
+              strokeWidth="1.3"
+              strokeDasharray="3 3"
+              fill="none"
+              className="gw-march"
+              initial={reduce ? false : { pathLength: 0, opacity: 0 }}
+              animate={{ pathLength: 1, opacity: 1 }}
+              transition={{ duration: 0.6, ease }}
+            />
+          ))}
+        </svg>
+
+        <AnimatePresence>
+          {SVCS.slice(0, nodes).map(({ x, y, Icon, c }, i) => (
+            <motion.span
+              key={i}
+              className="absolute"
+              style={{ left: `${(x / 160) * 100}%`, top: `${y}%`, x: "-50%", y: "-50%" }}
+              initial={reduce ? false : { scale: 0, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0, opacity: 0, transition: { duration: 0.25 } }}
+              transition={{ type: "spring", stiffness: 420, damping: 18 }}
+            >
+              <span className="gw-tile grid h-9 w-9 place-items-center rounded-[11px] sm:h-10 sm:w-10">
+                <Icon className="h-[18px] w-[18px]" style={{ color: c }} strokeWidth={2.1} />
+              </span>
+              {warn.has(i) && (
+                <span className="absolute -right-1.5 -top-1.5 grid h-4 w-4 place-items-center">
+                  {!reduce && <span className="absolute inset-0 animate-ping rounded-full bg-[#fc5038]/60" />}
+                  <span className="relative grid h-4 w-4 place-items-center rounded-full bg-[#fc5038] text-[10px] font-bold leading-none text-white ring-2 ring-white">
+                    !
+                  </span>
+                </span>
+              )}
+            </motion.span>
+          ))}
+        </AnimatePresence>
+      </div>
+    </div>
   );
 }
 
-/* chevrons that light up one after another, racing to the right */
+/* 3D chevrons: solid, extruded, lighting up one after another */
 function Chevrons() {
   const reduce = useReducedMotion();
   return (
-    <span aria-hidden className="inline-flex">
-      {Array.from({ length: 5 }).map((_, i) => (
-        <motion.span
+    <span aria-hidden className="inline-flex items-center gap-[0.04em]">
+      {Array.from({ length: 4 }).map((_, i) => (
+        <motion.svg
           key={i}
-          className="inline-block"
+          viewBox="0 0 24 32"
+          className="h-[0.42em] w-auto [filter:drop-shadow(0_3px_0_#2a10a8)_drop-shadow(0_10px_12px_rgba(20,6,90,0.35))]"
           initial={{ opacity: 0.35 }}
-          animate={reduce ? { opacity: 0.7 } : { opacity: [0.3, 1, 0.3], x: [0, 6, 0] }}
-          transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.14, ease: "easeInOut" }}
+          animate={reduce ? { opacity: 0.85 } : { opacity: [0.3, 1, 0.3], x: [0, 8, 0] }}
+          transition={{ duration: 1.1, repeat: Infinity, delay: i * 0.13, ease: "easeInOut" }}
         >
-          &gt;
-        </motion.span>
+          <path d="M5 4 19 16 5 28" fill="none" stroke="#fff" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
+        </motion.svg>
       ))}
     </span>
   );
 }
+
+/* The way out: the same tools from the tangle, now riding two tidy
+   orbits around TGlobal. Positions are computed per frame so tiles pass
+   in front of and behind the core, which sells the depth. */
+const ORBITERS = [
+  { Logo: ChatGptLogo, ring: 0, phase: 0 },
+  { Logo: AngularLogo, ring: 0, phase: 2.1 },
+  { Logo: NodeJsLogo, ring: 0, phase: 4.2 },
+  { Logo: AwsLogo, ring: 1, phase: 1 },
+  { Logo: GoogleLogo, ring: 1, phase: 4.1 },
+] as const;
+const RINGS = [
+  { rx: 44, ry: 17, speed: 0.38 },
+  { rx: 30, ry: 11, speed: -0.55 },
+] as const;
+
+function placeOrbiters(els: (HTMLSpanElement | null)[], t: number) {
+  ORBITERS.forEach((o, i) => {
+    const el = els[i];
+    if (!el) return;
+    const r = RINGS[o.ring];
+    const a = o.phase + t * r.speed;
+    const depth = Math.sin(a); // -1 behind the core, +1 in front
+    const k = 0.62 + 0.3 * ((depth + 1) / 2);
+    el.style.left = `${50 + r.rx * Math.cos(a)}%`;
+    el.style.top = `${50 + r.ry * depth}%`;
+    el.style.transform = `translate(-50%,-50%) scale(${k.toFixed(3)})`;
+    el.style.zIndex = depth > 0 ? "30" : "10";
+    el.style.opacity = (0.55 + 0.45 * ((depth + 1) / 2)).toFixed(2);
+  });
+}
+
+function Orbit() {
+  const reduce = useReducedMotion();
+  const refs = useRef<(HTMLSpanElement | null)[]>([]);
+
+  useAnimationFrame((t) => {
+    if (!reduce) placeOrbiters(refs.current, t / 1000);
+  });
+  useEffect(() => {
+    placeOrbiters(refs.current, 0);
+  }, []);
+
+  return (
+    <div aria-hidden className="relative h-[230px] w-full -rotate-[8deg] sm:h-[260px]">
+      {/* orbit rings */}
+      {RINGS.map((r, i) => (
+        <span
+          key={i}
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-[50%] border border-white/35 shadow-[0_0_24px_rgba(255,255,255,0.15)]"
+          style={{ width: `${r.rx * 2}%`, height: `${r.ry * 2}%` }}
+        />
+      ))}
+
+      {/* glass core with the real mark */}
+      <span className="absolute left-1/2 top-1/2 z-20 grid h-[92px] w-[92px] -translate-x-1/2 -translate-y-1/2 rotate-[8deg] place-items-center rounded-full bg-[radial-gradient(circle_at_32%_26%,#ffffff_0%,#efeaff_45%,#c9bcff_100%)] text-primary shadow-[inset_0_-8px_18px_rgba(75,40,255,0.35),inset_0_2px_0_#fff,0_18px_40px_-10px_rgba(20,6,90,0.7)] sm:h-[108px] sm:w-[108px]">
+        {!reduce && <span className="absolute inset-[-14px] animate-ping rounded-full border-2 border-white/40 [animation-duration:2.4s]" />}
+        <LogoMark size={40} showWord={false} />
+      </span>
+
+      {ORBITERS.map(({ Logo }, i) => (
+        <span
+          key={i}
+          ref={(el) => {
+            refs.current[i] = el;
+          }}
+          className="absolute left-1/2 top-1/2 will-change-transform"
+        >
+          <span className="block rotate-[8deg] rounded-full shadow-[0_5px_0_rgba(40,14,160,0.45),0_16px_22px_-8px_rgba(20,6,90,0.7)]">
+            <Logo />
+          </span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/* light streaks whipping across the slab */
+const STREAKS = [
+  { top: "18%", w: "28%", dur: "2.6s", delay: "0s" },
+  { top: "34%", w: "18%", dur: "1.9s", delay: "0.8s" },
+  { top: "58%", w: "34%", dur: "3.1s", delay: "0.3s" },
+  { top: "74%", w: "22%", dur: "2.2s", delay: "1.4s" },
+  { top: "88%", w: "16%", dur: "1.7s", delay: "0.5s" },
+] as const;
 
 export default function ProblemGlass() {
   return (
@@ -230,20 +406,35 @@ export default function ProblemGlass() {
               As systems evolve, they become harder to maintain.
             </p>
           </div>
-          <Sprawl />
+          <ServiceMap />
         </Tilt>
 
-        <Tilt className="gw-slab-tint flex flex-col justify-between gap-6 overflow-hidden rounded-[32px] p-6 sm:p-8 md:col-span-2" max={5}>
-          <h3 className="relative text-[22px] font-medium tracking-[-0.02em]">Enters TGlobal</h3>
-          <p
-            className="num-3d relative flex items-center gap-4 text-[clamp(64px,8vw,120px)] font-medium leading-none tracking-[-0.05em]"
-            style={{ ["--d1" as string]: "#d9d2ff", ["--d2" as string]: "#2a10a8" }}
-          >
-            <CountUp to={4} suffix="X" duration={1} />
-            <span className="text-[0.7em] text-white/90">
+        <Tilt
+          className="gw-slab-tint grid items-center gap-2 overflow-hidden rounded-[32px] p-6 sm:p-8 md:col-span-2 md:grid-cols-[1fr_1.15fr]"
+          max={5}
+        >
+          {STREAKS.map((st, i) => (
+            <span
+              key={i}
+              aria-hidden
+              className="gw-streak"
+              style={{ top: st.top, width: st.w, ["--dur" as string]: st.dur, animationDelay: st.delay }}
+            />
+          ))}
+          <div className="relative z-10">
+            <h3 className="text-[22px] font-medium tracking-[-0.02em] sm:text-[26px]">Enters TGlobal</h3>
+            <p
+              className="num-3d mt-6 flex items-center gap-3 text-[clamp(72px,9vw,132px)] font-medium leading-none tracking-[-0.05em]"
+              style={{ ["--d1" as string]: "#d9d2ff", ["--d2" as string]: "#2a10a8" }}
+            >
+              <CountUp to={4} suffix="X" duration={1} />
               <Chevrons />
-            </span>
-          </p>
+            </p>
+            <p className="mt-6 max-w-[30ch] text-[16px] leading-snug text-white/80">
+              Full features moving from blank repo to staging in days, not months.
+            </p>
+          </div>
+          <Orbit />
         </Tilt>
       </div>
     </section>

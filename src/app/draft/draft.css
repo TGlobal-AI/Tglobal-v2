@@ -364,6 +364,19 @@
     pointer-events: none;
   }
 
+  /* speed streaks whipping across the brand slab */
+  .gw-streak {
+    position: absolute;
+    left: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+    transform: translateX(-120%);
+    animation: gw-streak var(--dur, 2.4s) linear infinite;
+    pointer-events: none;
+  }
+  @keyframes gw-streak { to { transform: translateX(420%); } }
+
   /* raised white tile (app icons, logos) */
   .gw-tile {
     background: linear-gradient(180deg, #ffffff, #f4f3fb);
@@ -415,6 +428,7 @@
   .gw-blob, .gw-hero-sweep, .btn-3d::after { animation: none; }
   .gw-hero-sweep, .btn-3d::after, .gw-slab-tint::after { display: none; }
   .gw-marquee-track, .gw-march, .gw-stall { animation: none; }
+  .gw-streak { display: none; }
   .gl-press, .gm-lift { transition: none; }
   .gl-press:hover, .gm-lift:hover { transform: none; }
 }

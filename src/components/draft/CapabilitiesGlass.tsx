@@ -2,38 +2,25 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Building2,
-  Car,
-  Clapperboard,
-  HardHat,
-  HeartPulse,
-  Landmark,
-  Leaf,
-  Lightbulb,
-  ShoppingBag,
-  Store,
-  Truck,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
+
 
 import { cn } from "@/lib/cn";
+import { IndustryIcon, type IndustryGlyph } from "./IndustryIcons";
 
 
-const APPS: readonly { name: string; short: string; blurb: string; Icon: LucideIcon; c: [string, string] }[] = [
-  { name: "Workforce Management", short: "Workforce", blurb: "Manage employees, attendance, productivity and operational workflows through centralized platforms.", Icon: Users, c: ["#7a5cf0", "#4b28ff"] },
-  { name: "Transportation & Mobility", short: "Mobility", blurb: "Ride-booking platforms, fleet systems, driver management apps and mobility ecosystems.", Icon: Car, c: ["#4b7dd0", "#2a5bb8"] },
-  { name: "Logistics & Shipment", short: "Logistics", blurb: "Shipment visibility, route management, operational coordination and logistics workflows.", Icon: Truck, c: ["#d8893e", "#c0602a"] },
-  { name: "Real Estate", short: "Real Estate", blurb: "CRM systems, inventory platforms, sales automation and operational dashboards.", Icon: Building2, c: ["#2a9097", "#1b6e74"] },
-  { name: "Retail & Inventory", short: "Retail", blurb: "Manage stock, inventory, sales operations, accounting and business reporting.", Icon: ShoppingBag, c: ["#e26a78", "#c8405a"] },
-  { name: "Healthcare", short: "Healthcare", blurb: "Digital healthcare platforms, appointment systems and patient engagement tools.", Icon: HeartPulse, c: ["#fc5038", "#e0302a"] },
-  { name: "Entertainment & Streaming", short: "Streaming", blurb: "Video streaming platforms, content management and user engagement ecosystems.", Icon: Clapperboard, c: ["#a75ac4", "#7d3aa0"] },
-  { name: "Smart Home & IoT", short: "Smart Home", blurb: "Automation systems, connected device management and smart control solutions.", Icon: Lightbulb, c: ["#f2b33d", "#dc8a12"] },
-  { name: "ClimateTech & Sustainability", short: "ClimateTech", blurb: "Platforms supporting environmental initiatives, engagement and impact tracking.", Icon: Leaf, c: ["#3fa56f", "#00a656"] },
-  { name: "Construction & Infrastructure", short: "Construction", blurb: "Operational systems for workforce coordination, project execution and field visibility.", Icon: HardHat, c: ["#8a8f9c", "#5b6070"] },
-  { name: "Fintech", short: "Fintech", blurb: "Secure transaction systems, financial management and peer-to-peer exchange solutions.", Icon: Landmark, c: ["#0e0a1e", "#3a2f6b"] },
-  { name: "Service Marketplaces", short: "Marketplaces", blurb: "Connecting providers and customers through scalable booking and management platforms.", Icon: Store, c: ["#bd70f6", "#8b4fe0"] },
+const APPS: readonly { name: string; short: string; blurb: string; glyph: IndustryGlyph; c: readonly [string, string] }[] = [
+  { name: "Workforce Management", short: "Workforce", blurb: "Manage employees, attendance, productivity and operational workflows through centralized platforms.", glyph: "workforce", c: ["#8b74ff", "#4b28ff"] },
+  { name: "Transportation & Mobility", short: "Mobility", blurb: "Ride-booking platforms, fleet systems, driver management apps and mobility ecosystems.", glyph: "mobility", c: ["#62a4ff", "#2461d6"] },
+  { name: "Logistics & Shipment", short: "Logistics", blurb: "Shipment visibility, route management, operational coordination and logistics workflows.", glyph: "logistics", c: ["#ffab52", "#e0641e"] },
+  { name: "Real Estate", short: "Real Estate", blurb: "CRM systems, inventory platforms, sales automation and operational dashboards.", glyph: "realEstate", c: ["#3fc6b6", "#12827a"] },
+  { name: "Retail & Inventory", short: "Retail", blurb: "Manage stock, inventory, sales operations, accounting and business reporting.", glyph: "retail", c: ["#ff7d96", "#d4365f"] },
+  { name: "Healthcare", short: "Healthcare", blurb: "Digital healthcare platforms, appointment systems and patient engagement tools.", glyph: "healthcare", c: ["#ff6f5e", "#de2a2a"] },
+  { name: "Entertainment & Streaming", short: "Streaming", blurb: "Video streaming platforms, content management and user engagement ecosystems.", glyph: "streaming", c: ["#c98bff", "#8a30cc"] },
+  { name: "Smart Home & IoT", short: "Smart Home", blurb: "Automation systems, connected device management and smart control solutions.", glyph: "smartHome", c: ["#ffd04d", "#ee930b"] },
+  { name: "ClimateTech & Sustainability", short: "ClimateTech", blurb: "Platforms supporting environmental initiatives, engagement and impact tracking.", glyph: "climate", c: ["#52d68c", "#0f9156"] },
+  { name: "Construction & Infrastructure", short: "Construction", blurb: "Operational systems for workforce coordination, project execution and field visibility.", glyph: "construction", c: ["#aab0be", "#5c6477"] },
+  { name: "Fintech", short: "Fintech", blurb: "Secure transaction systems, financial management and peer-to-peer exchange solutions.", glyph: "fintech", c: ["#4c4290", "#140f2e"] },
+  { name: "Service Marketplaces", short: "Marketplaces", blurb: "Connecting providers and customers through scalable booking and management platforms.", glyph: "marketplaces", c: ["#ff8bd6", "#cf3c9f"] },
 ];
 
 export default function CapabilitiesGlass() {
@@ -65,14 +52,11 @@ export default function CapabilitiesGlass() {
                 >
                   <span
                     className={cn(
-                      "gl-press relative grid aspect-square w-full max-w-[72px] place-items-center rounded-[22%] text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),inset_0_-3px_8px_rgba(0,0,0,0.18),0_12px_22px_-12px_rgba(14,10,30,0.55)] group-focus-visible:ring-2 group-focus-visible:ring-primary group-focus-visible:ring-offset-2",
-                      i === sel && "scale-105 ring-2 ring-white ring-offset-2 ring-offset-transparent",
+                      "gl-press relative w-full max-w-[72px] rounded-[24%] transition-transform duration-300 group-hover:-translate-y-1 group-focus-visible:ring-2 group-focus-visible:ring-primary group-focus-visible:ring-offset-2",
+                      i === sel && "-translate-y-1 scale-105 ring-[2.5px] ring-white/90 ring-offset-2 ring-offset-transparent",
                     )}
-                    style={{ background: `linear-gradient(160deg, ${a.c[0]}, ${a.c[1]})` }}
                   >
-                    {/* glass sheen across the top half of the icon */}
-                    <span aria-hidden className="absolute inset-x-[8%] top-[6%] h-[44%] rounded-[40%] bg-gradient-to-b from-white/45 to-white/0" />
-                    <a.Icon aria-hidden className="relative h-[42%] w-[42%]" strokeWidth={1.9} />
+                    <IndustryIcon glyph={a.glyph} c={a.c} className="w-full" />
                   </span>
                   <span className="max-w-full truncate text-[12px] font-medium text-foreground/80 sm:text-[13px]">{a.short}</span>
                 </button>
@@ -93,12 +77,7 @@ export default function CapabilitiesGlass() {
               className="gm gm-thick rounded-[32px] p-7"
               aria-live="polite"
             >
-              <span
-                className="grid h-16 w-16 place-items-center rounded-[22%] text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_14px_26px_-14px_rgba(14,10,30,0.6)]"
-                style={{ background: `linear-gradient(160deg, ${app.c[0]}, ${app.c[1]})` }}
-              >
-                <app.Icon aria-hidden className="h-7 w-7" strokeWidth={1.9} />
-              </span>
+              <IndustryIcon glyph={app.glyph} c={app.c} className="group w-[72px]" />
               <p className="mt-5 text-[12px] font-medium text-foreground/50">
                 {String(sel + 1).padStart(2, "0")} / 12
               </p>
